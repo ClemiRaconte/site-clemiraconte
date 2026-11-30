@@ -10,6 +10,7 @@ import Base from '../layouts/Base.astro';
 import DecorsAbonne from '../components/abonne/DecorsAbonne.astro';
 import Logo from '../components/logo/Logo.astro';
 import Lune from '../components/Lune.astro';
+import JardinEmotions from '../components/abonne/JardinEmotions.astro';
 import '../styles/visionneuse.css';
 import { u } from '../lib/url';
 import { LIVRES } from '../data/livres';
@@ -26,6 +27,7 @@ const reglages = JSON.stringify({ livres: LIVRES, base: u('/'), decors });
     <a class="me-logo" href={u('/')} aria-label="Clémi Raconte, revenir au site"><Logo taille={34} /></a>
     <nav class="me-onglets" role="tablist" aria-label="Mon espace" hidden>
       <button type="button" role="tab" aria-selected="true" data-vue="biblio">Ma bibliothèque</button>
+      <button type="button" role="tab" aria-selected="false" data-vue="jardin">Jardin des émotions</button>
       <button type="button" role="tab" aria-selected="false" data-vue="compte">Mon compte</button>
     </nav>
     <div class="me-barre-droite">
@@ -63,6 +65,10 @@ const reglages = JSON.stringify({ livres: LIVRES, base: u('/'), decors });
       <div class="me-etagere-titre"><h2 id="me-biblio-titre">Ma bibliothèque</h2><span id="me-nb"></span></div>
       <ul id="me-etagere" class="me-rang"></ul>
       <div class="me-planche" aria-hidden="true"></div>
+    </section>
+
+    <section class="vue me-jardin" data-vue="jardin" hidden aria-label="Le jardin des émotions">
+      <JardinEmotions />
     </section>
 
     <section class="vue me-compte" data-vue="compte" hidden>
@@ -328,6 +334,7 @@ const reglages = JSON.stringify({ livres: LIVRES, base: u('/'), decors });
   son.onpause = son.onended = () => { $('me-h-audio').classList.remove('joue'); hp.setAttribute('aria-label', 'Écouter l’histoire'); };
 
   // ---------- Démarrage ----------
+  let bibliotheque: Histoire[] = [];
   function salut() { const h = new Date().getHours(); $('me-bonjour').textContent = h >= 18 || h < 5 ? 'Bonsoir' : 'Bonjour'; }
 
   function etagere(biblio: Histoire[]) {
@@ -380,6 +387,7 @@ const reglages = JSON.stringify({ livres: LIVRES, base: u('/'), decors });
     if (mesFormules) mesFormules.innerHTML = d.periodes.length
       ? d.periodes.map((p) => `<li>${texte(nomFormule(p.formule))} : depuis le ${date(p.debut)}${p.fin ? (new Date(p.fin) > new Date() ? `, jusqu’au ${date(p.fin)}` : `, terminée le ${date(p.fin)}`) : p.formule === 'famille-mois' ? ', sans engagement' : ', renouvelée chaque année'}</li>`).join('')
       : '<li>Aucune formule pour le moment</li>';
+    bibliotheque = d.bibliotheque;
     etagere(d.bibliotheque);
     montrer('biblio');
     // Première visite : on propose tout de suite de choisir un décor
@@ -387,6 +395,11 @@ const reglages = JSON.stringify({ livres: LIVRES, base: u('/'), decors });
   }
 
   document.querySelectorAll<HTMLButtonElement>('.me-onglets button').forEach((b) => (b.onclick = () => montrer(b.dataset.vue!)));
+  document.addEventListener('click', (e) => {
+    const lien = (e.target as HTMLElement).closest<HTMLAnchorElement>('.grande-histoire[data-slug]');
+    const h = lien && bibliotheque.find((x) => x.slug === lien.dataset.slug && !x.a_venir && Object.keys(x.adaptations).length);
+    if (h) { e.preventDefault(); ouvrirHistoire(h); }
+  });
   $('me-deconnexion').onclick = async () => { await sb?.auth.signOut(); location.replace(connexion); };
   requestAnimationFrame(majPastille);
   demarrer();
@@ -455,7 +468,9 @@ const reglages = JSON.stringify({ livres: LIVRES, base: u('/'), decors });
   /* ----- Mon compte ----- */
   .me-compte { width: min(640px, 100%); margin: 0 auto 40px; background: rgba(251, 243, 227, 0.94); backdrop-filter: blur(4px); border-radius: 26px; padding: 26px; box-shadow: 0 10px 30px rgba(36, 59, 50, 0.12); }
   .me-compte h2 { margin-top: 0; }
-  :global(body[data-vue='compte']) .me-accueil { display: none; }
+  :global(body[data-vue='compte']) .me-accueil, :global(body[data-vue='jardin']) .me-accueil { display: none; }
+  :global(body[data-vue='jardin']) .me-note { display: none; }
+  .me-jardin { width: min(1280px, 100%); margin: 0 auto 40px; border-radius: 26px; overflow: hidden; box-shadow: 0 24px 60px -30px rgba(0, 0, 0, 0.7); }
   .me-bloc { margin-bottom: 20px; background: #fff; border-radius: 20px; padding: 16px 18px; }
   .me-liste { padding-left: 1.2em; }
 

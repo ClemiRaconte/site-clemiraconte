@@ -1,15 +1,13 @@
 ---
 /**
- * Le jardin des émotions : choisir une histoire selon ce qu'on ressent.
- * Design et mini-histoires générés avec AI Studio (26/11), adaptés au site : images dans public/emotions/,
- * style dans styles/jardin-emotions.css (tout est préfixé par .jardin).
+ * Le jardin des émotions, dans l'espace abonné (onglet « Jardin des émotions » de mon-espace).
+ * Design et mini-histoires générés avec AI Studio (26/11), validés par Clément le 30/11.
+ * Images dans public/emotions/, style dans styles/jardin-emotions.css (tout est préfixé par .jardin).
  * Les textes, questions papote, rituels et mini-histoires se modifient dans ANGE_STORY_DATA, en haut du script.
- * histoiresClement : les vraies histoires du samedi rattachées à une émotion.
+ * histoiresClement : les vraies histoires du samedi rattachées à une émotion (slug = celui de la bibliothèque).
  */
-import Base from '../layouts/Base.astro';
-import '../styles/jardin-emotions.css';
+import '../../styles/jardin-emotions.css';
 ---
-<Base titre="Le jardin des émotions · Clémi Raconte" description="Comment tu te sens ce soir ? Choisis une planète, rencontre son gardien et trouve l’histoire qui va avec ton émotion." fond="aucun">
   <div class="jardin">
 
     <header class="site-header">
@@ -22,7 +20,7 @@ import '../styles/jardin-emotions.css';
           </svg>
         </div>
         <div>
-          <h1 class="brand-title" id="site-title"></h1>
+          <h2 class="brand-title" id="site-title"></h2>
           <p class="brand-subtitle" id="site-subtitle"></p>
         </div>
       </div>
@@ -142,7 +140,7 @@ import '../styles/jardin-emotions.css';
         emotions: [
           {
             id: 'joie',
-            histoiresClement: [{ titre: 'Ange, le loup qui chantait avec le vent', lien: '/histoire-ange-le-loup.html', texte: 'La grande histoire de Clément : à lire, écouter ou regarder' }],
+            histoiresClement: [{ slug: 'ange-le-loup', titre: 'Ange, le loup qui chantait avec le vent', lien: '/histoire-ange-le-loup.html', texte: 'La grande histoire de Clément : à lire, écouter ou regarder' }],
                         name: 'Joie',
             characterName: 'Étoile',
             clock: '12h',
@@ -353,7 +351,7 @@ import '../styles/jardin-emotions.css';
           },
           {
             id: 'peur',
-            histoiresClement: [{ titre: 'Ange, le loup qui chantait avec le vent', lien: '/histoire-ange-le-loup.html', texte: 'La grande histoire de Clément : à lire, écouter ou regarder' }],
+            histoiresClement: [{ slug: 'ange-le-loup', titre: 'Ange, le loup qui chantait avec le vent', lien: '/histoire-ange-le-loup.html', texte: 'La grande histoire de Clément : à lire, écouter ou regarder' }],
                         name: 'Peur',
             characterName: 'Frisson',
             clock: '5h',
@@ -424,7 +422,7 @@ import '../styles/jardin-emotions.css';
           },
           {
             id: 'timidite',
-            histoiresClement: [{ titre: 'Ange, le loup qui chantait avec le vent', lien: '/histoire-ange-le-loup.html', texte: 'La grande histoire de Clément : à lire, écouter ou regarder' }],
+            histoiresClement: [{ slug: 'ange-le-loup', titre: 'Ange, le loup qui chantait avec le vent', lien: '/histoire-ange-le-loup.html', texte: 'La grande histoire de Clément : à lire, écouter ou regarder' }],
                         name: 'Timidité',
             characterName: 'Pivoine',
             clock: '7h',
@@ -990,7 +988,7 @@ import '../styles/jardin-emotions.css';
               </div>
               <div>
                 ${(emotion.histoiresClement || []).map((h) => `
-                  <a class="grande-histoire" href="${h.lien}">
+                  <a class="grande-histoire" href="${h.lien}" data-slug="${h.slug || ''}">
                     <img src="/img/ange-couverture.webp" alt="" />
                     <span><small>${ANGE_STORY_DATA.texts.grandeHistoireLabel}</small><strong>${h.titre}</strong><em>${h.texte}</em></span>
                   </a>`).join('')}
@@ -1209,4 +1207,3 @@ import '../styles/jardin-emotions.css';
       })();
     
   </script>
-</Base>
