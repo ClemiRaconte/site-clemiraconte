@@ -23,11 +23,15 @@ export const liensStripe: Record<string, string> = {
 export const mentionTva = 'Prix nets, TVA non applicable (franchise en base)';
 
 /** Adresse du bouton d'une formule : Stripe si le lien existe, sinon la réservation. */
-// Les liens de test (buy.stripe.com/test_…) ne servent que sur les versions d'essai Netlify.
-// Sur le site en ligne (CONTEXT=production), ils sont ignorés : le bouton garde la réservation
-// tant que les liens du mode réel ne sont pas collés ici.
+// Interrupteur des ventes : sur le site en ligne (CONTEXT=production), les boutons gardent le formulaire
+// « être prévenu(e) » tant que la variable Netlify PUBLIC_VENTES_OUVERTES n'est pas à true.
+// Les liens de test (buy.stripe.com/test_…) ne s'affichent jamais en ligne.
+// Sur les versions d'essai Netlify, les boutons mènent toujours à Stripe : c'est là qu'on teste.
 const enLigne = process.env.CONTEXT === 'production';
+export const ventesOuvertes = import.meta.env.PUBLIC_VENTES_OUVERTES === 'true';
 export const lienFormule = (id: string, reservation: string) => {
   const lien = liensStripe[id];
-  return lien && !(enLigne && lien.includes('/test_')) ? lien : reservation;
+  if (!lien) return reservation;
+  if (!enLigne) return lien;
+  return ventesOuvertes && !lien.includes('/test_') ? lien : reservation;
 };

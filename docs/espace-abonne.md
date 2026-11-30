@@ -32,6 +32,7 @@
 | `STRIPE_SECRET_KEY` | Stripe > Développeurs > Clés API (sk_...) | **oui** |
 | `STRIPE_WEBHOOK_SECRET` | donné à l'étape Stripe ci-dessous (whsec_...) | **oui** |
 | `PUBLIC_STRIPE_PORTAIL` | lien du portail client Stripe | non |
+| `PUBLIC_VENTES_OUVERTES` | `true` = les boutons du site en ligne mènent au paiement (sinon formulaire « être prévenu(e) ») | non |
 
 Puis relancer un déploiement. Tant que ces valeurs manquent, les pages affichent « l'espace ouvre avec les premières histoires » : rien ne casse.
 
