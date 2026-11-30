@@ -22,6 +22,7 @@ const Symbole = piste === 'livre' ? LivreSapin : piste === 'bulle' ? BulleMontag
 </span>
 
 <style>
+  .inverse .logo-image { background: var(--creme, #fbf3e4); border-radius: 50%; padding: 5px; box-shadow: 0 0 0 2px var(--soleil, #F4C430); }
   .logo-image { height: auto; transition: transform 0.4s cubic-bezier(0.3, 1.6, 0.5, 1); }
   a:hover .logo-image, .logo:hover .logo-image { transform: rotate(-6deg) scale(1.06); }
   .logo { display: inline-flex; align-items: center; gap: 10px; color: var(--sapin); line-height: 1; }
