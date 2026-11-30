@@ -31,6 +31,4 @@ var choix=h.dataset.lumiere==='jour'?'doux':'jour';try{localStorage.setItem('cle
 var l=lumiere();document.dispatchEvent(new CustomEvent('clemi-lumiere',{detail:l}));return l;};
 setInterval(lumiere,5*60*1000);
 window.clemiSaison={saison:s,moment:m,evt:e,lance:lance,lancement:R.lancement,paris:paris};
-var ic=s==='hiver'?(e==='noel'?'favicon-noel.svg':'favicon-hiver.svg'):null;
-if(ic){document.addEventListener('DOMContentLoaded',function(){var l=document.querySelector('link[rel=icon]');if(l)l.href=l.href.replace(/favicon[^/]*\\.svg$/,ic);});}
 })();`;
