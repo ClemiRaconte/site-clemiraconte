@@ -52,6 +52,5 @@ export const dansChaqueAbonnement = [
 
 export const commentCaSePasse = [
   'L’histoire et sa fiche papote se lisent en ligne, dans une visionneuse, depuis votre espace abonné. Elles ne se téléchargent pas',
-  'Les 12 activités se téléchargent et s’impriment',
-  'Le podcast et la vidéo vous attendent aussi dans votre espace abonné',
+  'Les 12 activités se téléchargent et s’impriment'
 ];
