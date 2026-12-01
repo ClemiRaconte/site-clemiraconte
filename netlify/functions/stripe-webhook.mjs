@@ -40,15 +40,25 @@ export default async (req) => {
     // ouverte tant que l'abonnement vit, et se ferme sur customer.subscription.deleted.
     // Paiement unique (cas éventuel) : un an.
     const abonnement = s.mode === 'subscription';
-    const { error } = await sb.from('periodes').upsert({
+    const { data: inseres, error } = await sb.from('periodes').upsert({
       email, formule, adaptations,
       debut: debut.toISOString(),
       fin: abonnement ? null : new Date(debut.getTime() + UN_AN).toISOString(),
       stripe_session: s.id,
       stripe_abonnement: abonnement ? s.subscription : null,
-    }, { onConflict: 'stripe_session', ignoreDuplicates: true });
+    }, { onConflict: 'stripe_session', ignoreDuplicates: true }).select('id');
     if (error) return json(500, { erreur: 'base' }); // Stripe réessaiera
-    return json(200, { ok: 'ouvert' });
+
+    // Nouvel abonné : on lui envoie tout de suite son lien de connexion (email Supabase via Brevo).
+    // Seulement à la première réception (Stripe peut renvoyer le même événement) ; un échec d'envoi
+    // ne bloque pas l'accès : l'abonné peut toujours demander un lien sur /connexion.
+    let lien = 'non';
+    if (inseres?.length) {
+      const site = process.env.URL || 'https://clemiraconte.fr';
+      const { error: e } = await sb.auth.signInWithOtp({ email, options: { emailRedirectTo: `${site}/mon-espace.html` } });
+      lien = e ? 'echec' : 'envoye';
+    }
+    return json(200, { ok: 'ouvert', lien });
   }
 
   if (ev.type === 'customer.subscription.deleted') {
