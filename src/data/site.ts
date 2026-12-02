@@ -74,7 +74,7 @@ export const publics = [
 ] as const;
 
 export const chiffres = [
-  { valeur: '52', unite: 'histoires par an', texte: 'Une nouvelle chaque samedi à 9h, toute l’année. La bibliothèque de la maison grandit semaine après semaine' },
+  { valeur: '50', unite: 'histoires par an, environ', texte: 'Une nouvelle chaque samedi à 9h, toute l’année. La bibliothèque de la maison grandit semaine après semaine' },
   { valeur: '3', unite: 'formats par histoire', texte: 'À lire, à écouter, à regarder. Les trois arrivent en même temps : vous choisissez selon le moment' },
   { valeur: '2', unite: 'versions', texte: 'Le même récit écrit pour les 4-6 ans et pour les 7-9 ans. Chaque enfant de la fratrie a sa version' },
   { valeur: '12', unite: 'activités + 1 fiche papote', texte: 'Pour prolonger l’histoire après la lecture : jeux, coloriages, ateliers d’expression, questions graduées' },
