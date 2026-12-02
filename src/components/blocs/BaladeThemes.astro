@@ -1,0 +1,132 @@
+---
+/**
+ * La balade d'Ange (choix de Clément, 30/11) : les scènes des thèmes posées sur un sentier, comme un jeu de l'oie.
+ * En faisant défiler la page, Ange avance sur le chemin et la scène devant laquelle il passe s'anime.
+ * Les scènes et leurs animations sont celles d'Etiquettes (data/scenes-themes.json, styles/scenes-themes.css).
+ * Ange : le loup peint du jardin des émotions, détouré (public/img/ange-balade.webp).
+ */
+import SCENES from '../../data/scenes-themes.json';
+import { cle } from '../../lib/themes';
+import { u } from '../../lib/url';
+import '../../styles/scenes-themes.css';
+interface Props { items: { nom: string; href?: string }[] }
+const { items } = Astro.props;
+const etapes = items.filter((t) => cle(t.nom));
+---
+<div class="balade" data-balade>
+  <div class="chemin" data-chemin>
+    <svg class="trace" aria-hidden="true"><path class="fond" /><path class="pas" /></svg>
+    <ol class="etapes">
+      {etapes.map((t, i) => (
+        <li class="etape" style={`--i:${i}`}>
+          <div class="ta" tabindex="0">
+            <div class="ta-scene" set:html={(SCENES as Record<string, string>)[cle(t.nom)]} />
+            <b>{t.href ? <a href={u(t.href)}>{t.nom}</a> : t.nom}</b>
+          </div>
+        </li>
+      ))}
+    </ol>
+    <div class="ange" data-ange aria-hidden="true">
+      <span class="bulle">Aouuu</span>
+      <img src={u('/img/ange-balade.webp')} alt="" width="159" height="159" />
+    </div>
+  </div>
+  <p class="repere" aria-live="polite" data-repere>Fais défiler la page : Ange se met en route</p>
+</div>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-balade]').forEach((balade) => {
+    const chemin = balade.querySelector<HTMLElement>('[data-chemin]')!;
+    const trace = chemin.querySelector('svg')!;
+    const [fond, pas] = Array.from(trace.querySelectorAll('path'));
+    const ange = chemin.querySelector<HTMLElement>('[data-ange]')!;
+    const repere = balade.querySelector<HTMLElement>('[data-repere]')!;
+    const etapes = Array.from(chemin.querySelectorAll<HTMLElement>('.etape'));
+    const noms = etapes.map((e) => e.querySelector('b')!.textContent ?? '');
+    let longueurs: number[] = [];
+    let derniere = -1, arret = 0;
+
+    etapes.forEach((e) => e.querySelector('.ta')!.addEventListener('click', (ev) => {
+      if ((ev.target as HTMLElement).closest('a')) return;
+      e.querySelector('.ta')!.classList.toggle('on');
+    }));
+
+    function placer() {
+      const W = chemin.clientWidth, col = W < 600 ? 2 : 3, ligne = W < 600 ? 230 : 290;
+      const rangs = Math.ceil(etapes.length / col);
+      chemin.style.height = `${rangs * ligne + 30}px`;
+      const points = etapes.map((el, i) => {
+        const r = Math.floor(i / col); let c = i % col; if (r % 2) c = col - 1 - c;
+        const x = (W * (c + 0.5)) / col, y = r * ligne + ligne / 2 + 10;
+        el.style.left = `${x}px`; el.style.top = `${y}px`;
+        return [x, y];
+      });
+      let d = `M${points[0][0]} ${points[0][1]}`;
+      for (let i = 1; i < points.length; i++) {
+        const [ax, ay] = points[i - 1], [bx, by] = points[i];
+        if (ay === by) d += ` L${bx} ${by}`;
+        else { const dx = (bx > W / 2 ? 1 : -1) * W * 0.16; d += ` C${ax + dx} ${ay} ${bx + dx} ${by} ${bx} ${by}`; }
+      }
+      trace.setAttribute('viewBox', `0 0 ${W} ${chemin.clientHeight}`);
+      fond.setAttribute('d', d); pas.setAttribute('d', d);
+      // Longueur du chemin au droit de chaque scène
+      const total = pas.getTotalLength(); longueurs = []; let k = 0;
+      for (let L = 0; L <= total && k < points.length; L += 2) {
+        const p = pas.getPointAtLength(L);
+        if (Math.hypot(p.x - points[k][0], p.y - points[k][1]) < 3) { longueurs.push(L); k++; }
+      }
+      while (longueurs.length < points.length) longueurs.push(total);
+      avancer();
+    }
+
+    function avancer() {
+      if (!longueurs.length) return;
+      const r = chemin.getBoundingClientRect(), total = pas.getTotalLength();
+      const f = Math.min(1, Math.max(0, (innerHeight * 0.55 - r.top) / r.height));
+      const L = f * total, p = pas.getPointAtLength(L), q = pas.getPointAtLength(Math.min(total, L + 4));
+      ange.style.left = `${p.x}px`; ange.style.top = `${p.y}px`;
+      if (Math.abs(q.x - p.x) > 0.5) ange.classList.toggle('retourne', q.x < p.x);
+      // Ange sautille quand il marche, puis s'arrête et chante devant une scène
+      ange.classList.add('marche'); clearTimeout(arret);
+      arret = window.setTimeout(() => ange.classList.remove('marche'), 220);
+      let proche = 0;
+      longueurs.forEach((l, i) => { if (Math.abs(l - L) < Math.abs(longueurs[proche] - L)) proche = i; });
+      const devant = Math.abs(longueurs[proche] - L) < 110;
+      etapes.forEach((el, i) => el.querySelector('.ta')!.classList.toggle('on', devant && i === proche));
+      ange.classList.toggle('chante', devant && f > 0 && f < 1);
+      if (devant && proche !== derniere) { derniere = proche; repere.textContent = `Ange est au thème ${proche + 1} sur ${etapes.length} : ${noms[proche]}`; }
+    }
+
+    addEventListener('scroll', avancer, { passive: true });
+    addEventListener('resize', placer);
+    placer();
+  });
+</script>
+
+<style>
+  .balade { position: relative; }
+  .chemin { position: relative; max-width: 940px; margin: 0 auto; }
+  .trace { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+  .trace .fond { fill: none; stroke: rgba(36, 59, 50, 0.08); stroke-width: 28; stroke-linecap: round; }
+  .trace .pas { fill: none; stroke: var(--sapin); stroke-width: 3.5; stroke-dasharray: 2 14; stroke-linecap: round; }
+  .etapes { list-style: none; margin: 0; padding: 0; }
+  .etape { position: absolute; transform: translate(-50%, -50%); }
+  .ta { width: clamp(140px, 22vw, 210px); text-align: center; cursor: pointer; outline: none; animation: ta-apparait 0.6s cubic-bezier(0.3, 1.6, 0.5, 1) both calc(var(--i) * 0.08s); }
+  .ta:focus-visible { outline: 3px solid var(--soleil); outline-offset: 4px; border-radius: 12px; }
+  .ta b { display: block; margin-top: 4px; font: 800 1rem/1.2 var(--f-label); color: var(--encre); }
+  .ta b a { color: inherit; }
+  .ta-scene { position: relative; aspect-ratio: 1; overflow: hidden; }
+  @keyframes ta-apparait { from { opacity: 0; transform: translateY(30px) scale(0.8); } }
+  .ange { position: absolute; z-index: 3; width: clamp(62px, 8vw, 88px); transform: translate(-50%, -86%); pointer-events: none; transition: left 0.12s linear, top 0.12s linear; }
+  .ange img { display: block; width: 100%; height: auto; filter: drop-shadow(0 6px 6px rgba(36, 59, 50, 0.3)); }
+  .ange.retourne img { transform: scaleX(-1); }
+  .ange.marche img { animation: ange-saute 0.32s ease-in-out infinite; }
+  .ange.retourne.marche img { animation-name: ange-saute-r; }
+  @keyframes ange-saute { 50% { transform: translateY(-14%) rotate(-4deg); } }
+  @keyframes ange-saute-r { 0%, 100% { transform: scaleX(-1); } 50% { transform: scaleX(-1) translateY(-14%) rotate(-4deg); } }
+  .bulle { position: absolute; left: 50%; bottom: 100%; translate: -50% 0; font: 700 1.35rem/1 var(--f-main); color: var(--sapin); background: var(--creme-carte); padding: 3px 10px; border-radius: 14px 14px 14px 4px; box-shadow: 0 4px 10px rgba(36, 59, 50, 0.15); opacity: 0; transform: scale(0.6); transition: opacity 0.25s, transform 0.3s cubic-bezier(0.3, 1.6, 0.5, 1); white-space: nowrap; }
+  .ange.chante:not(.marche) .bulle { opacity: 1; transform: none; }
+  .repere { position: sticky; bottom: 14px; z-index: 4; width: fit-content; max-width: calc(100% - 32px); margin: 10px auto 0; background: var(--creme-carte); color: var(--encre); border-radius: 999px; padding: 8px 16px; font: 800 0.88rem var(--f-label); box-shadow: 0 6px 16px -8px rgba(36, 59, 50, 0.4); text-align: center; }
+  @media (max-width: 600px) { .ta { width: 40vw; } }
+  @media (prefers-reduced-motion: reduce) { .ange, .ange img, .bulle { transition: none; animation: none !important; } }
+</style>
