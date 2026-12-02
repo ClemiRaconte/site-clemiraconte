@@ -54,7 +54,7 @@ export const navigation = [
 export const formats = [
   { photo: 'lire', icone: 'livre', titre: 'À lire', texte: 'L’adulte lit à voix haute, l’enfant écoute et imagine', note: 'zéro écran !' },
   { photo: 'ecouter', icone: 'casque', titre: 'À écouter', texte: 'Le podcast, pour la voiture ou les yeux fermés', note: 'en route' },
-  { photo: 'regarder', icone: 'lecture', titre: 'À regarder', texte: 'La vidéo, racontée dans la forêt conteuse', note: 'tous ensemble' },
+  { photo: 'regarder', icone: 'lecture', titre: 'À regarder', texte: 'L’histoire racontée en vidéo', note: 'tous ensemble' },
   { photo: 'papote', icone: 'bulle', titre: 'La fiche papote', texte: 'Des questions pour en discuter, sans faire la leçon', note: 'on en parle' },
   { photo: 'activites', icone: 'ciseaux', titre: '12 activités', texte: 'À imprimer : jeux, coloriages, théâtre d’ombres…', note: 'à garder' },
 ] as const;

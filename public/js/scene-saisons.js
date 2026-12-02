@@ -181,7 +181,7 @@
     ctx.restore();
   }
 
-  // ----- La cabane de la forêt conteuse -----
+  // ----- La cabane dans la forêt -----
   function cabane(x, y, s, t) {
     var w = 120 * s, h = 80 * s, i;
     ctx.save(); ctx.translate(x, y);
@@ -372,11 +372,11 @@
   var sur = section.querySelector('[data-scene-sur]');
   if (sur) {
     var hr = cs.paris().getHours();
-    var phrases = { automne: 'Les feuilles tombent sur la forêt de Daillon', hiver: 'La neige a recouvert le Champsaur', printemps: 'Tout refleurit dans la forêt conteuse', ete: 'L’été dans la forêt conteuse' };
+    var phrases = { automne: 'Les feuilles tombent sur la forêt de Daillon', hiver: 'La neige a recouvert le Champsaur', printemps: 'Tout refleurit dans la forêt de Daillon', ete: 'L’été dans la forêt de Daillon' };
     var texte = EVT === 'samedi' ? 'Nouvelle histoire ce matin !'
       : NUIT ? 'Bonsoir ! C’est bientôt l’heure de l’histoire'
-      : NOEL ? 'Joyeux Noël dans la forêt conteuse'
-      : EVT === 'rentree' ? 'C’est la rentrée dans la forêt conteuse'
+      : NOEL ? 'Joyeux Noël dans le Champsaur'
+      : EVT === 'rentree' ? 'C’est la rentrée chez Clémi Raconte'
       : (hr < 12 ? 'Bonjour ! ' : '') + (phrases[S] || '');
     if (texte) sur.textContent = texte;
   }

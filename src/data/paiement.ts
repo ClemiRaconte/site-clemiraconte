@@ -8,14 +8,14 @@
  * CSE et devis : pas de lien Stripe, facture Indy via le formulaire.
  */
 export const liensStripe: Record<string, string> = {
-  'famille-2-adaptations': 'https://buy.stripe.com/test_8x29ATada6gp3mi27OeME00',  // 60 € / an
-  'famille-mois': 'https://buy.stripe.com/test_eVq9AT996cEN3mi7s8eME01',           // 8 € / mois (abonnement)
-  'famille-2-acces': 'https://buy.stripe.com/test_bJeaEXfxu7kte0Wh2IeME02',        // 100 € / an
-  'famille-3-acces': 'https://buy.stripe.com/test_5kQ7sLcligV3g945k0eME03',        // 120 € / an
-  'famille-5-acces': 'https://buy.stripe.com/test_4gM3cvfxu0W52iedQweME04',        // 150 € / an
-  'enseignant': 'https://buy.stripe.com/test_28E9ATgBy48haOK3bSeME05',             // 60 € / an
+  'famille-2-adaptations': 'https://buy.stripe.com/14A6oH0CA9sBg94dQweME06',  // 60 € / an
+  'famille-mois': 'https://buy.stripe.com/8x29ATada6gp3mi27OeME00',           // 8 € / mois (abonnement)
+  'famille-2-acces': 'https://buy.stripe.com/eVq9AT996cEN3mi7s8eME01',        // 100 € / an
+  'famille-3-acces': 'https://buy.stripe.com/bJeaEXfxu7kte0Wh2IeME02',        // 120 € / an
+  'famille-5-acces': 'https://buy.stripe.com/5kQ7sLcligV3g945k0eME03',        // 150 € / an
+  'enseignant': 'https://buy.stripe.com/4gM3cvfxu0W52iedQweME04',             // 60 € / an
   'ecole': '',                  // 100 € / an
-  'professionnel': 'https://buy.stripe.com/test_14A6oH0CA9sBg94dQweME06',          // 60 € / an
+  'professionnel': 'https://buy.stripe.com/28E9ATgBy48haOK3bSeME05',          // 60 € / an
   'association': '',            // 100 € / an
 };
 
@@ -23,11 +23,15 @@ export const liensStripe: Record<string, string> = {
 export const mentionTva = 'Prix nets, TVA non applicable (franchise en base)';
 
 /** Adresse du bouton d'une formule : Stripe si le lien existe, sinon la réservation. */
-// Les liens de test (buy.stripe.com/test_…) ne servent que sur les versions d'essai Netlify.
-// Sur le site en ligne (CONTEXT=production), ils sont ignorés : le bouton garde la réservation
-// tant que les liens du mode réel ne sont pas collés ici.
+// Interrupteur des ventes : sur le site en ligne (CONTEXT=production), les boutons gardent le formulaire
+// « être prévenu(e) » tant que la variable Netlify PUBLIC_VENTES_OUVERTES n'est pas à true.
+// Les liens de test (buy.stripe.com/test_…) ne s'affichent jamais en ligne.
+// Sur les versions d'essai Netlify, les boutons mènent toujours à Stripe : c'est là qu'on teste.
 const enLigne = process.env.CONTEXT === 'production';
+export const ventesOuvertes = import.meta.env.PUBLIC_VENTES_OUVERTES === 'true';
 export const lienFormule = (id: string, reservation: string) => {
   const lien = liensStripe[id];
-  return lien && !(enLigne && lien.includes('/test_')) ? lien : reservation;
+  if (!lien) return reservation;
+  if (!enLigne) return lien;
+  return ventesOuvertes && !lien.includes('/test_') ? lien : reservation;
 };
