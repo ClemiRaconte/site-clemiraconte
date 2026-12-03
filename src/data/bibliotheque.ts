@@ -8,29 +8,18 @@
 export type Planche = { haut: number; gauche: number; droite: number };
 export type Fond = { image: string; largeur: number; hauteur: number; hauteurLivre: number; rangs: number[]; planches: Planche[] };
 
-export const fondBibliotheque: { actif: boolean; bureau: Fond; mobile: Fond } = {
-  actif: false,
+export const fondBibliotheque: { actif: boolean; bureau: Fond; mobile?: Fond } = {
+  actif: true,
+  // Image AI Studio du 03/12 (dossier Drive « Bibliothèque »), planches mesurées sur l'image
   bureau: {
     image: '/img/bibliotheque-bureau.webp', largeur: 2400, hauteur: 1350,
-    hauteurLivre: 22, // hauteur d'un livre, en % de la hauteur de l'image
+    hauteurLivre: 18.5, // hauteur d'un livre, en % de la hauteur de l'image (environ 20 % de place sous chaque planche)
     rangs: [4, 4, 3],
     planches: [
-      { haut: 31, gauche: 22, droite: 78 },
-      { haut: 59, gauche: 22, droite: 78 },
-      { haut: 87, gauche: 28, droite: 72 },
+      { haut: 40, gauche: 20, droite: 80 },
+      { haut: 63.1, gauche: 20, droite: 80 },
+      { haut: 88, gauche: 20, droite: 80 },
     ],
   },
-  mobile: {
-    image: '/img/bibliotheque-mobile.webp', largeur: 1080, hauteur: 1920,
-    hauteurLivre: 10.5,
-    rangs: [2, 2, 2, 2, 2, 1],
-    planches: [
-      { haut: 21, gauche: 24, droite: 76 },
-      { haut: 34, gauche: 24, droite: 76 },
-      { haut: 47, gauche: 24, droite: 76 },
-      { haut: 60, gauche: 24, droite: 76 },
-      { haut: 73, gauche: 24, droite: 76 },
-      { haut: 86, gauche: 24, droite: 76 },
-    ],
-  },
+  // Pas encore d'image téléphone : sur petit écran, la bibliothèque en bois dessinée en CSS prend le relais
 };

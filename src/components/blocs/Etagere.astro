@@ -17,13 +17,14 @@ const rangees: string[][] = [];
 for (let i = 0; i < livres.length; i += 4) rangees.push(livres.slice(i, i + 4));
 const decoupe = (f: Fond) => { let k = 0; return f.rangs.map((n) => livres.slice(k, (k += n))); };
 ---
-{F.actif ? (
+{F.actif && (
   <div class="bibli-fond">
     {(['bureau', 'mobile'] as const).map((v) => {
       const f = F[v];
+      if (!f) return null;
       return (
         <div class:list={['bibli', v]} style={`--ratio:${f.largeur} / ${f.hauteur};--h:${(f.hauteurLivre * f.hauteur) / f.largeur}`}>
-          <img class="bibli-img" src={f.image} alt="" width={f.largeur} height={f.hauteur} loading="lazy" decoding="async" />
+          <img class="bibli-img" src={f.image} srcset={v === 'bureau' ? `${f.image.replace('.webp', '-1600.webp')} 1600w, ${f.image} ${f.largeur}w` : undefined} sizes="(min-width: 1140px) 1100px, 96vw" alt="" width={f.largeur} height={f.hauteur} loading="lazy" decoding="async" />
           {decoupe(f).map((rang, i) => (
             <ul class="rang-fond" role="list" style={`top:${f.planches[i].haut}%;left:${f.planches[i].gauche}%;right:${100 - f.planches[i].droite}%`}>
               {rang.map((t) => <li><LivreTheme t={t} /></li>)}
@@ -33,8 +34,9 @@ const decoupe = (f: Fond) => { let k = 0; return f.rangs.map((n) => livres.slice
       );
     })}
   </div>
-) : (
-  <div class="meuble">
+)}
+{(!F.actif || !F.mobile) && (
+  <div class:list={['meuble', { 'repli-mobile': F.actif }]}>
     <span class="guirlande" aria-hidden="true"></span>
     <div class="etagere">
       {rangees.map((rang) => (
@@ -75,14 +77,22 @@ const decoupe = (f: Fond) => { let k = 0; return f.rangs.map((n) => livres.slice
 
   /* ----- L'image illustrée, les livres posés sur ses planches ----- */
   /* La section parente se cale sur son contenu : la bibliothèque fixe donc sa propre largeur */
-  .bibli-fond { width: min(1100px, calc(100vw - 32px)); margin: 0 auto; }
+  .bibli-fond { --l: min(1100px, calc(100vw - 32px)); width: var(--l); justify-self: start; margin-left: calc((100% - var(--l)) / 2); }
   .bibli { position: relative; container-type: inline-size; width: 100%; max-width: 1100px; aspect-ratio: var(--ratio); margin: 18px auto 0; }
-  .bibli-img { position: absolute; inset: 0; width: 100%; height: 100%; display: block; border-radius: 14px; }
-  .rang-fond { position: absolute; list-style: none; margin: 0; padding: 0; transform: translateY(-100%); display: flex; justify-content: center; align-items: flex-end; gap: 3cqw; }
+  .bibli-img { position: absolute; inset: 0; width: 100%; height: 100%; display: block;
+    /* bords fondus : le vert de l'image se mêle à celui de la section */
+    -webkit-mask-image: linear-gradient(90deg, transparent, #000 4%, #000 96%, transparent), linear-gradient(transparent, #000 5%, #000 95%, transparent);
+    -webkit-mask-composite: source-in; mask-image: linear-gradient(90deg, transparent, #000 4%, #000 96%, transparent), linear-gradient(transparent, #000 5%, #000 95%, transparent); mask-composite: intersect; }
+  .rang-fond { position: absolute; list-style: none; margin: 0; padding: 0; transform: translateY(-100%); display: flex; justify-content: center; align-items: flex-end; gap: 3.6cqw; }
   .rang-fond li { display: flex; }
   .rang-fond :global(.livre) { width: auto; height: calc(var(--h) * 1cqw); }
   .bibli.mobile { display: none; }
-  @media (max-width: 620px) { .bibli.bureau { display: none; } .bibli.mobile { display: block; } }
+  .meuble.repli-mobile { display: none; }
+  @media (max-width: 620px) {
+    .bibli.bureau { display: none; } .bibli.mobile { display: block; }
+    .bibli-fond:not(:has(.mobile)) { display: none; }
+    .meuble.repli-mobile { display: block; }
+  }
   .etagere { max-width: 900px; margin: 0 auto; padding: 10px 12px 20px; }
   .rang {
     list-style: none; margin: 0 0 58px; padding: 0 16px; position: relative;
