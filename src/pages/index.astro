@@ -83,7 +83,9 @@ const themes = ['La différence', 'Les émotions', 'Trouver sa place dans le gro
               <span class="tuile-icone"><Icone nom={f.icone} taille={24} /></span>
               <h3>{f.titre}</h3>
               <p>{f.texte}</p>
+              <span class="tuile-cta" aria-hidden="true">{f.cta} <span class="tuile-fleche">→</span></span>
             </div>
+            <a class="tuile-lien" href={u(`/histoire-ange-le-loup#${f.ancre}`)} aria-label={`${f.titre} : ${f.cta}, l’histoire offerte`}></a>
           </li>
         ))}
       </ul>
@@ -264,6 +266,13 @@ const themes = ['La différence', 'Les émotions', 'Trouver sa place dans le gro
   .tuile h3 { color: #fff; font-size: 1.5rem; }
   .tuile p { color: var(--menthe); line-height: 1.45; }
   .tuile-icone { color: var(--soleil); }
+  /* Chaque tuile mène à l'exemple correspondant sur la page d'Ange (lien étendu à toute la tuile) */
+  .tuile-lien { position: absolute; inset: 0; z-index: 4; border-radius: inherit; }
+  .tuile:has(.tuile-lien:focus-visible) { outline: 3px solid var(--soleil); outline-offset: 4px; }
+  .tuile-cta { margin-top: 6px; display: inline-flex; align-items: center; gap: 6px; width: fit-content; font: 800 0.92rem var(--f-label); color: var(--encre); background: var(--soleil); padding: 6px 12px; border-radius: 999px; box-shadow: 0 3px 0 rgba(0, 0, 0, 0.18); }
+  .tuile-fleche { display: inline-block; transition: transform 0.25s; }
+  .tuile:hover .tuile-fleche, .tuile:has(.tuile-lien:focus-visible) .tuile-fleche { transform: translateX(4px); }
+  .tuile { cursor: pointer; }
   .tuile-note { position: absolute; z-index: 3; top: -16px; right: 14px; background: var(--soleil); color: var(--encre); padding: 6px 14px 4px; font-size: 1.45rem; transform: rotate(4deg); box-shadow: 0 3px 0 var(--beige); }
   .tuile:nth-child(even) .tuile-note { transform: rotate(-5deg); left: 14px; right: auto; }
   .adaptations { margin-top: 40px; font-size: 1.1rem; }
