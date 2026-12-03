@@ -21,5 +21,17 @@ export const fondBibliotheque: { actif: boolean; bureau: Fond; mobile?: Fond } =
       { haut: 88, gauche: 20, droite: 80 },
     ],
   },
-  // Pas encore d'image téléphone : sur petit écran, la bibliothèque en bois dessinée en CSS prend le relais
+  // Image téléphone AI Studio du 03/12 : 5 planches, 3 livres sur la première (la plus large), 2 sur les autres
+  mobile: {
+    image: '/img/bibliotheque-mobile.webp', largeur: 1080, hauteur: 1920,
+    hauteurLivre: 9.5,
+    rangs: [3, 2, 2, 2, 2],
+    planches: [
+      { haut: 30.4, gauche: 30, droite: 76 },
+      { haut: 46.1, gauche: 33, droite: 75 },
+      { haut: 61.7, gauche: 28, droite: 74 },
+      { haut: 77.2, gauche: 25, droite: 72 },
+      { haut: 92.7, gauche: 31, droite: 66 },
+    ],
+  },
 };
