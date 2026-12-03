@@ -51,12 +51,13 @@ export const navigation = [
   { label: 'Contact', href: '/contact' },
 ];
 
+/** Les formats d'une histoire. ancre + cta : sur l'accueil, chaque tuile mène à l'exemple correspondant sur la page d'Ange */
 export const formats = [
-  { photo: 'lire', icone: 'livre', titre: 'À lire', texte: 'L’adulte lit à voix haute, l’enfant écoute et imagine', note: 'zéro écran !' },
-  { photo: 'ecouter', icone: 'casque', titre: 'À écouter', texte: 'Le podcast, pour la voiture ou les yeux fermés', note: 'en route' },
-  { photo: 'regarder', icone: 'lecture', titre: 'À regarder', texte: 'L’histoire racontée en vidéo', note: 'tous ensemble' },
-  { photo: 'papote', icone: 'bulle', titre: 'La fiche papote', texte: 'Des questions pour en discuter, sans faire la leçon', note: 'on en parle' },
-  { photo: 'activites', icone: 'ciseaux', titre: '12 activités', texte: 'À imprimer : jeux, coloriages, théâtre d’ombres…', note: 'à garder' },
+  { photo: 'lire', icone: 'livre', titre: 'À lire', texte: 'L’adulte lit à voix haute, l’enfant écoute et imagine', note: 'zéro écran !', ancre: 'lire', cta: 'Lire le début d’Ange' },
+  { photo: 'ecouter', icone: 'casque', titre: 'À écouter', texte: 'La version audio, pour la voiture ou les yeux fermés', note: 'en route', ancre: 'ecouter', cta: 'Écouter Ange' },
+  { photo: 'regarder', icone: 'lecture', titre: 'À regarder', texte: 'L’histoire racontée en vidéo', note: 'tous ensemble', ancre: 'video', cta: 'Regarder Ange' },
+  { photo: 'papote', icone: 'bulle', titre: 'La fiche papote', texte: 'Des questions pour en discuter, sans faire la leçon', note: 'on en parle', ancre: 'activites', cta: 'Voir la fiche papote d’Ange' },
+  { photo: 'activites', icone: 'ciseaux', titre: '12 activités', texte: 'À imprimer : jeux, coloriages, théâtre d’ombres…', note: 'à garder', ancre: 'activites', cta: 'Voir les activités d’Ange' },
 ] as const;
 
 export const publics = [
