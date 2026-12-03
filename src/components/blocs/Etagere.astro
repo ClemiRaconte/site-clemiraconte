@@ -4,53 +4,95 @@
  * Chaque thème a sa couverture (public/livres/livre-N.webp, N = numéro du thème dans l'année).
  * Le titre est écrit sur l'étiquette vierge du dessin (l = gauche, haut, largeur, hauteur en %).
  * Au survol (ou au toucher sur téléphone), la couverture s'ouvre comme une porte sur une page crème.
+ * Les livres sont posés dans une bibliothèque : l'image illustrée (data/bibliotheque.ts) quand elle est activée,
+ * sinon une bibliothèque en bois dessinée en CSS.
  */
 import { LIVRES } from '../../data/livres';
+import { fondBibliotheque as F, type Fond } from '../../data/bibliotheque';
+import LivreTheme from './LivreTheme.astro';
 interface Props { items: string[] }
 const { items } = Astro.props;
-const taille = (t: string) => (t.length < 16 ? 7.4 : t.length < 24 ? 6.2 : 5.4);
+const livres = items.filter((t) => LIVRES[t]);
 const rangees: string[][] = [];
-for (let i = 0; i < items.length; i += 4) rangees.push(items.slice(i, i + 4));
+for (let i = 0; i < livres.length; i += 4) rangees.push(livres.slice(i, i + 4));
+const decoupe = (f: Fond) => { let k = 0; return f.rangs.map((n) => livres.slice(k, (k += n))); };
 ---
-<div class="etagere">
-  {rangees.map((rang) => (
-    <ul class="rang" role="list">
-      {rang.map((t) => {
-        const b = LIVRES[t];
-        if (!b) return null;
-        return (
-          <li>
-            <button type="button" class="livre" style={`--r:${b.r}`} aria-label={`${t} : ${b.a}`}>
-              <span class="page">
-                <span class="num">n°{b.n}</span>
-                <span class="nom">{t}</span>
-                <span class="accroche">{b.a}</span>
-                <span class="semaine">une histoire par semaine</span>
-              </span>
-              <span class="couv">
-                <img src={`/livres/livre-${b.n}.webp`} alt="" loading="lazy" decoding="async" />
-                <span class="titre" style={`left:${b.l[0]}%;top:${b.l[1]}%;width:${b.l[2]}%;height:${b.l[3]}%;font-size:${taille(t)}cqw`}>{t}</span>
-              </span>
-            </button>
-          </li>
-        );
-      })}
-    </ul>
-  ))}
-</div>
+{F.actif && (
+  <div class="bibli-fond">
+    {(['bureau', 'mobile'] as const).map((v) => {
+      const f = F[v];
+      if (!f) return null;
+      return (
+        <div class:list={['bibli', v]} style={`--ratio:${f.largeur} / ${f.hauteur};--h:${(f.hauteurLivre * f.hauteur) / f.largeur}`}>
+          <img class="bibli-img" src={f.image} srcset={v === 'bureau' ? `${f.image.replace('.webp', '-1600.webp')} 1600w, ${f.image} ${f.largeur}w` : undefined} sizes="(min-width: 1140px) 1100px, 96vw" alt="" width={f.largeur} height={f.hauteur} loading="lazy" decoding="async" />
+          {decoupe(f).map((rang, i) => (
+            <ul class="rang-fond" role="list" style={`top:${f.planches[i].haut}%;left:${f.planches[i].gauche}%;right:${100 - f.planches[i].droite}%`}>
+              {rang.map((t) => <li><LivreTheme t={t} /></li>)}
+            </ul>
+          ))}
+        </div>
+      );
+    })}
+  </div>
+)}
+{(!F.actif || !F.mobile) && (
+  <div class:list={['meuble', { 'repli-mobile': F.actif }]}>
+    <span class="guirlande" aria-hidden="true"></span>
+    <div class="etagere">
+      {rangees.map((rang) => (
+        <ul class="rang" role="list">
+          {rang.map((t) => <li><LivreTheme t={t} /></li>)}
+        </ul>
+      ))}
+    </div>
+  </div>
+)}
 
 <script>
   // Sur écran tactile (pas de survol), un toucher ouvre le livre et referme les autres.
-  document.querySelectorAll<HTMLButtonElement>('.etagere .livre').forEach((b) =>
+  document.querySelectorAll<HTMLButtonElement>('.meuble .livre, .bibli .livre').forEach((b) =>
     b.addEventListener('click', () => {
       if (!matchMedia('(hover: none)').matches) return;
-      document.querySelectorAll('.etagere .livre.ouvert').forEach((o) => o !== b && o.classList.remove('ouvert'));
+      document.querySelectorAll('.meuble .livre.ouvert, .bibli .livre.ouvert').forEach((o) => o !== b && o.classList.remove('ouvert'));
       b.classList.toggle('ouvert');
     })
   );
 </script>
 
 <style>
+  /* ----- La bibliothèque en bois (en attendant l'image illustrée) ----- */
+  .meuble {
+    position: relative; max-width: 960px; margin: 18px auto 0; padding: 34px clamp(10px, 3vw, 34px) 8px;
+    border-radius: 18px 18px 8px 8px;
+    background:
+      linear-gradient(90deg, rgba(0, 0, 0, 0.22), transparent 14%, transparent 86%, rgba(0, 0, 0, 0.22)),
+      repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.025) 0 2px, transparent 2px 46px),
+      #24533d;
+    box-shadow: inset 0 0 0 14px #9a6a46, inset 0 0 0 17px #7a5236, inset 0 30px 40px -20px rgba(0, 0, 0, 0.35), 0 24px 40px -24px rgba(0, 0, 0, 0.6);
+  }
+  .meuble::before { content: ''; position: absolute; left: -10px; right: -10px; top: -14px; height: 22px; border-radius: 8px 8px 4px 4px; background: linear-gradient(#b07a4f, #8a5d36); box-shadow: 0 6px 10px -4px rgba(0, 0, 0, 0.4); }
+  .guirlande { position: absolute; left: 24px; right: 24px; top: 14px; height: 14px; pointer-events: none;
+    background: radial-gradient(circle, #fbe27a 0 3px, rgba(251, 226, 122, 0.35) 4px 6px, transparent 7px) 0 0 / 34px 14px repeat-x; filter: drop-shadow(0 0 4px rgba(251, 226, 122, 0.7)); }
+  .meuble .etagere { padding-top: 14px; }
+
+  /* ----- L'image illustrée, les livres posés sur ses planches ----- */
+  /* La section parente se cale sur son contenu : la bibliothèque fixe donc sa propre largeur */
+  .bibli-fond { --l: min(1100px, calc(100vw - 32px)); width: var(--l); justify-self: start; margin-left: calc((100% - var(--l)) / 2); }
+  .bibli { position: relative; container-type: inline-size; width: 100%; max-width: 1100px; aspect-ratio: var(--ratio); margin: 18px auto 0; }
+  .bibli-img { position: absolute; inset: 0; width: 100%; height: 100%; display: block;
+    /* bords fondus : le vert de l'image se mêle à celui de la section */
+    -webkit-mask-image: linear-gradient(90deg, transparent, #000 4%, #000 96%, transparent), linear-gradient(transparent, #000 5%, #000 95%, transparent);
+    -webkit-mask-composite: source-in; mask-image: linear-gradient(90deg, transparent, #000 4%, #000 96%, transparent), linear-gradient(transparent, #000 5%, #000 95%, transparent); mask-composite: intersect; }
+  .rang-fond { position: absolute; list-style: none; margin: 0; padding: 0; transform: translateY(-100%); display: flex; justify-content: center; align-items: flex-end; gap: 3.6cqw; }
+  .rang-fond li { display: flex; }
+  .rang-fond :global(.livre) { width: auto; height: calc(var(--h) * 1cqw); }
+  .bibli.mobile { display: none; }
+  .meuble.repli-mobile { display: none; }
+  @media (max-width: 620px) {
+    .bibli.bureau { display: none; } .bibli.mobile { display: block; }
+    .bibli-fond:not(:has(.mobile)) { display: none; }
+    .meuble.repli-mobile { display: block; }
+  }
   .etagere { max-width: 900px; margin: 0 auto; padding: 10px 12px 20px; }
   .rang {
     list-style: none; margin: 0 0 58px; padding: 0 16px; position: relative;
@@ -61,41 +103,12 @@ for (let i = 0; i < items.length; i += 4) rangees.push(items.slice(i, i + 4));
     background: linear-gradient(#9a6a46, #8a5a3b 55%, #6f4730); box-shadow: 0 10px 16px -6px rgba(0, 0, 0, 0.35);
   }
   .rang li { display: flex; }
-  .livre {
-    all: unset; cursor: pointer; position: relative; display: block; container-type: inline-size;
-    width: min(170px, 21vw); aspect-ratio: 1 / var(--r); perspective: 1400px;
-  }
-  .couv, .page { position: absolute; inset: 0; border-radius: 4px 10px 10px 4px; }
-  .page {
-    background: var(--creme-carte, #fbf3e3); box-sizing: border-box; padding: 14% 12%;
-    display: flex; flex-direction: column; gap: 6px; text-align: left; color: var(--encre);
-    box-shadow: inset 6px 0 10px rgba(0, 0, 0, 0.12), 0 6px 14px rgba(0, 0, 0, 0.25);
-  }
-  .num { font: 700 1.1rem var(--f-main); color: var(--sapin); }
-  .nom { font: 700 0.98rem / 1.15 var(--f-titre); }
-  .accroche { font-size: 0.8rem; line-height: 1.35; }
-  .semaine { margin-top: auto; font: 700 0.95rem var(--f-main); color: var(--sapin); }
-  .couv {
-    transform-origin: 6% 50%; backface-visibility: hidden; filter: drop-shadow(0 6px 8px rgba(0, 0, 0, 0.3));
-    transition: transform 0.7s cubic-bezier(0.3, 0.7, 0.2, 1), filter 0.7s;
-  }
-  .couv img { width: 100%; height: 100%; display: block; }
-  .titre {
-    position: absolute; box-sizing: border-box; padding: 0 4%; display: flex; align-items: center; justify-content: center;
-    text-align: center; font-family: var(--f-titre); font-weight: 700; line-height: 1.08; color: var(--encre);
-  }
-  .livre:hover .couv, .livre:focus-visible .couv, .livre.ouvert .couv {
-    transform: rotateY(-118deg); filter: drop-shadow(0 6px 8px rgba(0, 0, 0, 0.15)) brightness(0.85);
-  }
-  .livre:hover, .livre.ouvert { z-index: 2; }
-  .livre:focus-visible { outline: 3px solid var(--soleil); outline-offset: 6px; }
   @media (max-width: 620px) {
     .rang { display: grid; grid-template-columns: repeat(2, 1fr); gap: 30px 16px; padding: 0 8px; justify-items: center; }
     .rang::after { display: none; }
     .rang li { position: relative; }
     .rang li::after { content: ''; position: absolute; left: -10px; right: -10px; bottom: -14px; height: 12px; border-radius: 3px; background: linear-gradient(#9a6a46, #6f4730); }
-    .livre { width: 38vw; }
-    .accroche { font-size: 0.74rem; }
+    .rang :global(.livre) { width: 38vw; }
   }
   @media (prefers-reduced-motion: reduce) { .couv { transition: none; } }
 </style>
