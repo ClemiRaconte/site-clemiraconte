@@ -41,8 +41,7 @@ import { u } from '../lib/url';
       <div class="trois">
         <div><strong>20</strong><span>ans d’écriture</span></div>
         <div><strong>15</strong><span>ans d’animation</span></div>
-        <div><strong>3 000</strong><span>enfants accompagnés</span></div>
-        <div><strong>1</strong><span>vallée des Hautes-Alpes</span></div>
+        <div><strong>3&nbsp;000</strong><span>enfants accompagnés</span></div>
       </div>
       <div class="parcours-texte">
         <p class="surtitre-main">Le parcours</p>
@@ -107,7 +106,7 @@ import { u } from '../lib/url';
   .trois { display: grid; gap: 22px; }
   .trois div { display: flex; align-items: baseline; gap: 14px; transform: rotate(-2deg); }
   .trois div:nth-child(2) { transform: rotate(1.5deg); padding-left: 32px; }
-  .trois strong { font: 700 clamp(3.2rem, 6vw, 4.6rem) / 1 var(--f-titre); color: var(--soleil); }
+  .trois strong { font: 700 clamp(3.2rem, 6vw, 4.6rem) / 1 var(--f-titre); color: var(--soleil); white-space: nowrap; }
   .trois span { font: 700 1.6rem var(--f-main); color: #fff; }
   .parcours-texte { display: grid; gap: 14px; }
   .parcours-texte p:not(.surtitre-main) { color: var(--menthe); font-size: 1.06rem; line-height: 1.7; }

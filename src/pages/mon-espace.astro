@@ -58,7 +58,7 @@ const reglages = JSON.stringify({ livres: LIVRES, base: u('/'), decors });
     </div>
 
     <p id="me-etat" class="me-etat" role="status">Ouverture de votre espace…</p>
-    <p id="me-ouvert" class="me-note" hidden>Avant-première : l’espace se visite librement jusqu’au lancement du 12 décembre. Ensuite, il s’ouvrira avec votre formule. <a href={u('/abonnement')}>Choisir une formule</a></p>
+    <p id="me-ouvert" class="me-note" hidden>Avant-première : l’espace se visite librement jusqu’au lancement du 13 février. Ensuite, il s’ouvrira avec votre formule. <a href={u('/abonnement')}>Choisir une formule</a></p>
     <p id="me-pas-abonne" class="me-note" hidden>Vous n’avez pas d’abonnement en cours avec cette adresse. Ange vous est offert, et les histoires reçues pendant vos abonnements passés restent ici. <a href={u('/abonnement')}>Choisir une formule</a></p>
 
     <section class="vue me-biblio" data-vue="biblio" hidden aria-labelledby="me-biblio-titre">
@@ -425,13 +425,14 @@ const reglages = JSON.stringify({ livres: LIVRES, base: u('/'), decors });
 
   /* ----- La scène : accueil en haut, étagère en bas ----- */
   .me-scene { min-height: calc(100vh - 66px); display: flex; flex-direction: column; gap: 18px; padding: 20px clamp(16px, 3vw, 28px) 0; }
-  .me-accueil { display: flex; justify-content: space-between; align-items: start; gap: 18px; flex-wrap: wrap; }
+  .me-accueil { display: flex; flex-direction: column; align-items: center; gap: 18px; text-align: center; }
   .me-tete { padding: 6px 0; }
+  :global(html.a-decor) .me-tete .me-sur { text-shadow: 0 1px 2px rgba(0, 0, 0, 0.8), 0 0 14px rgba(0, 0, 0, 0.55); }
   .me-sur { font: 800 0.8rem var(--f-label); letter-spacing: 0.22em; text-transform: uppercase; color: var(--sapin); margin: 0; }
   .me-tete h1 { font-size: clamp(2.4rem, 6vw, 4rem); margin: 0.05em 0 0.15em; }
   .me-samedi { display: inline-flex; align-items: center; gap: 12px; background: #fff; border-radius: 999px; padding: 6px 18px 6px 6px; font-weight: 700; box-shadow: 0 5px 0 var(--beige); margin: 0; }
   .me-samedi b { background: var(--sapin); color: #fff; border-radius: 999px; padding: 8px 16px; font-family: var(--f-titre); white-space: nowrap; }
-  .me-une { width: min(360px, 100%); display: grid; grid-template-columns: 96px minmax(0, 1fr); gap: 14px; background: rgba(251, 243, 227, 0.92); backdrop-filter: blur(6px); border-radius: 22px; padding: 14px; box-shadow: 0 18px 40px -20px rgba(0, 0, 0, 0.6); }
+  .me-une { width: min(400px, 100%); text-align: left; display: grid; grid-template-columns: 96px minmax(0, 1fr); gap: 14px; background: rgba(251, 243, 227, 0.92); backdrop-filter: blur(6px); border-radius: 22px; padding: 14px; box-shadow: 0 18px 40px -20px rgba(0, 0, 0, 0.6); }
   .me-une img { width: 96px; height: auto; aspect-ratio: 4 / 5; object-fit: cover; border-radius: 4px 10px 10px 4px; box-shadow: 0 8px 16px -8px rgba(0, 0, 0, 0.6); }
   .me-une small { font: 800 0.7rem var(--f-label); letter-spacing: 0.08em; text-transform: uppercase; color: #a8471f; }
   .me-une h2 { font-size: 1.1rem; margin: 2px 0 10px; line-height: 1.2; }
@@ -439,21 +440,21 @@ const reglages = JSON.stringify({ livres: LIVRES, base: u('/'), decors });
   .me-actions :global(button) { border: 0; border-radius: 999px; padding: 7px 13px; font: 800 0.82rem var(--f-label); background: var(--menthe); color: var(--encre); cursor: pointer; }
   .me-actions :global(button.fort) { background: var(--sapin); color: #fff; }
   .me-actions :global(.me-bientot) { font: 800 0.85rem var(--f-label); color: var(--sapin); }
-  .me-etat, .me-note { background: rgba(251, 243, 227, 0.92); backdrop-filter: blur(3px); border-radius: 18px; padding: 12px 16px; margin: 0; max-width: 760px; font-weight: 600; }
+  .me-etat, .me-note { background: rgba(251, 243, 227, 0.92); backdrop-filter: blur(3px); border-radius: 18px; padding: 12px 16px; margin: 0 auto; max-width: 760px; font-weight: 600; text-align: center; }
   .me-note { background: rgba(247, 216, 115, 0.94); }
   .me-intro { color: var(--gris); margin: 0; }
 
   /* ----- Étagère ----- */
   .me-biblio { margin-top: auto; }
-  .me-etagere-titre { display: flex; align-items: baseline; gap: 4px 12px; flex-wrap: wrap; margin: 0 8px 8px; color: #fff; text-shadow: 0 2px 10px rgba(0, 0, 0, 0.75); }
-  .me-etagere-titre h2 { color: inherit; font-size: 1.35rem; margin: 0; }
-  .me-etagere-titre span { font: 700 1.3rem var(--f-main); color: var(--soleil-doux); }
+  .me-etagere-titre { display: flex; justify-content: center; align-items: baseline; gap: 4px 14px; flex-wrap: wrap; margin: 0 8px 10px; color: #fff; text-shadow: 0 2px 10px rgba(0, 0, 0, 0.75); }
+  .me-etagere-titre h2 { color: inherit; font-size: clamp(1.8rem, 3.6vw, 2.6rem); margin: 0; }
+  .me-etagere-titre span { font: 700 clamp(1.4rem, 2.4vw, 1.8rem) var(--f-main); color: var(--soleil-doux); }
   html:not(.a-decor) .me-etagere-titre { color: var(--encre); text-shadow: none; }
   html:not(.a-decor) .me-etagere-titre span { color: var(--sapin); }
-  .me-rang { list-style: none; margin: 0; padding: 20px 16px 0; display: flex; align-items: end; gap: 18px; overflow-x: auto; scrollbar-width: none; }
+  .me-rang { list-style: none; margin: 0; padding: 24px 16px 0; display: flex; justify-content: safe center; align-items: end; gap: clamp(18px, 2.4vw, 30px); overflow-x: auto; scrollbar-width: none; }
   .me-rang::-webkit-scrollbar { display: none; }
   .me-planche { height: 18px; border-radius: 6px 6px 0 0; background: linear-gradient(#b07a4f, #8a5d36); box-shadow: inset 0 2px 0 #c99a62, 0 10px 24px rgba(0, 0, 0, 0.45); }
-  :global(.me-livre) { position: relative; display: block; width: clamp(96px, 11vw, 130px); aspect-ratio: 1 / var(--r, 1.3); border: 0; padding: 0; background: none; cursor: pointer; border-radius: 3px 9px 9px 3px; transition: transform 0.2s; container-type: inline-size; font: inherit; }
+  :global(.me-livre) { position: relative; display: block; width: clamp(130px, 15vw, 190px); aspect-ratio: 1 / var(--r, 1.3); border: 0; padding: 0; background: none; cursor: pointer; border-radius: 3px 9px 9px 3px; transition: transform 0.2s; container-type: inline-size; font: inherit; }
   :global(.me-livre img) { width: 100%; height: 100%; object-fit: cover; display: block; border-radius: inherit; box-shadow: inset 8px 0 0 rgba(0, 0, 0, 0.2), 0 12px 20px -8px rgba(0, 0, 0, 0.7); }
   :global(.me-livre:not(.me-a-venir):hover), :global(.me-livre:not(.me-a-venir):focus-visible) { transform: translateY(-10px) rotate(-2deg); }
   :global(.me-livre-t) { position: absolute; display: grid; place-items: center; text-align: center; font: 700 9cqw/1.05 var(--f-titre); color: var(--encre); padding: 0 3%; }
@@ -462,7 +463,7 @@ const reglages = JSON.stringify({ livres: LIVRES, base: u('/'), decors });
   :global(.me-nouveau)::before { content: 'Nouveau'; position: absolute; top: -12px; right: -10px; z-index: 1; background: var(--soleil); color: var(--encre); font: 800 0.7rem var(--f-label); padding: 4px 9px; border-radius: 999px; transform: rotate(8deg); }
   :global(.me-a-venir) { cursor: default; }
   :global(.me-a-venir img), :global(.me-a-venir .me-livre-uni) { filter: grayscale(0.5) brightness(0.75); }
-  :global(.me-a-venir)::after { content: attr(data-date); position: absolute; left: 50%; bottom: 9%; transform: translateX(-50%); width: max-content; max-width: 112%; text-align: center; background: rgba(255, 253, 247, 0.95); color: var(--encre); font: 800 0.68rem/1.2 var(--f-label); padding: 4px 9px; border-radius: 999px; }
+  :global(.me-a-venir)::after { content: attr(data-date); position: absolute; left: 50%; bottom: 9%; transform: translateX(-50%); width: max-content; max-width: 112%; text-align: center; background: rgba(255, 253, 247, 0.95); color: var(--encre); font: 800 0.8rem/1.2 var(--f-label); padding: 5px 11px; border-radius: 999px; }
   :global(.me-ruban) { position: absolute; left: 0; right: 0; top: 56%; height: 9px; background: #e2493b; box-shadow: 0 1px 0 rgba(0, 0, 0, 0.25); }
 
   /* ----- Mon compte ----- */
@@ -537,7 +538,6 @@ const reglages = JSON.stringify({ livres: LIVRES, base: u('/'), decors });
   @media (max-width: 760px) {
     .me-retour-site, .me-pastille-texte { display: none; }
     .me-pastille { padding-right: 4px; }
-    .me-une { display: none; }
     .me-histoire { top: 0; right: 0; bottom: 0; width: 100%; border-radius: 0; }
     .me-ecoute { grid-template-columns: 1fr; justify-items: start; }
   }

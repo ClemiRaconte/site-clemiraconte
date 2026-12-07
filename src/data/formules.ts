@@ -47,7 +47,7 @@ export const dansChaqueAbonnement = [
   'Une nouvelle histoire chaque samedi à 9h, à lire à voix haute depuis la visionneuse',
   'Sa fiche papote, pour en discuter avec l’enfant',
   'Ses 12 activités à explorer, à imprimer',
-  'Le podcast et la vidéo de chaque histoire',
+  'La version audio et la vidéo de chaque histoire',
 ];
 
 export const commentCaSePasse = [

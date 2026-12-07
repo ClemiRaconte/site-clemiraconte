@@ -7,12 +7,26 @@ import Crete from '../components/Crete.astro';
 import Livre3D from '../components/Livre3D.astro';
 import texte46 from '../data/textes/ange-4-6.json';
 import Icone from '../components/Icone.astro';
-import MomentFamille from '../components/MomentFamille.astro';
-import { site, formats, publics, chiffres } from '../data/site';
+import { site, formats, publics } from '../data/site';
+import { formules } from '../data/formules';
 import { photo } from '../lib/photos';
 import { u } from '../lib/url';
 
+const auMois = formules.find((f) => f.id === 'famille-mois')!;
+const aLAnnee = formules.find((f) => f.id === 'famille-2-adaptations')!;
 const themes = ['La différence', 'Les émotions', 'Trouver sa place dans le groupe', 'Les nouvelles familles', 'La séparation des parents', 'Le handicap, visible et invisible', 'Apprendre autrement', 'Le harcèlement', 'Le consentement', 'Les écrans', 'Grandir, à son rythme'];
+const identite = JSON.stringify({
+  '@context': 'https://schema.org',
+  '@type': 'Organization',
+  name: 'Clémi Raconte',
+  url: 'https://clemiraconte.fr/',
+  logo: 'https://clemiraconte.fr/logo-clemi.png',
+  email: 'contact@clemiraconte.fr',
+  description: 'Des histoires pour les enfants de 4 à 9 ans, sans méchant ni morale imposée, écrites dans les Hautes-Alpes.',
+  founder: { '@type': 'Person', name: 'Clément Joubert' },
+  address: { '@type': 'PostalAddress', addressLocality: 'Saint-Bonnet-en-Champsaur', postalCode: '05500', addressRegion: 'Hautes-Alpes', addressCountry: 'FR' },
+  sameAs: ['https://www.instagram.com/clemi_raconte/'],
+});
 ---
 <Base
   titre="Clémi Raconte · Histoires pour enfants de 4 à 9 ans, chaque samedi"
@@ -25,13 +39,15 @@ const themes = ['La différence', 'Les émotions', 'Trouver sa place dans le gro
       <p class="surtitre-main" data-scene-sur>Bienvenue chez Clémi Raconte</p>
       <h1>Des histoires d’aujourd’hui pour aider les 4-9 ans à <span class="feutre">grandir</span></h1>
       <p class="objectif-sous">
-        Clémi Raconte, ce sont des histoires qui parlent de ce que vivent vraiment les enfants : la différence,
-        les émotions, la famille, la vie en groupe. Une nouvelle <strong>chaque samedi</strong>, à lire, à écouter
-        ou à regarder, avec tout ce qu’il faut pour en parler ensuite, en famille
+        Des histoires qui parlent de ce que vivent vraiment les enfants : la différence, les émotions, la famille, la vie en groupe
       </p>
+      <ul class="offre" aria-label="Ce que vous recevez">
+        <li class="offre-quand">Chaque samedi</li><li>1 histoire</li><li>2 versions d’âge</li><li>1 fiche papote</li><li>12 activités</li>
+      </ul>
+      <p class="prix-repere">Dès <strong>{auMois.prix}</strong> par mois sans engagement, ou <strong>{aLAnnee.prix}</strong> l’année</p>
       <div class="objectif-actions">
         <a class="btn btn-plein" href={u('/abonnement')}>Choisir ma formule <Icone nom="fleche" taille={20} /></a>
-        <a class="btn btn-contour" href={u('/histoire-ange-le-loup')}>Lire Ange gratuitement</a>
+        <a class="btn btn-contour" href={u('/histoire-ange-le-loup')}>Lire Ange, l’histoire offerte</a>
       </div>
     </div>
     <p class="sa-astuce main" data-scene-astuce aria-hidden="true">touchez la forêt pour faire souffler le vent</p>
@@ -39,33 +55,7 @@ const themes = ['La différence', 'Les émotions', 'Trouver sa place dans le gro
   </section>
   <script is:inline defer src={u('/js/scene-saisons.js')}></script>
 
-  <!-- 2. Qui suis-je ? -->
-  <section class="bandeau-section fond-sapin qui">
-    <Crete couleur="var(--sapin)" forme={1} />
-    <div class="conteneur qui-grille">
-      <figure class="cadre polaroid qui-photo">
-        <img src={u('/img/clement-foret.webp')} alt="Clément, le conteur, en forêt dans le Champsaur" width="1200" height="800" loading="lazy" />
-        <figcaption class="main">en forêt dans le Champsaur</figcaption>
-        <span class="scotch scotch-d" aria-hidden="true"></span>
-      </figure>
-      <div class="qui-texte">
-        <p class="surtitre-main">Qui suis-je ?</p>
-        <h2>Je m’appelle Clément. Je raconte ce que vivent vraiment les enfants</h2>
-        <p>
-          Mes histoires naissent au centre de loisirs que je dirige et dans la nature des Hautes-Alpes qui l’entoure.
-          Ce que je raconte, je l’ai d’abord vu vivre : une dispute qui déborde, un copain différent, une famille qui change
-        </p>
-        <ul class="qui-faits">
-          <li><strong>15 ans</strong> d’animation auprès des enfants</li>
-          <li><strong>Directeur</strong> du centre de loisirs de mon village du Champsaur</li>
-          <li><strong>20 ans</strong> d’écriture : le slam, le rap, puis les histoires</li>
-        </ul>
-        <a class="lien-clair" href={u('/demarche')}>Découvrir ma démarche →</a>
-      </div>
-    </div>
-  </section>
-
-  <!-- 3. Une histoire, c'est… -->
+  <!-- 2. Une histoire, c'est… (ce que vous recevez) -->
   <section class="bandeau-section fond-creme histoire">
     <Crete couleur="var(--creme)" forme={2} />
     <Bulles nombre={14} graine={11} />
@@ -83,7 +73,9 @@ const themes = ['La différence', 'Les émotions', 'Trouver sa place dans le gro
               <span class="tuile-icone"><Icone nom={f.icone} taille={24} /></span>
               <h3>{f.titre}</h3>
               <p>{f.texte}</p>
+              <span class="tuile-cta" aria-hidden="true">{f.cta} <span class="tuile-fleche">→</span></span>
             </div>
+            <a class="tuile-lien" href={u(`/histoire-ange-le-loup#${f.ancre}`)} aria-label={`${f.titre} : ${f.cta}, l’histoire offerte`}></a>
           </li>
         ))}
       </ul>
@@ -91,11 +83,10 @@ const themes = ['La différence', 'Les émotions', 'Trouver sa place dans le gro
         <span class="main">Et pour chaque histoire :</span>
         deux versions, <strong>4-6 ans</strong> et <strong>7-9 ans</strong>. Chaque enfant de la fratrie a sa version
       </p>
-      <MomentFamille />
     </div>
   </section>
 
-  <!-- 4. Ange, l'histoire gratuite -->
+  <!-- 3. Ange, l'histoire offerte -->
   <section class="bandeau-section ange">
     <Crete couleur="#1c3a2d" forme={3} />
     <Image class="ange-fond" src={photo('loup')} alt="" widths={[800, 1400, 1800]} sizes="100vw" loading="lazy" />
@@ -112,10 +103,40 @@ const themes = ['La différence', 'Les émotions', 'Trouver sa place dans le gro
           <span class="etiquette">Appartenance</span><span class="etiquette">Différence</span><span class="etiquette">Courage d’être soi</span>
         </p>
         <p class="ange-inclus">L’histoire, sa fiche papote et ses 12 activités : la séance complète, sans abonnement</p>
-        <a class="btn btn-soleil" href={u('/histoire-ange-le-loup')}>Lire Ange gratuitement <Icone nom="fleche" taille={20} /></a>
+        <a class="btn btn-soleil" href={u('/histoire-ange-le-loup')}>Lire Ange, l’histoire offerte <Icone nom="fleche" taille={20} /></a>
       </div>
       <div class="ange-couverture"><Livre3D age="Il était une fois…" paragraphes={texte46.paragraphes.slice(0, 2)} lien="Lire la suite →" href={u('/histoire-ange-le-loup')} /></div>
     </div>
+  </section>
+
+  <!-- 4. Pourquoi nous faire confiance (l'ancien « Qui suis-je », en plus court, avec les garanties) -->
+  <section class="bandeau-section fond-sapin qui">
+    <Crete couleur="var(--sapin)" forme={1} />
+    <div class="conteneur qui-grille">
+      <figure class="cadre polaroid qui-photo">
+        <img src={u('/img/clement-foret.webp')} alt="Clément, le conteur, en forêt dans le Champsaur" width="1200" height="800" loading="lazy" />
+        <figcaption class="main">en forêt dans le Champsaur</figcaption>
+        <span class="scotch scotch-d" aria-hidden="true"></span>
+      </figure>
+      <div class="qui-texte">
+        <p class="surtitre-main">Pourquoi nous faire confiance</p>
+        <h2>Des histoires écrites par quelqu’un qui vit avec les enfants, tous les jours</h2>
+        <p>Je m’appelle Clément et je dirige le centre de loisirs de mon village du Champsaur. Ce que je raconte, je l’ai d’abord vu vivre</p>
+        <dl class="qui-chiffres">
+          <div><dt>15 ans</dt><dd>d’animation auprès des enfants</dd></div>
+          <div><dt>3 000</dt><dd>enfants accompagnés, environ</dd></div>
+          <div><dt>20 ans</dt><dd>d’écriture : le slam, le rap, puis les histoires</dd></div>
+        </dl>
+        <a class="lien-clair" href={u('/demarche')}>Découvrir ma démarche →</a>
+      </div>
+    </div>
+    <ul class="conteneur garanties" aria-label="Nos engagements">
+      <li><span aria-hidden="true">✓</span>Sans engagement au mois</li>
+      <li><span aria-hidden="true">↺</span>Résiliable en ligne, depuis votre espace</li>
+      <li><span aria-hidden="true">🔒</span>Paiement sécurisé</li>
+      <li><span aria-hidden="true">★</span>Ange offert pour essayer avant</li>
+      <li><span aria-hidden="true">2</span>Deux versions, adaptées à l’âge</li>
+    </ul>
   </section>
 
   <!-- 5. Vous êtes… -->
@@ -144,7 +165,7 @@ const themes = ['La différence', 'Les émotions', 'Trouver sa place dans le gro
     </div>
   </section>
 
-  <!-- 6. Lancement -->
+  <!-- 6. Lancement et programme de l'année -->
   <section class="bandeau-section fond-sapin lancement" id="lancement">
     <Crete couleur="var(--sapin)" forme={2} />
     <Bulles nombre={12} ton="creme" graine={5} />
@@ -166,28 +187,25 @@ const themes = ['La différence', 'Les émotions', 'Trouver sa place dans le gro
     </div>
   </section>
 
-  <!-- 7. Les chiffres, expliqués -->
-  <section class="bandeau-section fond-creme chiffres">
-    <Crete couleur="var(--creme)" forme={3} />
-    <div class="conteneur">
-      <div class="section-tete">
-        <p class="surtitre-main">En chiffres</p>
-        <h2>Ce que contient un abonnement Clémi Raconte</h2>
-      </div>
-      <dl class="chiffres-grille">
-        {chiffres.map((c) => (
-          <div class="chiffre">
-            <dt>
-              <span class="chiffre-valeur">{c.valeur}</span>
-              <span class="chiffre-unite">{c.unite}</span>
-            </dt>
-            <dd>{c.texte}</dd>
-          </div>
-        ))}
-      </dl>
-    </div>
-  </section>
+  <!-- Téléphone : « Choisir ma formule » reste à portée de pouce une fois l'en-tête passé -->
+  <div class="cta-fixe" data-cta-fixe hidden>
+    <span>Dès {auMois.prix} par mois</span>
+    <a class="btn btn-plein" href={u('/abonnement')}>Choisir ma formule</a>
+  </div>
+  <script type="application/ld+json" set:html={identite} />
 </Base>
+
+<script>
+  // Le bouton fixe apparaît une fois l'en-tête passé, et s'efface quand la section de lancement (et ses boutons) est à l'écran
+  const cta = document.querySelector<HTMLElement>('[data-cta-fixe]');
+  const tete = document.querySelector('[data-scene]'), lancement = document.getElementById('lancement');
+  if (cta && tete && 'IntersectionObserver' in window) {
+    const vus = new Map<Element, boolean>();
+    const maj = () => { cta.hidden = vus.get(tete) !== false || vus.get(lancement!) === true; };
+    const io = new IntersectionObserver((es) => { es.forEach((e) => vus.set(e.target, e.isIntersecting)); maj(); }, { threshold: 0.05 });
+    io.observe(tete); if (lancement) io.observe(lancement);
+  }
+</script>
 
 <style>
   .bandeau-section { padding-block: clamp(72px, 10vw, 128px); }
@@ -206,6 +224,14 @@ const themes = ['La différence', 'Les émotions', 'Trouver sa place dans le gro
   }
   .objectif-sous { font-size: 1.15rem; color: var(--gris); max-width: 34em; }
   .objectif-sous strong { color: var(--encre); }
+  /* Offre et prix, juste sous le titre */
+  .offre { list-style: none; margin: 2px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; cursor: auto; }
+  .offre li { background: var(--creme-carte); border: 2px solid var(--sapin); color: var(--sapin); border-radius: 999px; padding: 5px 14px; font: 800 0.92rem var(--f-label); }
+  .offre .offre-quand { background: var(--sapin); color: #fff; }
+  .prix-repere { font-size: 1.12rem; color: var(--encre); margin: 0; cursor: auto; }
+  .prix-repere strong { font: 700 1.4rem var(--f-titre); color: var(--sapin); }
+  :global(html[data-moment='nuit']) .prix-repere { color: var(--menthe); }
+  :global(html[data-moment='nuit']) .prix-repere strong { color: var(--soleil-doux); }
   .objectif-actions { display: flex; flex-wrap: wrap; gap: 16px 20px; margin-top: 6px; cursor: auto; }
   .sa-astuce { position: absolute; left: max(16px, env(safe-area-inset-left, 0px)); bottom: clamp(56px, 7vw, 108px); font-size: 1.25rem; color: var(--encre); background: rgba(255, 253, 247, 0.85); padding: 2px 10px; transform: rotate(-2deg); pointer-events: none; z-index: 3; }
   .sa-pause { position: absolute; right: max(16px, env(safe-area-inset-right, 0px)); bottom: clamp(56px, 7vw, 108px); z-index: 3; font: 700 0.85rem var(--f-label); background: rgba(255, 253, 247, 0.92); color: var(--encre); border: 2px solid var(--encre); padding: 4px 12px; cursor: pointer; border-radius: 6px 12px 8px 14px; }
@@ -240,14 +266,16 @@ const themes = ['La différence', 'Les émotions', 'Trouver sa place dans le gro
   .qui-photo { transform: rotate(-3deg); max-width: 440px; }
   .qui-photo :global(img) { aspect-ratio: 4 / 3; }
   .qui-texte { display: grid; gap: 18px; justify-items: start; }
+  .qui-chiffres { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; margin: 4px 0; }
+  .qui-chiffres div { border-top: 3px solid var(--soleil); padding-top: 8px; }
+  .qui-chiffres dt { font: 700 clamp(1.6rem, 3vw, 2.1rem)/1 var(--f-titre); color: #fff; }
+  .qui-chiffres dd { margin: 4px 0 0; color: var(--menthe); font-size: 0.92rem; line-height: 1.35; }
+  .garanties { list-style: none; margin-top: clamp(36px, 5vw, 56px); padding-block: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 12px 26px; }
+  .garanties li { display: inline-flex; align-items: center; gap: 10px; color: #fff; font: 700 0.98rem var(--f-label); }
+  .garanties span { width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; background: rgba(255, 255, 255, 0.12); color: var(--soleil); font: 800 0.95rem var(--f-label); }
+  /* Téléphone : bouton fixe en bas de l'écran */
+  .cta-fixe { display: none; }
   .qui-texte > p:not(.surtitre-main) { color: var(--menthe); font-size: 1.08rem; }
-  .qui-faits { list-style: none; margin: 4px 0; padding: 0; display: grid; gap: 10px; }
-  .qui-faits li { position: relative; padding-left: 34px; color: var(--menthe); }
-  .qui-faits li::before {
-    content: ''; position: absolute; left: 0; top: 0.35em; width: 20px; height: 14px;
-    border-left: 3px solid var(--soleil); border-bottom: 3px solid var(--soleil); transform: rotate(-48deg);
-  }
-  .qui-faits strong { color: #fff; }
   .lien-clair { color: var(--soleil-doux); font: 800 1rem var(--f-label); text-decoration: none; border-bottom: 2px dashed currentColor; padding-bottom: 2px; }
   .lien-clair:hover { color: #fff; }
 
@@ -264,6 +292,13 @@ const themes = ['La différence', 'Les émotions', 'Trouver sa place dans le gro
   .tuile h3 { color: #fff; font-size: 1.5rem; }
   .tuile p { color: var(--menthe); line-height: 1.45; }
   .tuile-icone { color: var(--soleil); }
+  /* Chaque tuile mène à l'exemple correspondant sur la page d'Ange (lien étendu à toute la tuile) */
+  .tuile-lien { position: absolute; inset: 0; z-index: 4; border-radius: inherit; }
+  .tuile:has(.tuile-lien:focus-visible) { outline: 3px solid var(--soleil); outline-offset: 4px; }
+  .tuile-cta { margin-top: 6px; display: inline-flex; align-items: center; gap: 6px; width: fit-content; font: 800 0.92rem var(--f-label); color: var(--encre); background: var(--soleil); padding: 6px 12px; border-radius: 999px; box-shadow: 0 3px 0 rgba(0, 0, 0, 0.18); }
+  .tuile-fleche { display: inline-block; transition: transform 0.25s; }
+  .tuile:hover .tuile-fleche, .tuile:has(.tuile-lien:focus-visible) .tuile-fleche { transform: translateX(4px); }
+  .tuile { cursor: pointer; }
   .tuile-note { position: absolute; z-index: 3; top: -16px; right: 14px; background: var(--soleil); color: var(--encre); padding: 6px 14px 4px; font-size: 1.45rem; transform: rotate(4deg); box-shadow: 0 3px 0 var(--beige); }
   .tuile:nth-child(even) .tuile-note { transform: rotate(-5deg); left: 14px; right: auto; }
   .adaptations { margin-top: 40px; font-size: 1.1rem; }
@@ -320,17 +355,6 @@ const themes = ['La différence', 'Les émotions', 'Trouver sa place dans le gro
   }
 
   /* 7. Chiffres */
-  .chiffres-grille { display: grid; grid-template-columns: repeat(3, 1fr); margin: 0; }
-  .chiffre { padding: 28px 28px 32px; display: grid; gap: 10px; align-content: start; border-top: 2px dashed var(--ligne); }
-  .chiffre:nth-child(3n + 2), .chiffre:nth-child(3n + 3) { border-left: 2px dashed var(--ligne); }
-  .chiffre dt { display: grid; gap: 2px; }
-  .chiffre-valeur {
-    font: 700 clamp(3rem, 6vw, 4.4rem) / 1 var(--f-titre); color: var(--sapin);
-    width: fit-content; position: relative;
-  }
-  .chiffre-valeur::after { content: ''; position: absolute; left: -4px; right: -8px; bottom: 4px; height: 12px; z-index: -1; background: var(--soleil); opacity: 0.6; border-radius: 3px 10px 4px 12px; transform: rotate(-2deg); }
-  .chiffre-unite { font: 800 1.05rem var(--f-label); color: var(--encre); }
-  .chiffre dd { margin: 0; color: var(--gris); line-height: 1.5; }
 
   @media (max-width: 1080px) {
     .publics-liste { grid-template-columns: repeat(2, 1fr); }
@@ -343,16 +367,17 @@ const themes = ['La différence', 'Les émotions', 'Trouver sa place dans le gro
     .qui-photo { max-width: 360px; justify-self: center; }
     .ange-couverture { max-width: 280px; margin-bottom: 40px; }
     .ange::before { background: rgba(28, 58, 45, 0.9); }
-    .chiffres-grille { grid-template-columns: 1fr 1fr; }
-    .chiffre:nth-child(n) { border-left: 0; }
-    .chiffre:nth-child(even) { border-left: 2px dashed var(--ligne); }
   }
   @media (max-width: 560px) {
-    .tuiles, .publics-liste, .chiffres-grille { grid-template-columns: 1fr; }
+    .tuiles, .publics-liste { grid-template-columns: 1fr; }
+    .qui-chiffres { grid-template-columns: minmax(0, 1fr); }
+    .garanties { justify-content: flex-start; }
+    .cta-fixe:not([hidden]) { display: flex; position: fixed; left: 0; right: 0; bottom: 0; z-index: 45; align-items: center; justify-content: space-between; gap: 12px; padding: 10px max(16px, env(safe-area-inset-right, 0px)) calc(10px + env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px)); background: rgba(251, 243, 227, 0.97); border-top: 1px solid var(--ligne); box-shadow: 0 -8px 20px -12px rgba(36, 59, 50, 0.35); }
+    .cta-fixe span { font: 800 0.92rem var(--f-label); color: var(--encre); }
+    .cta-fixe .btn { padding: 10px 16px; font-size: 0.92rem; }
+    :global(body:has(.cta-fixe:not([hidden])) .haut-page) { bottom: calc(84px + env(safe-area-inset-bottom, 0px)); }
     .tuile, .tuile-4, .tuile-5 { grid-column: span 1; min-height: 300px; }
     .public { min-height: 360px; }
-    .chiffre:nth-child(even) { border-left: 0; }
-    .chiffre { padding-inline: 4px; }
-    .feutre { white-space: normal; }
+      .feutre { white-space: normal; }
     }
 </style>

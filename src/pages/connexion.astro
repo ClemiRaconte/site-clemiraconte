@@ -4,11 +4,15 @@ import PageTete from '../components/blocs/PageTete.astro';
 import Bandeau from '../components/blocs/Bandeau.astro';
 import Notes from '../components/blocs/Notes.astro';
 import { u } from '../lib/url';
+import { site } from '../data/site';
+// Avant le lancement, l'espace se visite librement (PUBLIC_ESPACE_OUVERT) : la page le dit au lieu d'annoncer une ouverture plus tard
+const ouvert = import.meta.env.PUBLIC_ESPACE_OUVERT === 'true';
+const titre = !site.prelancement ? 'Mon espace abonnés' : ouvert ? 'Votre espace est déjà ouvert, vos histoires arrivent le samedi 13 février' : 'Votre espace ouvre le samedi 13 février';
 ---
 <Base fond="calme" masque titre="Espace abonnés · Clémi Raconte" description="L’espace abonnés de Clémi Raconte : vos histoires, leurs fiches papote et leurs activités, une nouvelle chaque samedi à 9h.">
   <PageTete
     surtitre="Espace abonnés"
-    titre="Votre espace ouvre le samedi 12 décembre"
+    titre={titre}
     intro="C’est ici que vous retrouverez vos histoires, une nouvelle chaque samedi à 9h. Chacune existe en deux versions, 4-6 ans et 7-9 ans, avec sa fiche papote pour en discuter et ses 12 activités à explorer"
   />
 
@@ -26,7 +30,7 @@ import { u } from '../lib/url';
         colonnes={2}
         items={[
           { etiquette: 'pas encore abonné(e) ?', titre: 'Réservez votre formule', texte: 'Réservez dès maintenant la formule qui vous va. Rien n’est à payer aujourd’hui', lien: { href: u('/abonnement'), texte: 'Choisir ma formule' } },
-          { etiquette: 'envie de voir l’intérieur ?', titre: 'Visitez l’espace', texte: 'Bibliothèque, visionneuse, activités à imprimer : visitez l’espace tel qu’il sera, avec Ange', lien: { href: u('/espace-abonne'), texte: 'Visiter l’espace' } },
+          { etiquette: 'envie de voir l’intérieur ?', titre: 'Visitez l’espace', texte: ouvert ? 'Avant le lancement, l’espace se visite librement, sans compte : bibliothèque, décors, jardin des émotions, et Ange' : 'Bibliothèque, visionneuse, activités à imprimer : visitez l’espace tel qu’il sera, avec Ange', lien: { href: u(ouvert ? '/mon-espace' : '/espace-abonne'), texte: 'Visiter l’espace' } },
         ]}
       />
     </div>
