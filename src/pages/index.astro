@@ -15,6 +15,18 @@ import { u } from '../lib/url';
 const auMois = formules.find((f) => f.id === 'famille-mois')!;
 const aLAnnee = formules.find((f) => f.id === 'famille-2-adaptations')!;
 const themes = ['La différence', 'Les émotions', 'Trouver sa place dans le groupe', 'Les nouvelles familles', 'La séparation des parents', 'Le handicap, visible et invisible', 'Apprendre autrement', 'Le harcèlement', 'Le consentement', 'Les écrans', 'Grandir, à son rythme'];
+const identite = JSON.stringify({
+  '@context': 'https://schema.org',
+  '@type': 'Organization',
+  name: 'Clémi Raconte',
+  url: 'https://clemiraconte.fr/',
+  logo: 'https://clemiraconte.fr/logo-clemi.png',
+  email: 'contact@clemiraconte.fr',
+  description: 'Des histoires pour les enfants de 4 à 9 ans, sans méchant ni morale imposée, écrites dans les Hautes-Alpes.',
+  founder: { '@type': 'Person', name: 'Clément Joubert' },
+  address: { '@type': 'PostalAddress', addressLocality: 'Saint-Bonnet-en-Champsaur', postalCode: '05500', addressRegion: 'Hautes-Alpes', addressCountry: 'FR' },
+  sameAs: ['https://www.instagram.com/clemi_raconte/'],
+});
 ---
 <Base
   titre="Clémi Raconte · Histoires pour enfants de 4 à 9 ans, chaque samedi"
@@ -180,6 +192,7 @@ const themes = ['La différence', 'Les émotions', 'Trouver sa place dans le gro
     <span>Dès {auMois.prix} par mois</span>
     <a class="btn btn-plein" href={u('/abonnement')}>Choisir ma formule</a>
   </div>
+  <script type="application/ld+json" set:html={identite} />
 </Base>
 
 <script>

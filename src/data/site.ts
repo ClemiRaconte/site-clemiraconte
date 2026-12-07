@@ -8,9 +8,9 @@ export const site = {
   lieu: 'Saint-Bonnet-en-Champsaur (05)',
   conteur: 'Clément Joubert',
   prelancement: true,
-  lancement: 'le samedi 12 décembre',
+  lancement: 'le samedi 13 février',
   /** Date et heure de la première histoire (heure de Paris), pour le compte à rebours */
-  lancementISO: '2026-12-12T09:00:00',
+  lancementISO: '2027-02-13T09:00:00',
   /** Logo retenu : le livre-sapin */
   logo: 'livre' as 'luciole' | 'livre' | 'bulle',
 };

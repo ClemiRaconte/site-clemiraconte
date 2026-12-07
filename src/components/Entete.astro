@@ -108,7 +108,7 @@ const lienAbonnes = import.meta.env.PUBLIC_ESPACE_OUVERT === 'true' ? u('/mon-es
     const lien = (href?: string, texte?: string) => `&nbsp;· <a href="${href}">${texte}</a>`;
     let html = '';
     if (cs.evt === 'samedi') html = 'Nouvelle histoire ce matin !' + lien(d.histoires, 'La découvrir');
-    else if (!cs.lance && jours > 1) html = `Plus que <strong>${jours} jours</strong> avant la première histoire, le samedi 12 décembre` + lien(d.lancement, 'Être prévenu(e)');
+    else if (!cs.lance && jours > 1) html = `Plus que <strong>${jours} jours</strong> avant la première histoire, le samedi 13 février` + lien(d.lancement, 'Être prévenu(e)');
     else if (!cs.lance && jours === 1) html = 'C’est demain ! La première histoire arrive samedi à 9h' + lien(d.lancement, 'Être prévenu(e)');
     else if (!cs.lance) html = 'C’est aujourd’hui ! La première histoire arrive à 9h' + lien(d.histoires, 'Les histoires');
     else if (cs.evt === 'noel') html = 'Pour Noël, un cadeau qui dure toute l’année' + lien(d.cse, 'L’offre CSE');
