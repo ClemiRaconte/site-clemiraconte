@@ -16,6 +16,10 @@
   var pause = reduit, visible = true, temps = 0, dernier = performance.now();
   var W = 0, H = 0, Z = 300, k = 1, vent = 0, chant = 0, clics = [], cri = 0;
   var particules = [], etoiles = [], nuages = [];
+  // Décors peints (Gemini) : quand l'image d'une saison existe, elle remplace le décor dessiné (jour seulement)
+  var PEINTS = { hiver: '/img/scene-hiver.webp' };
+  var peint = null;
+  if (PEINTS[S] && !NUIT) { peint = new Image(); peint.onload = function () { if (pause) requestAnimationFrame(dessiner); }; peint.src = PEINTS[S]; }
 
   var PAL = {
     automne: { cielH: '#f3d6ae', cielB: '#fbf1df', loin: '#d4bf9d', crete: '#9a5a2c', lisere: '#e8963c', sol: '#c98a45', solB: '#a8662e', sapin: '#2d6a4f' },
@@ -328,6 +332,19 @@
     if (!pause) { temps += dt / 60; vent *= Math.pow(0.97, dt); chant = Math.max(0, chant - 0.01 * dt); cri = Math.max(0, cri - 0.008 * dt); }
     var t = temps, s = k, y0 = sol(), sway = Math.sin(t * 1.2) * 0.3 + vent * 2;
     var etroit = W < 700;
+    if (peint && peint.complete && peint.naturalWidth) {
+      // Le tableau tient toute la largeur, collé en bas ; au-dessus, un ciel de la même teinte qui se fond dans l'image
+      var ir = peint.naturalWidth / peint.naturalHeight, ih = Math.max(W / ir, Z * 1.25), iw = ih * ir;
+      var ix = (W - iw) * 0.55, iy = H - ih;
+      ctx.fillStyle = '#b6bec2'; ctx.fillRect(0, 0, W, H);
+      var gc = ctx.createLinearGradient(0, 0, 0, Math.max(1, iy + ih * 0.25));
+      gc.addColorStop(0, '#fbf3e3'); gc.addColorStop(1, 'rgba(251,243,227,0)');
+      ctx.drawImage(peint, ix, iy, iw, ih);
+      ctx.fillStyle = gc; ctx.fillRect(0, 0, W, Math.max(1, iy + ih * 0.25));
+      lesParticules(t, pause ? 0 : dt);
+      if (visible && !document.hidden && !pause) requestAnimationFrame(dessiner);
+      return;
+    }
     ciel(t);
     montagnes();
     volants(t);
