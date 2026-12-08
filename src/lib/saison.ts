@@ -5,7 +5,7 @@
  */
 import { saisons, site } from '../data/site';
 
-const reglages = JSON.stringify({ ...saisons, lancement: site.lancementISO });
+const reglages = JSON.stringify({ ...saisons, lancement: site.lancementISO, ventes: site.ventesISO });
 
 /** Script à placer tel quel dans le <head> (is:inline) */
 export const scriptSaison = `(function(){
@@ -30,5 +30,5 @@ window.clemiLumiere=function(){var t=paris(),f=new Date(t);f.setHours(L.matin,0,
 var choix=h.dataset.lumiere==='jour'?'doux':'jour';try{localStorage.setItem('clemi-lumiere',JSON.stringify({choix:choix,jusqua:Date.now()+(f-t)}));}catch(x){}
 var l=lumiere();document.dispatchEvent(new CustomEvent('clemi-lumiere',{detail:l}));return l;};
 setInterval(lumiere,5*60*1000);
-window.clemiSaison={saison:s,moment:m,evt:e,lance:lance,lancement:R.lancement,paris:paris};
+window.clemiSaison={saison:s,moment:m,evt:e,lance:lance,lancement:R.lancement,ventes:R.ventes,paris:paris};
 })();`;

@@ -30,7 +30,7 @@ const identite = JSON.stringify({
 ---
 <Base
   titre="Clémi Raconte · Histoires pour enfants de 4 à 9 ans, chaque samedi"
-  description="Des histoires d’aujourd’hui pour les 4-9 ans, sans méchant ni morale imposée, écrites dans les Hautes-Alpes. À lire, à écouter ou à regarder, avec une fiche papote et 12 activités."
+  description="Des histoires d’aujourd’hui pour les 4-9 ans, sans méchant ni morale imposée, écrites dans les Hautes-Alpes. À lire ou à écouter, avec une fiche papote et 12 activités."
 >
   <!-- 1. L'objectif de la plateforme, dans une forêt qui change avec les saisons -->
   <section class="scene-accueil" data-scene>
@@ -62,7 +62,8 @@ const identite = JSON.stringify({
     <div class="conteneur">
       <div class="section-tete">
         <p class="surtitre-main">Une histoire, c’est…</p>
-        <h2>Trois façons de la vivre, et tout ce qu’il faut pour la prolonger</h2>
+        <h2>À lire ou à écouter, et tout ce qu’il faut pour la prolonger</h2>
+        <p class="tuiles-yt">Certaines histoires sont aussi filmées et publiées sur YouTube, à regarder en famille</p>
       </div>
       <ul class="tuiles">
         {formats.map((f, i) => (
@@ -115,7 +116,6 @@ const identite = JSON.stringify({
     <div class="conteneur qui-grille">
       <figure class="cadre polaroid qui-photo">
         <img src={u('/img/clement-foret.webp')} alt="Clément, le conteur, en forêt dans le Champsaur" width="1200" height="800" loading="lazy" />
-        <figcaption class="main">en forêt dans le Champsaur</figcaption>
         <span class="scotch scotch-d" aria-hidden="true"></span>
       </figure>
       <div class="qui-texte">
@@ -266,6 +266,7 @@ const identite = JSON.stringify({
   .qui-photo { transform: rotate(-3deg); max-width: 440px; }
   .qui-photo :global(img) { aspect-ratio: 4 / 3; }
   .qui-texte { display: grid; gap: 18px; justify-items: start; }
+  .tuiles-yt { margin: 10px auto 0; max-width: 60ch; text-align: center; color: var(--gris); }
   .qui-chiffres { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; margin: 4px 0; }
   .qui-chiffres div { border-top: 3px solid var(--soleil); padding-top: 8px; }
   .qui-chiffres dt { font: 700 clamp(1.6rem, 3vw, 2.1rem)/1 var(--f-titre); color: #fff; }
@@ -282,7 +283,7 @@ const identite = JSON.stringify({
   /* 3. Une histoire, c'est… */
   .tuiles { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(6, 1fr); gap: 28px 24px; }
   .tuile { position: relative; grid-column: span 2; min-height: 340px; display: flex; align-items: flex-end; color: #fff; border: 0; border-radius: 3px 16px 16px 3px; box-shadow: 0 8px 0 var(--beige); overflow: visible; transition: transform 0.25s ease; }
-  .tuile-4, .tuile-5 { grid-column: span 3; min-height: 300px; }
+  .tuiles > .tuile { grid-column: span 3; min-height: 300px; }
   .tuile:nth-child(odd) { transform: rotate(-1deg); }
   .tuile:nth-child(even) { transform: rotate(1.2deg); }
   .tuile:hover { transform: rotate(0) translateY(-4px); }
@@ -359,7 +360,7 @@ const identite = JSON.stringify({
   @media (max-width: 1080px) {
     .publics-liste { grid-template-columns: repeat(2, 1fr); }
     .tuiles { grid-template-columns: repeat(2, 1fr); }
-    .tuile, .tuile-4, .tuile-5 { grid-column: span 1; }
+    .tuiles > .tuile { grid-column: span 1; }
     .tuile-5 { grid-column: span 2; }
   }
   @media (max-width: 860px) {
@@ -370,13 +371,13 @@ const identite = JSON.stringify({
   }
   @media (max-width: 560px) {
     .tuiles, .publics-liste { grid-template-columns: 1fr; }
-    .qui-chiffres { grid-template-columns: minmax(0, 1fr); }
+  .qui-chiffres { grid-template-columns: minmax(0, 1fr); }
     .garanties { justify-content: flex-start; }
     .cta-fixe:not([hidden]) { display: flex; position: fixed; left: 0; right: 0; bottom: 0; z-index: 45; align-items: center; justify-content: space-between; gap: 12px; padding: 10px max(16px, env(safe-area-inset-right, 0px)) calc(10px + env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px)); background: rgba(251, 243, 227, 0.97); border-top: 1px solid var(--ligne); box-shadow: 0 -8px 20px -12px rgba(36, 59, 50, 0.35); }
     .cta-fixe span { font: 800 0.92rem var(--f-label); color: var(--encre); }
     .cta-fixe .btn { padding: 10px 16px; font-size: 0.92rem; }
     :global(body:has(.cta-fixe:not([hidden])) .haut-page) { bottom: calc(84px + env(safe-area-inset-bottom, 0px)); }
-    .tuile, .tuile-4, .tuile-5 { grid-column: span 1; min-height: 300px; }
+    .tuiles > .tuile { grid-column: span 1; min-height: 300px; }
     .public { min-height: 360px; }
       .feutre { white-space: normal; }
     }

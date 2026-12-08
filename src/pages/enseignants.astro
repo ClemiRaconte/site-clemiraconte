@@ -57,7 +57,7 @@ const reperes = ['EMC', 'pHARe', 'Égalité filles-garçons', 'Parcours citoyen'
     <Tete surtitre="Une séance type" titre="45 minutes, en trois temps" />
     <Etapes
       items={[
-        { repere: '15 min', titre: 'L’histoire', texte: 'On lit, on écoute ou on regarde. La situation est posée, sans méchant ni morale imposée' },
+        { repere: '15 min', titre: 'L’histoire', texte: 'On lit ou on écoute. La situation est posée, sans méchant ni morale imposée' },
         { repere: '15 min', titre: 'L’échange', texte: 'La fiche papote propose des questions graduées, adaptées à l’âge de vos élèves. La parole circule' },
         { repere: '15 min', titre: 'Les activités', texte: 'Douze activités à explorer, sur des thèmes et des formes différentes. Vous commencez par celle qui colle à votre classe, les autres vous attendent pour les semaines suivantes' },
       ]}
@@ -65,12 +65,11 @@ const reperes = ['EMC', 'pHARe', 'Égalité filles-garçons', 'Parcours citoyen'
   </Bandeau>
 
   <Bandeau fond="beige" crete={3}>
-    <Tete surtitre="Trois formats, clé en main" titre="Chaque histoire existe en trois formats" />
+    <Tete surtitre="Deux formats, clé en main" titre="À lire ou à écouter" intro="Certaines histoires sont aussi filmées et publiées sur YouTube, à regarder en famille" />
     <Tuiles
       items={[
         { photo: 'lire', icone: 'livre', note: 'visionneuse', titre: 'À lire', texte: 'L’histoire, lue à voix haute ou projetée en classe depuis la visionneuse' },
         { photo: 'ecouter', icone: 'casque', note: 'audio', titre: 'À écouter', texte: 'La version audio, au coin regroupement' },
-        { photo: 'regarder', icone: 'lecture', note: 'vidéo', titre: 'À regarder', texte: 'L’histoire racontée en vidéo' },
       ]}
       pied="sa fiche papote pour en discuter et ses 12 activités à explorer"
     />
@@ -90,7 +89,7 @@ const reperes = ['EMC', 'pHARe', 'Égalité filles-garçons', 'Parcours citoyen'
   </Bandeau>
 
   <Bandeau fond="beige" crete={2} id="formules">
-    <Tete surtitre="Simple et vraiment clé en main" titre="Les formules enseignants" intro="Prix de lancement jusqu’à la rentrée 2027, à l’année. Une nouvelle histoire chaque semaine, dans les trois formats, avec sa fiche papote et ses 12 activités. Aucune installation" centre />
+    <Tete surtitre="Simple et vraiment clé en main" titre="Les formules enseignants" intro="Prix de lancement jusqu’à la rentrée 2027, à l’année. Une nouvelle histoire chaque semaine, à lire ou à écouter, avec sa fiche papote et ses 12 activités. Aucune installation" centre />
     <Formules public="enseignants" />
     <CommentCaMarche extra={['Avec l’offre école, l’histoire et la fiche papote s’impriment aussi, pour l’usage en classe']} />
   </Bandeau>

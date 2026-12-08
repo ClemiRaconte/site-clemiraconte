@@ -33,7 +33,7 @@ import { u } from '../lib/url';
     <div class="idee">
       <p class="surtitre-main">Une idée qui fait vraiment plaisir</p>
       <h2>Sans vous ajouter du travail</h2>
-      <p>Plutôt qu’un objet vite oublié, vous offrez aux familles un abonnement d’histoires pour les 4-9 ans. Une nouvelle chaque semaine, à lire, à écouter ou à regarder, à la maison.</p>
+      <p>Plutôt qu’un objet vite oublié, vous offrez aux familles un abonnement d’histoires pour les 4-9 ans. Une nouvelle chaque semaine, à lire ou à écouter, à la maison.</p>
       <p class="idee-cle main">Et pour vous, rien à gérer</p>
       <p>Pas de stock, pas de distribution, pas de casse-tête. Je prépare les accès, les familles reçoivent leurs histoires</p>
     </div>
@@ -45,7 +45,7 @@ import { u } from '../lib/url';
       colonnes={4}
       items={[
         { etiquette: 'du sens', titre: 'Un cadeau qui dure', texte: 'Pas un gadget de plus. Une histoire par semaine, toute l’année, qui grandit avec l’enfant' },
-        { etiquette: 'au choix', titre: 'La voix d’abord', texte: 'Une histoire lue à voix haute par l’adulte et des activités à imprimer, plutôt qu’un écran de plus. La version audio et la vidéo restent là pour les familles qui en veulent' },
+        { etiquette: 'au choix', titre: 'La voix d’abord', texte: 'Une histoire lue à voix haute par l’adulte et des activités à imprimer, plutôt qu’un écran de plus. La version audio reste là pour les familles qui en veulent' },
         { etiquette: 'pour tous', titre: 'De 4 à 9 ans', texte: 'Chaque enfant y trouve sa place. Le même cadeau, juste pour tous, quel que soit son âge' },
         { etiquette: 'local', titre: 'Écrites dans les Alpes', texte: 'Des histoires sans méchant, sans morale imposée, écrites ici. Un cadeau porteur de valeurs' },
       ]}
@@ -64,12 +64,11 @@ import { u } from '../lib/url';
   </Bandeau>
 
   <Bandeau fond="creme" crete={1}>
-    <Tete surtitre="Ce que reçoit chaque famille" titre="Une histoire par semaine, dans les trois formats" intro="L’histoire, sa fiche papote et ses 12 activités, sans rien à gérer de votre côté" />
+    <Tete surtitre="Ce que reçoit chaque famille" titre="Une histoire par semaine, à lire ou à écouter" intro="L’histoire, sa fiche papote et ses 12 activités, sans rien à gérer de votre côté" />
     <Tuiles
       items={[
         { photo: 'lire', icone: 'livre', titre: 'À lire', texte: 'L’histoire à lire à voix haute' },
         { photo: 'ecouter', icone: 'casque', titre: 'À écouter', texte: 'La version audio' },
-        { photo: 'regarder', icone: 'lecture', titre: 'À regarder', texte: 'La vidéo' },
       ]}
       pied="sa fiche papote pour en discuter et ses 12 activités à explorer"
     />

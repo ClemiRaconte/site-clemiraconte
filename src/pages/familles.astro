@@ -17,7 +17,7 @@ const themes = ['La différence', 'Apprendre autrement', 'Le handicap, visible e
 ---
 <Base
   titre="Histoires du soir pour enfants de 4 à 9 ans · Clémi Raconte"
-  description="Des histoires à lire, écouter ou regarder le soir, quand un sujet du quotidien a besoin de mots : émotions, différence, nouvelles familles."
+  description="Des histoires à lire ou à écouter le soir, quand un sujet du quotidien a besoin de mots : émotions, différence, nouvelles familles."
 >
   <PageTete
     surtitre="Pour les familles"
@@ -42,18 +42,17 @@ const themes = ['La différence', 'Apprendre autrement', 'Le handicap, visible e
         <p class="surtitre-main">Avec ou sans écran</p>
         <h2>Le cœur de chaque histoire, c’est la voix</h2>
         <p>Vous lisez l’histoire à voix haute depuis votre espace abonné, l’enfant écoute et imagine. Puis il prolonge avec les activités imprimées, qu’il colorie et qu’il garde</p>
-        <p>Et si l’écran vous arrange, la version audio et la vidéo sont là pour ça. Dans la voiture, un soir de fatigue, quand ça dépanne. Chacun fait comme il le sent</p>
+        <p>Et si vous préférez écouter, la version audio est là pour ça. Dans la voiture, un soir de fatigue, quand ça dépanne. Chacun fait comme il le sent</p>
       </div>
     </div>
   </Bandeau>
 
   <Bandeau fond="creme" crete={3} bulles={10}>
-    <Tete surtitre="Trois formats" titre="Chaque histoire existe en trois formats" intro="Vous prenez celui qui va avec votre moment. Les trois arrivent en même temps, chaque samedi à 9h" />
+    <Tete surtitre="Deux formats" titre="À lire ou à écouter" intro="Vous prenez celui qui va avec votre moment. Les deux arrivent en même temps, chaque samedi à 9h. Certaines histoires sont aussi filmées et publiées sur YouTube, à regarder en famille" />
     <Tuiles
       items={[
         { photo: 'lire', icone: 'livre', note: 'le soir venu', titre: 'À lire', texte: 'L’histoire lue à voix haute par l’adulte, au bord du lit. L’enfant écoute, imagine, pose ses questions' },
         { photo: 'ecouter', icone: 'casque', note: 'sur la route', titre: 'À écouter', texte: 'La version audio, dans la voiture ou au calme, les yeux ailleurs. Pour les trajets d’école et les longs voyages' },
-        { photo: 'regarder', icone: 'lecture', note: 'un temps libre', titre: 'À regarder', texte: 'La vidéo, quand on a envie de se poser tous ensemble' },
       ]}
       pied="sa fiche papote pour en discuter et ses 12 activités à explorer"
     />
@@ -71,7 +70,7 @@ const themes = ['La différence', 'Apprendre autrement', 'Le handicap, visible e
     <Notes
       items={[
         { etiquette: 'chaque semaine', titre: 'Une nouvelle histoire', texte: 'Une parution chaque samedi à 9h, toute l’année. La bibliothèque de la maison grandit au fil des mois' },
-        { etiquette: 'trois formats', titre: 'À lire, écouter, regarder', texte: 'L’histoire à lire à voix haute, la version audio pour la route, la vidéo pour se poser ensemble' },
+        { etiquette: 'deux formats', titre: 'À lire ou à écouter', texte: 'L’histoire à lire à voix haute, la version audio pour la route' },
         { etiquette: 'l’esprit maison', titre: 'Sans méchant, sans morale imposée', texte: 'Des fins ouvertes qui laissent la conversation à l’enfant, pas des leçons toutes faites' },
       ]}
     />
