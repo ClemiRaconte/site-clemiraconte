@@ -13,15 +13,15 @@ import CarteAnge from '../components/blocs/CarteAnge.astro';
 import AppelFinal from '../components/blocs/AppelFinal.astro';
 import { u } from '../lib/url';
 
-const activites = ['Jeu signature', 'Mots mêlés', 'Labyrinthe', 'Coloriage', 'Théâtre d’ombres', 'Cherche-et-trouve', 'Jeu des différences', 'Vignettes des émotions', 'Baromètre', 'Affirmation de soi', 'Jeu signature 2', 'Diplôme'];
-const reperes = ['EMC', 'pHARe', 'Égalité filles-garçons', 'Stéréotypes de genre', 'Parcours citoyen'];
+const activites = ['Jeu signature', 'Mots mêlés', 'Labyrinthe', 'Coloriage', 'Théâtre d’ombres', 'Cherche et trouve', 'Jeu des différences', 'Vignettes des émotions', 'Baromètre', 'Affirmation de soi', 'Jeu musical', 'Diplôme'];
+const reperes = ['EMC', 'pHARe', 'Égalité filles-garçons', 'Parcours citoyen'];
 ---
 <Base
   titre="Histoires pour la classe, fiches pédagogiques · Clémi Raconte"
-  description="Une séance d’EMC clé en main de la grande section au CM1 : une histoire, sa fiche papote pour lancer l’échange et 12 activités à explorer."
+  description="Une séance d’EMC clé en main de la moyenne section au CM1 : une histoire, sa fiche papote pour lancer l’échange et 12 activités à explorer."
 >
   <PageTete
-    surtitre="Pour les enseignant(e)s · de la grande section au CM1"
+    surtitre="Pour les enseignant(e)s · de la moyenne section au CM1"
     titre="La vie en collectivité racontée, prête à vivre en classe"
     intro="L’EMC clé en main : 45 minutes prêtes à vivre, rien à préparer"
     photo="enseignants"
@@ -57,7 +57,7 @@ const reperes = ['EMC', 'pHARe', 'Égalité filles-garçons', 'Stéréotypes de 
     <Tete surtitre="Une séance type" titre="45 minutes, en trois temps" />
     <Etapes
       items={[
-        { repere: '15 min', titre: 'L’histoire', texte: 'On lit, on écoute ou on regarde. La situation est posée, sans méchant ni morale imposée' },
+        { repere: '15 min', titre: 'L’histoire', texte: 'On lit ou on écoute. La situation est posée, sans méchant ni morale imposée' },
         { repere: '15 min', titre: 'L’échange', texte: 'La fiche papote propose des questions graduées, adaptées à l’âge de vos élèves. La parole circule' },
         { repere: '15 min', titre: 'Les activités', texte: 'Douze activités à explorer, sur des thèmes et des formes différentes. Vous commencez par celle qui colle à votre classe, les autres vous attendent pour les semaines suivantes' },
       ]}
@@ -65,12 +65,11 @@ const reperes = ['EMC', 'pHARe', 'Égalité filles-garçons', 'Stéréotypes de 
   </Bandeau>
 
   <Bandeau fond="beige" crete={3}>
-    <Tete surtitre="Trois formats, clé en main" titre="Chaque histoire existe en trois formats" />
+    <Tete surtitre="Deux formats, clé en main" titre="À lire ou à écouter" intro="Certaines histoires sont aussi filmées et publiées sur YouTube, à regarder en famille" />
     <Tuiles
       items={[
         { photo: 'lire', icone: 'livre', note: 'visionneuse', titre: 'À lire', texte: 'L’histoire, lue à voix haute ou projetée en classe depuis la visionneuse' },
         { photo: 'ecouter', icone: 'casque', note: 'audio', titre: 'À écouter', texte: 'La version audio, au coin regroupement' },
-        { photo: 'regarder', icone: 'lecture', note: 'vidéo', titre: 'À regarder', texte: 'L’histoire racontée en vidéo' },
       ]}
       pied="sa fiche papote pour en discuter et ses 12 activités à explorer"
     />
@@ -83,14 +82,14 @@ const reperes = ['EMC', 'pHARe', 'Égalité filles-garçons', 'Stéréotypes de 
         <Etiquettes simple items={activites} />
       </div>
       <div>
-        <Tete surtitre="Des repères que vous connaissez" titre="La vie en groupe, en classe comme dans la cour" intro="Les histoires parlent de la vie en groupe, celle que je vois chaque jour au centre de loisirs et que vos élèves vivent en classe comme dans la cour. Les thèmes arrivent au fil des parutions, une histoire chaque samedi à 9h, et viennent nourrir ces repères tout au long de l’année" />
+        <Tete surtitre="Des repères que vous connaissez" titre="La vie en groupe, en classe comme dans la cour" intro="Les histoires parlent de la vie en groupe, celle que vos élèves vivent en classe comme dans la cour. Les thèmes arrivent au fil des parutions, une histoire chaque samedi à 9h, et viennent nourrir ces repères tout au long de l’année" />
         <Etiquettes simple items={reperes} />
       </div>
     </div>
   </Bandeau>
 
   <Bandeau fond="beige" crete={2} id="formules">
-    <Tete surtitre="Simple et vraiment clé en main" titre="Les formules enseignants" intro="Prix de lancement, à l’année. Une nouvelle histoire chaque semaine, dans les trois formats, avec sa fiche papote et ses 12 activités. Aucune installation" centre />
+    <Tete surtitre="Simple et vraiment clé en main" titre="Les formules enseignants" intro="Prix de lancement jusqu’à la rentrée 2027, à l’année. Une nouvelle histoire chaque semaine, à lire ou à écouter, avec sa fiche papote et ses 12 activités. Aucune installation" centre />
     <Formules public="enseignants" />
     <CommentCaMarche extra={['Avec l’offre école, l’histoire et la fiche papote s’impriment aussi, pour l’usage en classe']} />
   </Bandeau>

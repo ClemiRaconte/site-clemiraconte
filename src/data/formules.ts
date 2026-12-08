@@ -16,9 +16,9 @@ export const formules: Formule[] = [
   { id: 'famille-2-adaptations', public: 'familles', nom: 'L’année complète', prix: '60 €', periode: '/ an', texte: 'Toutes les histoires pour les 4-6 ans et pour les 7-9 ans : chaque enfant de la fratrie a sa version. Un accès', vedette: true },
   { id: 'famille-mois', public: 'familles', nom: 'Au mois', prix: '8 €', periode: '/ mois', texte: 'Un accès, sans engagement. Les histoires reçues pendant un mois payé restent à vous' },
   { id: 'enseignant', public: 'enseignants', nom: 'Un(e) enseignant(e)', prix: '60 €', periode: '/ an', texte: 'Un accès personnel. L’histoire se lit ou se projette depuis la visionneuse, les activités s’impriment' },
-  { id: 'ecole', public: 'enseignants', nom: 'Toute l’école', prix: '100 €', periode: '/ an', texte: 'Toutes les classes de l’école. L’histoire et la fiche papote en PDF imprimables, avec une charte d’usage à signer. Facture au nom de l’école ou de la mairie', vedette: true },
+  { id: 'ecole', public: 'enseignants', nom: 'Toute l’école', prix: 'dès 100 €', periode: '/ an, sur devis', texte: 'Toutes les classes de l’école. L’histoire et la fiche papote en PDF imprimables, avec une charte d’usage à signer. Facture au nom de l’école ou de la mairie', vedette: true },
   { id: 'professionnel', public: 'sociaux', nom: 'Un(e) professionnel(le)', prix: '60 €', periode: '/ an', texte: 'Un accès personnel, en individuel, en petit groupe ou en relais famille' },
-  { id: 'association', public: 'sociaux', nom: 'Toute l’association', prix: '100 €', periode: '/ an', texte: 'Un accès partagé entre toutes les structures de l’association : foyers, MECS, IME, services', vedette: true },
+  { id: 'association', public: 'sociaux', nom: 'Toute l’association', prix: 'dès 100 €', periode: '/ an, sur devis', texte: 'Un accès partagé entre toutes les structures de l’association : foyers, MECS, IME, services', vedette: true },
 ];
 
 /** Famille élargie : plusieurs foyers (grands-parents, nounou, l'autre maison). */
@@ -47,7 +47,7 @@ export const dansChaqueAbonnement = [
   'Une nouvelle histoire chaque samedi à 9h, à lire à voix haute depuis la visionneuse',
   'Sa fiche papote, pour en discuter avec l’enfant',
   'Ses 12 activités à explorer, à imprimer',
-  'La version audio et la vidéo de chaque histoire',
+  'La version audio de chaque histoire',
 ];
 
 export const commentCaSePasse = [

@@ -33,7 +33,7 @@ import { u } from '../lib/url';
     <div class="idee">
       <p class="surtitre-main">Une idée qui fait vraiment plaisir</p>
       <h2>Sans vous ajouter du travail</h2>
-      <p>Plutôt qu’un objet vite oublié, vous offrez aux familles un abonnement d’histoires pour les 4-9 ans. Une nouvelle chaque semaine, à lire, à écouter ou à regarder, à la maison.</p>
+      <p>Plutôt qu’un objet vite oublié, vous offrez aux familles un abonnement d’histoires pour les 4-9 ans. Une nouvelle chaque semaine, à lire ou à écouter, à la maison.</p>
       <p class="idee-cle main">Et pour vous, rien à gérer</p>
       <p>Pas de stock, pas de distribution, pas de casse-tête. Je prépare les accès, les familles reçoivent leurs histoires</p>
     </div>
@@ -45,7 +45,7 @@ import { u } from '../lib/url';
       colonnes={4}
       items={[
         { etiquette: 'du sens', titre: 'Un cadeau qui dure', texte: 'Pas un gadget de plus. Une histoire par semaine, toute l’année, qui grandit avec l’enfant' },
-        { etiquette: 'au choix', titre: 'La voix d’abord', texte: 'Une histoire lue à voix haute par l’adulte et des activités à imprimer, plutôt qu’un écran de plus. La version audio et la vidéo restent là pour les familles qui en veulent' },
+        { etiquette: 'au choix', titre: 'La voix d’abord', texte: 'Une histoire lue à voix haute par l’adulte et des activités à imprimer, plutôt qu’un écran de plus. La version audio reste là pour les familles qui en veulent' },
         { etiquette: 'pour tous', titre: 'De 4 à 9 ans', texte: 'Chaque enfant y trouve sa place. Le même cadeau, juste pour tous, quel que soit son âge' },
         { etiquette: 'local', titre: 'Écrites dans les Alpes', texte: 'Des histoires sans méchant, sans morale imposée, écrites ici. Un cadeau porteur de valeurs' },
       ]}
@@ -64,12 +64,11 @@ import { u } from '../lib/url';
   </Bandeau>
 
   <Bandeau fond="creme" crete={1}>
-    <Tete surtitre="Ce que reçoit chaque famille" titre="Une histoire par semaine, dans les trois formats" intro="L’histoire, sa fiche papote et ses 12 activités, sans rien à gérer de votre côté" />
+    <Tete surtitre="Ce que reçoit chaque famille" titre="Une histoire par semaine, à lire ou à écouter" intro="L’histoire, sa fiche papote et ses 12 activités, sans rien à gérer de votre côté" />
     <Tuiles
       items={[
         { photo: 'lire', icone: 'livre', titre: 'À lire', texte: 'L’histoire à lire à voix haute' },
         { photo: 'ecouter', icone: 'casque', titre: 'À écouter', texte: 'La version audio' },
-        { photo: 'regarder', icone: 'lecture', titre: 'À regarder', texte: 'La vidéo' },
       ]}
       pied="sa fiche papote pour en discuter et ses 12 activités à explorer"
     />
@@ -85,22 +84,11 @@ import { u } from '../lib/url';
         items={[
           'Devis sur simple demande, sans engagement',
           'Mise en place des accès incluse',
-          'Idéal pour un cadeau de fin d’année',
+          'Un cadeau qui dure toute l’année',
           'Distribution par code d’invitation',
           'Les premières histoires arrivent le samedi 13 février',
         ]}
       />
-      <div class="ecrire">
-        <p class="main">À partir de 50 familles</p>
-        <h3>Vos enfants écrivent avec moi</h3>
-        <Liste
-          items={[
-            'Le CSE et les enfants du personnel choisissent les personnages, le lieu et le thème d’une histoire',
-            'Je l’écris avec mes surprises. Elle paraît pour tous les abonnés dans le calendrier 2028, avec la mention de votre CSE au début',
-            'Cinq CSE au maximum par an',
-          ]}
-        />
-      </div>
     </div>
     <CommentCaMarche />
   </Bandeau>
@@ -115,7 +103,7 @@ import { u } from '../lib/url';
   .idee > p:not(.surtitre-main):not(.main) { color: var(--menthe); font-size: 1.1rem; }
   .idee-cle { font-size: clamp(1.8rem, 3.6vw, 2.4rem); color: var(--soleil) !important; transform: rotate(-1.5deg); }
   .espace { height: clamp(48px, 7vw, 88px); }
-  .cse-plus { margin-top: clamp(40px, 6vw, 64px); display: grid; grid-template-columns: 1fr 1.1fr; gap: clamp(28px, 5vw, 64px); align-items: start; }
+  .cse-plus { margin-top: clamp(40px, 6vw, 64px); display: grid; grid-template-columns: 1fr; gap: clamp(28px, 5vw, 64px); align-items: start; }
   .ecrire { background: var(--sapin); color: var(--creme); padding: 28px; border: 0; border-radius: 3px 16px 16px 3px; background-image: linear-gradient(90deg, rgba(36,59,50,.16) 0 9px, rgba(36,59,50,.05) 9px 14px, transparent 14px); box-shadow: 0 7px 0 var(--soleil); transform: rotate(-1deg); display: grid; gap: 10px; }
   .ecrire .main { color: var(--soleil); font-size: 1.7rem; }
   .ecrire h3 { color: #fff; font-size: 1.5rem; }

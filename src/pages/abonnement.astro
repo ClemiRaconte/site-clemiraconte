@@ -5,6 +5,7 @@ import Bandeau from '../components/blocs/Bandeau.astro';
 import Tete from '../components/blocs/Tete.astro';
 import Formules from '../components/blocs/Formules.astro';
 import Liste from '../components/blocs/Liste.astro';
+import Icone from '../components/Icone.astro';
 import { publicsFormules, dansChaqueAbonnement, formules, famillesElargies } from '../data/formules';
 import { u } from '../lib/url';
 
@@ -22,7 +23,7 @@ const groupes = [
   <PageTete
     surtitre="S’abonner"
     titre="Choisissez votre formule"
-    intro="Les abonnements ouvrent avec les premières histoires, le samedi 13 février. Réservez dès maintenant la formule qui vous va : vous serez prévenu(e) en premier et rien n’est à payer aujourd’hui"
+    intro="Les abonnements ouvrent le samedi 6 février, une semaine avant les premières histoires. Réservez dès maintenant la formule qui vous va : vous serez prévenu(e) en premier et rien n’est à payer aujourd’hui"
   >
     <a class="btn btn-plein" href="#reserver">Réserver ma formule</a>
   </PageTete>
@@ -39,14 +40,17 @@ const groupes = [
       <div class="offre" role="tabpanel" id={`offre-${p.id}`} aria-labelledby={`onglet-${p.id}`} data-offre={p.id} hidden={i !== 0}>
         <p class="offre-accroche main">{p.accroche}</p>
         <Formules public={p.id} elargie={p.id === 'familles'} />
+        {p.id === 'familles' && (
+      <ul class="garanties" aria-label="Nos engagements">
+        <li><span><Icone nom="check" taille={18} /></span>Sans engagement au mois</li>
+        <li><span><Icone nom="cycle" taille={18} /></span>Résiliable en ligne, depuis votre espace</li>
+        <li><span><Icone nom="cadenas" taille={18} /></span>Paiement sécurisé</li>
+        <li><span><Icone nom="etoile" taille={18} /></span>Ange offert pour essayer avant</li>
+      </ul>
+        )}
+        {(p.id === 'enseignants' || p.id === 'sociaux') && <p class="offre-autres">Médiathèques, communes, associations de parents d’élèves : sur devis. <a href={u('/contact')}>Écrivez-moi</a></p>}
       </div>
     ))}
-    <ul class="garanties" aria-label="Nos engagements">
-      <li><span aria-hidden="true">✓</span>Sans engagement au mois</li>
-      <li><span aria-hidden="true">↺</span>Résiliable en ligne, depuis votre espace</li>
-      <li><span aria-hidden="true">🔒</span>Paiement sécurisé</li>
-      <li><span aria-hidden="true">★</span>Ange offert pour essayer avant</li>
-    </ul>
   </Bandeau>
 
   <Bandeau fond="creme" crete={2} bulles={8}>
@@ -151,6 +155,7 @@ const groupes = [
 </script>
 
 <style>
+  .offre-autres { text-align: center; margin: 22px 0 0; color: var(--gris); }
   .garanties { list-style: none; margin: 34px 0 0; padding: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 12px 26px; }
   .garanties li { display: inline-flex; align-items: center; gap: 10px; font: 700 0.98rem var(--f-label); color: var(--encre); }
   .garanties span { width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; background: var(--menthe); color: var(--sapin); font: 800 0.95rem var(--f-label); }

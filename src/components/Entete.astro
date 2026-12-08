@@ -103,15 +103,14 @@ const lienAbonnes = import.meta.env.PUBLIC_ESPACE_OUVERT === 'true' ? u('/mon-es
   if (annonce && cs) {
     const d = annonce.dataset;
     const maintenant = cs.paris();
-    const lancement = new Date(cs.lancement);
+    const lancement = new Date(cs.ventes || cs.lancement);
     const jours = Math.ceil((new Date(lancement.toDateString()).getTime() - new Date(maintenant.toDateString()).getTime()) / 864e5);
     const lien = (href?: string, texte?: string) => `&nbsp;· <a href="${href}">${texte}</a>`;
     let html = '';
     if (cs.evt === 'samedi') html = 'Nouvelle histoire ce matin !' + lien(d.histoires, 'La découvrir');
-    else if (!cs.lance && jours > 1) html = `Plus que <strong>${jours} jours</strong> avant la première histoire, le samedi 13 février` + lien(d.lancement, 'Être prévenu(e)');
-    else if (!cs.lance && jours === 1) html = 'C’est demain ! La première histoire arrive samedi à 9h' + lien(d.lancement, 'Être prévenu(e)');
-    else if (!cs.lance) html = 'C’est aujourd’hui ! La première histoire arrive à 9h' + lien(d.histoires, 'Les histoires');
-    else if (cs.evt === 'noel') html = 'Pour Noël, un cadeau qui dure toute l’année' + lien(d.cse, 'L’offre CSE');
+    else if (!cs.lance && jours > 1) html = `Plus que <strong>${jours} jours</strong> avant l’ouverture des abonnements, le samedi 6 février` + lien(d.lancement, 'Être prévenu(e)');
+    else if (!cs.lance && jours === 1) html = 'C’est demain ! Les abonnements ouvrent samedi' + lien(d.lancement, 'Être prévenu(e)');
+    else if (!cs.lance) html = 'Les abonnements sont ouverts ! Première histoire le samedi 13 février' + lien('/abonnement', 'Choisir ma formule');
     else if (cs.evt === 'rentree') html = 'C’est la rentrée : l’EMC clé en main' + lien(d.enseignants, 'L’offre enseignants');
     if (html) annonce.innerHTML = html;
   }

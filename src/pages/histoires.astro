@@ -39,7 +39,7 @@ const themes = [
 
   <Bandeau fond="sapin" crete={1} serre>
     <div class="formule">
-      <div class="f-bloc"><strong>1</strong><span>histoire</span><small>à lire, à écouter ou à regarder</small></div>
+      <div class="f-bloc"><strong>1</strong><span>histoire</span><small>à lire ou à écouter</small></div>
       <span class="f-plus main">+</span>
       <div class="f-bloc"><strong>1</strong><span>fiche papote</span><small>pour en discuter, sans faire la leçon</small></div>
       <span class="f-plus main">+</span>
@@ -49,7 +49,7 @@ const themes = [
   </Bandeau>
 
   <Bandeau fond="creme" crete={2} bulles={10}>
-    <Tete surtitre="À découvrir maintenant" titre="Les histoires déjà en ligne" intro="Prêtes à lire, à regarder et à vivre. Les titres et les thèmes des prochaines histoires s’afficheront ici un mois avant leur sortie" />
+    <Tete surtitre="À découvrir maintenant" titre="Les histoires déjà en ligne" intro="Prêtes à lire et à vivre. Les titres et les thèmes des prochaines histoires s’afficheront ici un mois avant leur sortie" />
     <div class="ruban" aria-label="Histoires disponibles et à paraître">
       <div class="piste">
       <a class="livre dispo" href={u('/histoire-ange-le-loup')}>
@@ -90,7 +90,7 @@ const themes = [
   </Bandeau>
 
   <Bandeau fond="beige" crete={3}>
-    <Tete surtitre="Par thème" titre="Les histoires par thème" intro="Un thème après l’autre, au fil de l’année. Fais défiler : Ange se promène de thème en thème" />
+    <Tete surtitre="Par thème" titre="Les histoires par thème" intro="Un thème après l’autre, au fil de l’année. Fais défiler : la luciole éclaire un thème après l’autre" />
     <BaladeThemes items={themes} />
     <p class="themes-lien"><a class="btn btn-soleil" href={u('/histoires-sur-la-difference')}>Commencer par la différence</a></p>
   </Bandeau>

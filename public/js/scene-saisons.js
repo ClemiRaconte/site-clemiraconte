@@ -16,6 +16,11 @@
   var pause = reduit, visible = true, temps = 0, dernier = performance.now();
   var W = 0, H = 0, Z = 300, k = 1, vent = 0, chant = 0, clics = [], cri = 0;
   var particules = [], etoiles = [], nuages = [];
+  // Décors peints (Gemini) : quand l'image d'une saison existe, elle remplace le décor dessiné (jour seulement)
+  var PEINTS = { hiver: '/img/scene-hiver.webp', 'hiver-nuit': '/img/scene-hiver-nuit.webp' };
+  var CIELS = { hiver: ['#fbf3e3', 'rgba(251,243,227,0)'], 'hiver-nuit': ['#131f33', 'rgba(19,31,51,0)'] };
+  var CLE = S + (NUIT ? '-nuit' : ''), peint = null;
+  if (PEINTS[CLE]) { peint = new Image(); peint.onload = function () { if (pause) requestAnimationFrame(dessiner); }; peint.src = PEINTS[CLE]; }
 
   var PAL = {
     automne: { cielH: '#f3d6ae', cielB: '#fbf1df', loin: '#d4bf9d', crete: '#9a5a2c', lisere: '#e8963c', sol: '#c98a45', solB: '#a8662e', sapin: '#2d6a4f' },
@@ -328,6 +333,19 @@
     if (!pause) { temps += dt / 60; vent *= Math.pow(0.97, dt); chant = Math.max(0, chant - 0.01 * dt); cri = Math.max(0, cri - 0.008 * dt); }
     var t = temps, s = k, y0 = sol(), sway = Math.sin(t * 1.2) * 0.3 + vent * 2;
     var etroit = W < 700;
+    if (peint && peint.complete && peint.naturalWidth) {
+      // Le tableau tient toute la largeur, collé en bas ; au-dessus, un ciel de la même teinte qui se fond dans l'image
+      var ir = peint.naturalWidth / peint.naturalHeight, ih = Math.max(W / ir, Z * 1.25), iw = ih * ir;
+      var ix = (W - iw) * 0.55, iy = H - ih;
+      ctx.fillStyle = NUIT ? '#1e2c44' : '#b6bec2'; ctx.fillRect(0, 0, W, H);
+      var gc = ctx.createLinearGradient(0, 0, 0, Math.max(1, iy + ih * 0.25));
+      gc.addColorStop(0, CIELS[CLE][0]); gc.addColorStop(1, CIELS[CLE][1]);
+      ctx.drawImage(peint, ix, iy, iw, ih);
+      ctx.fillStyle = gc; ctx.fillRect(0, 0, W, Math.max(1, iy + ih * 0.25));
+      lesParticules(t, pause ? 0 : dt);
+      if (visible && !document.hidden && !pause) requestAnimationFrame(dessiner);
+      return;
+    }
     ciel(t);
     montagnes();
     volants(t);
@@ -344,7 +362,7 @@
     if (S === 'automne') { champignons(W * (etroit ? 0.58 : 0.55), y0 + 28 * s, s); herisson(W * (etroit ? 0.12 : 0.27), y0 + 38 * s, s * 0.85, t); }
     if (S === 'ete' && NUIT) feuDeCamp(W * (etroit ? 0.6 : 0.56), y0 + 32 * s, s, t);
     if (EVT === 'rentree') cartable(W * (etroit ? 0.24 : 0.39), y0 + 34 * s, s);
-    loup(W * (etroit ? 0.78 : 0.7), y0 + 26 * s, s, t);
+    // Plus de loup dans la scène (choix de Clémi, 08/12) : paysage seul
     if (EVT === 'samedi') livreOuvert(W * (etroit ? 0.66 : 0.63), y0 + 34 * s, s, t);
     lesParticules(t, pause ? 0 : dt);
     if (NOEL) guirlandeHaut(t);
@@ -372,10 +390,9 @@
   var sur = section.querySelector('[data-scene-sur]');
   if (sur) {
     var hr = cs.paris().getHours();
-    var phrases = { automne: 'Les feuilles tombent sur la forêt de Daillon', hiver: 'La neige a recouvert le Champsaur', printemps: 'Tout refleurit dans la forêt de Daillon', ete: 'L’été dans la forêt de Daillon' };
+    var phrases = { automne: 'Les feuilles tombent sur la vallée', hiver: 'La neige a recouvert la vallée', printemps: 'Tout refleurit dans la vallée', ete: 'L’été dans la vallée' };
     var texte = EVT === 'samedi' ? 'Nouvelle histoire ce matin !'
       : NUIT ? 'Bonsoir ! C’est bientôt l’heure de l’histoire'
-      : NOEL ? 'Joyeux Noël dans le Champsaur'
       : EVT === 'rentree' ? 'C’est la rentrée chez Clémi Raconte'
       : (hr < 12 ? 'Bonjour ! ' : '') + (phrases[S] || '');
     if (texte) sur.textContent = texte;

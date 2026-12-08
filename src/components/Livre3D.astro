@@ -12,8 +12,7 @@ const { age, texte, paragraphes, lien, href } = Astro.props;
     {paragraphes && <span class="l3-recit" tabindex="0" aria-label="Début de l’histoire">{paragraphes.map((p) => <span class="l3-par">{p}</span>)}</span>}
     {lien && (href ? <a class="l3-lien" href={href}>{lien}</a> : <span class="l3-lien">{lien}</span>)}
   </span>
-  <span class="l3-couv"><CouvertureAnge /></span>
-  <i class="l3-signet"></i>
+  <span class="l3-volet"><span class="l3-couv"><CouvertureAnge /></span><i class="l3-signet"></i></span>
   <i class="l3-etoile e1"></i><i class="l3-etoile e2"></i><i class="l3-etoile e3"></i>
   <span class="l3-aide main">touchez le livre pour l’ouvrir</span>
 </div>
@@ -30,12 +29,15 @@ const { age, texte, paragraphes, lien, href } = Astro.props;
   .l3-age { align-self: flex-start; font: 800 0.78rem var(--f-label); background: var(--soleil); padding: 2px 10px; border-radius: 99px; }
   .l3-texte { flex: 1; font: 600 1.1rem / 1.45 var(--f-titre); }
   .l3-lien { font: 800 0.9rem var(--f-label); color: var(--sapin); }
-  .l3-couv { position: absolute; inset: 0; overflow: hidden; border-radius: 3px 14px 14px 3px; transform-origin: left center; box-shadow: inset 14px 0 0 rgba(0, 0, 0, 0.2); backface-visibility: hidden; animation: l3-entrouvre 7s cubic-bezier(0.3, 0.1, 0.2, 1) infinite 1s; transition: transform 0.8s cubic-bezier(0.3, 0.1, 0.2, 1); }
+  .l3-volet { position: absolute; inset: 0; z-index: 2; transform-origin: left center; animation: l3-entrouvre 7s cubic-bezier(0.3, 0.1, 0.2, 1) infinite 1s; transition: transform 0.9s cubic-bezier(0.3, 0.1, 0.2, 1), opacity 0.5s ease 0.35s, visibility 0s linear 0.9s; }
+  .l3-couv { position: absolute; inset: 0; overflow: hidden; border-radius: 3px 14px 14px 3px; box-shadow: inset 14px 0 0 rgba(0, 0, 0, 0.2); }
   .l3-couv :global(svg) { display: block; width: 100%; height: 100%; }
   .l3-ouvrir { position: absolute; inset: 0; z-index: 3; background: none; border: 0; cursor: pointer; border-radius: 3px 14px 14px 3px; }
   .l3.ouvert .l3-ouvrir { inset: auto auto 100% 0; width: 100%; height: 0; }
-  .l3:hover:not(.ouvert) .l3-couv { animation: none; transform: rotateY(-30deg); }
-  .l3.ouvert .l3-couv { animation: none; transform: rotateY(-170deg); }
+  .l3:hover:not(.ouvert) .l3-volet { animation: none; transform: rotateY(-30deg); }
+  .l3.ouvert .l3-volet { animation: none; transform: rotateY(-75deg) translateX(-8%); opacity: 0; visibility: hidden; }
+  .l3-page { transition: box-shadow 0.8s, transform 0.8s; }
+  .l3.ouvert .l3-page { transform: scale(1.03); box-shadow: 0 0 0 3px var(--soleil), 0 0 40px rgba(244, 196, 48, 0.45); }
   .l3.ouvert { animation: none; rotate: 0deg; }
   .l3-recit { flex: 1; overflow: auto; display: grid; gap: 10px; align-content: start; font: 500 1rem / 1.55 var(--f-titre); padding-right: 6px; }
   .l3-par:first-child::first-letter { font-size: 2.6em; float: left; line-height: 0.9; margin: 4px 6px 0 0; color: var(--sapin); }
@@ -48,5 +50,5 @@ const { age, texte, paragraphes, lien, href } = Astro.props;
   @keyframes l3-flotte { 50% { translate: 0 -10px; } }
   @keyframes l3-entrouvre { 0%, 55%, 100% { transform: rotateY(0); } 70%, 85% { transform: rotateY(-38deg); } }
   @keyframes l3-brille { 50% { scale: 0.4; opacity: 0.4; } }
-  @media (prefers-reduced-motion: reduce) { .l3, .l3-couv, .l3-etoile { animation: none; } }
+  @media (prefers-reduced-motion: reduce) { .l3, .l3-volet, .l3-etoile { animation: none; } }
 </style>
