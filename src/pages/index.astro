@@ -44,7 +44,7 @@ const identite = JSON.stringify({
       <ul class="offre" aria-label="Ce que vous recevez">
         <li class="offre-quand">Chaque samedi</li><li>1 histoire</li><li>2 versions d’âge</li><li>1 fiche papote</li><li>12 activités</li>
       </ul>
-      <p class="prix-repere">Dès <strong>{auMois.prix}</strong> par mois sans engagement, ou <strong>{aLAnnee.prix}</strong> l’année</p>
+      <p class="prix-repere"><strong>5 €</strong> par mois avec la formule à l’année (<strong>{aLAnnee.prix}</strong>), ou <strong>{auMois.prix}</strong> au mois sans engagement</p>
       <div class="objectif-actions">
         <a class="btn btn-plein" href={u('/abonnement')}>Choisir ma formule <Icone nom="fleche" taille={20} /></a>
         <a class="btn btn-contour" href={u('/histoire-ange-le-loup')}>Lire Ange, l’histoire offerte</a>
@@ -121,7 +121,7 @@ const identite = JSON.stringify({
       <div class="qui-texte">
         <p class="surtitre-main">Pourquoi nous faire confiance</p>
         <h2>Des histoires écrites par quelqu’un qui vit avec les enfants, tous les jours</h2>
-        <p>Je m’appelle Clément et je dirige le centre de loisirs de mon village du Champsaur. Ce que je raconte, je l’ai d’abord vu vivre</p>
+        <p>Je m’appelle Clément, dit Clémi. Je travaille avec les enfants depuis quinze ans, et j’écris pour eux depuis toujours</p>
         <dl class="qui-chiffres">
           <div><dt>15 ans</dt><dd>d’animation auprès des enfants</dd></div>
           <div><dt>3 000</dt><dd>enfants accompagnés, environ</dd></div>
@@ -131,10 +131,10 @@ const identite = JSON.stringify({
       </div>
     </div>
     <ul class="conteneur garanties" aria-label="Nos engagements">
-      <li><span aria-hidden="true">✓</span>Sans engagement au mois</li>
-      <li><span aria-hidden="true">↺</span>Résiliable en ligne, depuis votre espace</li>
-      <li><span aria-hidden="true">🔒</span>Paiement sécurisé</li>
-      <li><span aria-hidden="true">★</span>Ange offert pour essayer avant</li>
+      <li><span><Icone nom="check" taille={18} /></span>Sans engagement au mois</li>
+      <li><span><Icone nom="cycle" taille={18} /></span>Résiliable en ligne, depuis votre espace</li>
+      <li><span><Icone nom="cadenas" taille={18} /></span>Paiement sécurisé</li>
+      <li><span><Icone nom="etoile" taille={18} /></span>Ange offert pour essayer avant</li>
       <li><span aria-hidden="true">2</span>Deux versions, adaptées à l’âge</li>
     </ul>
   </section>
@@ -189,7 +189,7 @@ const identite = JSON.stringify({
 
   <!-- Téléphone : « Choisir ma formule » reste à portée de pouce une fois l'en-tête passé -->
   <div class="cta-fixe" data-cta-fixe hidden>
-    <span>Dès {auMois.prix} par mois</span>
+    <span>5 € par mois à l’année</span>
     <a class="btn btn-plein" href={u('/abonnement')}>Choisir ma formule</a>
   </div>
   <script type="application/ld+json" set:html={identite} />
