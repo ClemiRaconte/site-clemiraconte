@@ -344,7 +344,7 @@
     if (S === 'automne') { champignons(W * (etroit ? 0.58 : 0.55), y0 + 28 * s, s); herisson(W * (etroit ? 0.12 : 0.27), y0 + 38 * s, s * 0.85, t); }
     if (S === 'ete' && NUIT) feuDeCamp(W * (etroit ? 0.6 : 0.56), y0 + 32 * s, s, t);
     if (EVT === 'rentree') cartable(W * (etroit ? 0.24 : 0.39), y0 + 34 * s, s);
-    loup(W * (etroit ? 0.78 : 0.7), y0 + 26 * s, s, t);
+    // Plus de loup dans la scène (choix de Clémi, 08/12) : paysage seul
     if (EVT === 'samedi') livreOuvert(W * (etroit ? 0.66 : 0.63), y0 + 34 * s, s, t);
     lesParticules(t, pause ? 0 : dt);
     if (NOEL) guirlandeHaut(t);
@@ -372,7 +372,7 @@
   var sur = section.querySelector('[data-scene-sur]');
   if (sur) {
     var hr = cs.paris().getHours();
-    var phrases = { automne: 'Les feuilles tombent sur la forêt de Daillon', hiver: 'La neige a recouvert la forêt de Daillon', printemps: 'Tout refleurit dans la forêt de Daillon', ete: 'L’été dans la forêt de Daillon' };
+    var phrases = { automne: 'Les feuilles tombent sur la vallée', hiver: 'La neige a recouvert la vallée', printemps: 'Tout refleurit dans la vallée', ete: 'L’été dans la vallée' };
     var texte = EVT === 'samedi' ? 'Nouvelle histoire ce matin !'
       : NUIT ? 'Bonsoir ! C’est bientôt l’heure de l’histoire'
       : EVT === 'rentree' ? 'C’est la rentrée chez Clémi Raconte'
