@@ -1,0 +1,20 @@
+# Deuxième filet pour garder Supabase éveillé, indépendant de Netlify.
+# Gratuit. Pour le lancer à la main : onglet Actions > Garder Supabase éveillé > Run workflow.
+name: Garder Supabase éveillé
+on:
+  schedule:
+    - cron: '17 8,20 * * *'
+  workflow_dispatch:
+jobs:
+  reveil:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Appeler la fonction de réveil
+        run: |
+          for i in 1 2 3; do
+            code=$(curl -s -o /dev/null -w '%{http_code}' https://clemiraconte.fr/.netlify/functions/reveil-supabase)
+            echo "Réponse : $code"
+            [ "$code" = "200" ] && exit 0
+            sleep 30
+          done
+          exit 1
