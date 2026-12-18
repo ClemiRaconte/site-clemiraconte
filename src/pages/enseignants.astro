@@ -5,7 +5,7 @@ import Bandeau from '../components/blocs/Bandeau.astro';
 import Tete from '../components/blocs/Tete.astro';
 import Tuiles from '../components/blocs/Tuiles.astro';
 import Etapes from '../components/blocs/Etapes.astro';
-import Etiquettes from '../components/blocs/Etiquettes.astro';
+import DecorTheme from '../components/blocs/DecorTheme.astro';
 import Liste from '../components/blocs/Liste.astro';
 import Formules from '../components/blocs/Formules.astro';
 import CommentCaMarche from '../components/blocs/CommentCaMarche.astro';
@@ -79,13 +79,13 @@ const reperes = ['EMC', 'pHARe', 'Égalité filles-garçons', 'Parcours citoyen'
     <div class="deux-col">
       <div>
         <Tete surtitre="Douze activités par histoire" titre="De quoi faire vivre l’histoire bien au-delà d’une séance" intro="Chaque histoire arrive avec sa fiche papote et douze activités à explorer : jeux qui font bouger, ateliers d’expression, fiches en autonomie" />
-        <Etiquettes simple items={activites} />
       </div>
       <div>
         <Tete surtitre="Des repères que vous connaissez" titre="La vie en groupe, en classe comme dans la cour" intro="Les histoires parlent de la vie en groupe, celle que vos élèves vivent en classe comme dans la cour. Les thèmes arrivent au fil des parutions, une histoire chaque samedi à 9h, et viennent nourrir ces repères tout au long de l’année" />
-        <Etiquettes simple items={reperes} />
       </div>
     </div>
+    <DecorTheme variante="cahier" image="/img/decors-pages/cahier.webp" alt="Un cahier à spirale ouvert sur un bureau, avec les activités et les repères écrits sur ses pages"
+      pages={[{ titre: 'Les 12 activités', mots: activites, x: 23.5, y: 21, l: 23 }, { titre: 'Vos repères', mots: reperes, x: 56, y: 21, l: 21 }]} />
   </Bandeau>
 
   <Bandeau fond="beige" crete={2} id="formules">

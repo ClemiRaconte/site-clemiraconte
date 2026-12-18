@@ -5,6 +5,7 @@ import Bandeau from '../components/blocs/Bandeau.astro';
 import Tete from '../components/blocs/Tete.astro';
 import Tuiles from '../components/blocs/Tuiles.astro';
 import Notes from '../components/blocs/Notes.astro';
+import DecorTheme from '../components/blocs/DecorTheme.astro';
 import Etapes from '../components/blocs/Etapes.astro';
 import Liste from '../components/blocs/Liste.astro';
 import Adaptations from '../components/blocs/Adaptations.astro';
@@ -41,6 +42,7 @@ import { u } from '../lib/url';
 
   <Bandeau fond="creme" crete={2} bulles={10}>
     <Tete surtitre="Pourquoi ça plaît aux familles" titre="Un cadeau porteur de sens" />
+    <DecorTheme variante="arbre" image="/img/decors-pages/arbre-familles.webp" alt="Un grand arbre où chaque famille a sa petite maison sur une branche, reliées par des ponts de corde" />
     <Notes
       colonnes={4}
       items={[

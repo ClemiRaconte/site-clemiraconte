@@ -1,11 +1,11 @@
 ---
+import Etagere from '../components/blocs/Etagere.astro';
 import Base from '../layouts/Base.astro';
 import PageTete from '../components/blocs/PageTete.astro';
 import Bandeau from '../components/blocs/Bandeau.astro';
 import Tete from '../components/blocs/Tete.astro';
 import Tuiles from '../components/blocs/Tuiles.astro';
 import Notes from '../components/blocs/Notes.astro';
-import Etiquettes from '../components/blocs/Etiquettes.astro';
 import Adaptations from '../components/blocs/Adaptations.astro';
 import Formules from '../components/blocs/Formules.astro';
 import CommentCaMarche from '../components/blocs/CommentCaMarche.astro';
@@ -60,7 +60,7 @@ const themes = ['La différence', 'Apprendre autrement', 'Le handicap, visible e
 
   <Bandeau fond="beige" crete={1}>
     <Tete surtitre="Les familles ont changé, les histoires aussi" titre="Les thèmes qui arrivent au fil de l’année" intro="Des histoires d’aujourd’hui, qui parlent de ce que vivent vraiment les enfants, à leur hauteur et sans faire la leçon" />
-    <Etiquettes simple items={themes} />
+    <Etagere items={themes} />
     <div class="espace"></div>
     <Adaptations intro="Le même récit, écrit deux fois, pour que chaque enfant de la fratrie ait sa version. Vous choisissez celle qui lui va" />
   </Bandeau>

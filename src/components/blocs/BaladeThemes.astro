@@ -3,12 +3,11 @@
  * La balade d'Ange (choix de Clément, 30/11) : les scènes des thèmes posées sur un sentier, comme un jeu de l'oie.
  * En faisant défiler la page, Ange avance sur le chemin et la scène devant laquelle il passe s'anime.
  * Les scènes et leurs animations sont celles d'Etiquettes (data/scenes-themes.json, styles/scenes-themes.css).
- * Guide : la luciole du logo (choix de Clémi, 08/12), à la place d'Ange.
+ * Guide : un enfant qui grandit de 4 à 15 ans, une image par thème (choix de Clémi, 18/12), à la place de la luciole.
  */
 import SCENES from '../../data/scenes-themes.json';
 import { cle } from '../../lib/themes';
 import { u } from '../../lib/url';
-import Luciole from '../logo/Luciole.astro';
 import '../../styles/scenes-themes.css';
 interface Props { items: { nom: string; href?: string }[] }
 const { items } = Astro.props;
@@ -29,10 +28,10 @@ const etapes = items.filter((t) => cle(t.nom));
     </ol>
     <div class="ange" data-ange aria-hidden="true">
       <span class="lueur"></span>
-      <Luciole taille={72} class="luciole" />
+      {Array.from({ length: 11 }, (_, i) => <img class="enfant" src={u(`/img/enfant/enfant-${i + 1}.webp`)} alt="" width="174" height="310" loading="lazy" decoding="async" data-age={i} />)}
     </div>
   </div>
-  <p class="repere" aria-live="polite" data-repere>Fais défiler la page : la luciole se met en route</p>
+  <p class="repere" aria-live="polite" data-repere>Fais défiler la page : l’enfant se met en route et grandit d’histoire en histoire</p>
 </div>
 
 <script>
@@ -41,6 +40,7 @@ const etapes = items.filter((t) => cle(t.nom));
     const trace = chemin.querySelector('svg')!;
     const [fond, pas] = Array.from(trace.querySelectorAll('path'));
     const ange = chemin.querySelector<HTMLElement>('[data-ange]')!;
+    const enfants = Array.from(ange.querySelectorAll<HTMLElement>('.enfant'));
     const repere = balade.querySelector<HTMLElement>('[data-repere]')!;
     const etapes = Array.from(chemin.querySelectorAll<HTMLElement>('.etape'));
     const noms = etapes.map((e) => e.querySelector('b')!.textContent ?? '');
@@ -87,15 +87,17 @@ const etapes = items.filter((t) => cle(t.nom));
       const L = f * total, p = pas.getPointAtLength(L), q = pas.getPointAtLength(Math.min(total, L + 4));
       ange.style.left = `${p.x}px`; ange.style.top = `${p.y}px`;
       if (Math.abs(q.x - p.x) > 0.5) ange.classList.toggle('retourne', q.x < p.x);
-      // La luciole vole plus vite quand elle avance, puis brille devant une scène
+      // L'enfant marche quand on défile, grandit d'un thème à l'autre et s'arrête devant une scène
       ange.classList.add('marche'); clearTimeout(arret);
       arret = window.setTimeout(() => ange.classList.remove('marche'), 220);
       let proche = 0;
       longueurs.forEach((l, i) => { if (Math.abs(l - L) < Math.abs(longueurs[proche] - L)) proche = i; });
       const devant = Math.abs(longueurs[proche] - L) < 110;
+      const age = Math.round((L / total) * (enfants.length - 1));
+      enfants.forEach((im, i) => im.classList.toggle('vu', i === age));
       etapes.forEach((el, i) => el.querySelector('.ta')!.classList.toggle('on', devant && i === proche));
       ange.classList.toggle('chante', devant && f > 0 && f < 1);
-      if (devant && proche !== derniere) { derniere = proche; repere.textContent = `La luciole éclaire le thème ${proche + 1} sur ${etapes.length} : ${noms[proche]}`; }
+      if (devant && proche !== derniere) { derniere = proche; repere.textContent = `L’enfant grandit, thème ${proche + 1} sur ${etapes.length} : ${noms[proche]}`; }
     }
 
     addEventListener('scroll', avancer, { passive: true });
@@ -118,15 +120,15 @@ const etapes = items.filter((t) => cle(t.nom));
   .ta b a { color: inherit; }
   .ta-scene { position: relative; aspect-ratio: 1; overflow: hidden; }
   @keyframes ta-apparait { from { opacity: 0; transform: translateY(30px) scale(0.8); } }
-  .ange { position: absolute; z-index: 3; width: clamp(62px, 8vw, 88px); transform: translate(-50%, -86%); pointer-events: none; transition: left 0.12s linear, top 0.12s linear; }
-  .ange :global(.luciole) { display: block; width: 100%; height: auto; overflow: visible; filter: drop-shadow(0 4px 6px rgba(36, 59, 50, 0.25)); animation: luc-vole 2.6s ease-in-out infinite; }
-  .ange.retourne :global(.luciole) { scale: -1 1; }
-  .ange.marche :global(.luciole) { animation-duration: 0.6s; }
-  .lueur { position: absolute; left: 62%; top: 66%; width: 140%; aspect-ratio: 1; translate: -50% -50%; border-radius: 50%; background: radial-gradient(circle, rgba(244, 196, 48, 0.5), rgba(244, 196, 48, 0) 65%); animation: luc-lueur 2.2s ease-in-out infinite; }
-  .ange.chante .lueur { width: 200%; }
-  @keyframes luc-vole { 50% { translate: 0 -10%; rotate: -5deg; } }
-  @keyframes luc-lueur { 50% { opacity: 0.55; } }
-  .repere { position: sticky; bottom: 14px; z-index: 4; width: fit-content; max-width: calc(100% - 32px); margin: 10px auto 0; background: var(--creme-carte); color: var(--encre); border-radius: 999px; padding: 8px 16px; font: 800 0.88rem var(--f-label); box-shadow: 0 6px 16px -8px rgba(36, 59, 50, 0.4); text-align: center; }
+  .ange { position: absolute; z-index: 3; width: clamp(54px, 6.5vw, 78px); aspect-ratio: 174 / 310; transform: translate(-50%, -94%); pointer-events: none; transition: left 0.12s linear, top 0.12s linear; }
+  .enfant { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; object-position: bottom; opacity: 0; transition: opacity 0.35s ease; filter: drop-shadow(0 4px 5px rgba(36, 59, 50, 0.2)); }
+  .enfant.vu { opacity: 1; }
+  .ange.retourne .enfant { scale: -1 1; }
+  .ange.marche .enfant.vu { animation: enf-pas 0.45s ease-in-out infinite; }
+  .lueur { position: absolute; left: 50%; bottom: 0; width: 160%; height: 30%; translate: -50% 40%; border-radius: 50%; background: radial-gradient(closest-side, rgba(244, 196, 48, 0.45), rgba(244, 196, 48, 0)); opacity: 0; transition: opacity 0.3s; }
+  .ange.chante .lueur { opacity: 1; }
+  @keyframes enf-pas { 50% { translate: 0 -3%; } }
+  .repere { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   @media (max-width: 600px) { .ta { width: 40vw; } }
-  @media (prefers-reduced-motion: reduce) { .ange, .ange :global(.luciole), .lueur { transition: none; animation: none !important; } }
+  @media (prefers-reduced-motion: reduce) { .ange, .enfant, .lueur { transition: none; animation: none !important; } }
 </style>
