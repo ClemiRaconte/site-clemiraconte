@@ -6,7 +6,7 @@ import Tete from '../components/blocs/Tete.astro';
 import Tuiles from '../components/blocs/Tuiles.astro';
 import Notes from '../components/blocs/Notes.astro';
 import Etapes from '../components/blocs/Etapes.astro';
-import Etiquettes from '../components/blocs/Etiquettes.astro';
+import DecorTheme from '../components/blocs/DecorTheme.astro';
 import Adaptations from '../components/blocs/Adaptations.astro';
 import Formules from '../components/blocs/Formules.astro';
 import CommentCaMarche from '../components/blocs/CommentCaMarche.astro';
@@ -66,7 +66,8 @@ const thematiques = ['Estime de soi et image de soi', 'Émotions', 'Différence 
 
   <Bandeau fond="creme" crete={1}>
     <Tete surtitre="Les thématiques" titre="Des sujets choisis pour le travail de médiation, à hauteur d’enfant" />
-    <Etiquettes simple items={thematiques} />
+    <DecorTheme variante="cerf-volant" image="/img/decors-pages/cerf-volant.webp" alt="Un enfant fait voler un cerf-volant, un adulte à ses côtés ; chaque ruban porte un thème"
+      mots={thematiques.map((t, i) => ({ t, x: [69, 72.5, 76, 80, 83.5, 86][i], y: [45, 53, 61, 69, 77, 85][i] }))} />
     <div class="espace"></div>
     <Adaptations intro="Chaque histoire est écrite deux fois, pour coller à l’âge de l’enfant que vous accompagnez. Vous prenez la version qui lui parle" />
   </Bandeau>
