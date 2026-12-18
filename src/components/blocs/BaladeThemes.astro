@@ -128,7 +128,7 @@ const etapes = items.filter((t) => cle(t.nom));
   .lueur { position: absolute; left: 50%; bottom: 0; width: 160%; height: 30%; translate: -50% 40%; border-radius: 50%; background: radial-gradient(closest-side, rgba(244, 196, 48, 0.45), rgba(244, 196, 48, 0)); opacity: 0; transition: opacity 0.3s; }
   .ange.chante .lueur { opacity: 1; }
   @keyframes enf-pas { 50% { translate: 0 -3%; } }
-  .repere { position: sticky; bottom: 14px; z-index: 4; width: fit-content; max-width: calc(100% - 32px); margin: 10px auto 0; background: var(--creme-carte); color: var(--encre); border-radius: 999px; padding: 8px 16px; font: 800 0.88rem var(--f-label); box-shadow: 0 6px 16px -8px rgba(36, 59, 50, 0.4); text-align: center; }
+  .repere { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   @media (max-width: 600px) { .ta { width: 40vw; } }
   @media (prefers-reduced-motion: reduce) { .ange, .enfant, .lueur { transition: none; animation: none !important; } }
 </style>
