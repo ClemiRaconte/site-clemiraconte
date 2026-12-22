@@ -1,0 +1,14 @@
+---
+/** Encart qui explique le prix de lancement, au-dessus des formules. Réglage : prixLancement dans data/site.ts. */
+import { prixLancement } from '../../data/site';
+---
+{prixLancement.actif && (
+  <aside class="mot-lancement">
+    <p class="mot-titre">Prix de lancement {prixLancement.jusqua}</p>
+    <p>Clémi Raconte démarre et les premiers abonnés m’aident à me lancer. Ces prix sont ma façon de les remercier. Une année payée au prix de lancement reste à ce prix jusqu’à son terme</p>
+  </aside>
+)}
+<style>
+  .mot-lancement { max-width: 760px; margin: 0 auto 44px; padding: 22px 28px; background: var(--soleil); color: #243b32; border-radius: 3px 16px 16px 3px; display: grid; gap: 6px; text-align: center; }
+  .mot-titre { font: 700 clamp(1.35rem, 3vw, 1.75rem)/1.2 var(--f-titre); }
+</style>

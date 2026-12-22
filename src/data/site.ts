@@ -18,6 +18,15 @@ export const site = {
 };
 
 /**
+ * Prix de lancement : étiquettes près des prix et encart au-dessus des formules.
+ * Le jour où les prix changent : passer `actif` à false.
+ */
+export const prixLancement = {
+  actif: true,
+  jusqua: 'jusqu’à la rentrée 2027',
+};
+
+/**
  * Saisons du site. Dates de début (mois-jour) :
  * été 15 juin → 31 août · automne 1er septembre → 30 novembre · hiver 1er décembre → 31 mars · printemps 1er avril → 14 juin.
  * `forcer` : '' (automatique), 'automne', 'hiver', 'printemps' ou 'ete'.

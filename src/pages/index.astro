@@ -10,6 +10,7 @@ import Icone from '../components/Icone.astro';
 import { site, formats, publics } from '../data/site';
 import { formules } from '../data/formules';
 import { photo } from '../lib/photos';
+import EtiquetteLancement from '../components/blocs/EtiquetteLancement.astro';
 import { u } from '../lib/url';
 
 const auMois = formules.find((f) => f.id === 'famille-mois')!;
@@ -44,6 +45,7 @@ const identite = JSON.stringify({
       <ul class="offre" aria-label="Ce que vous recevez">
         <li class="offre-quand">Chaque samedi</li><li>1 histoire</li><li>2 versions d’âge</li><li>1 fiche papote</li><li>12 activités</li>
       </ul>
+      <EtiquetteLancement avecDate />
       <p class="prix-repere"><strong>5 €</strong> par mois avec la formule à l’année (<strong>{aLAnnee.prix}</strong>), ou <strong>{auMois.prix}</strong> au mois sans engagement</p>
       <div class="objectif-actions">
         <a class="btn btn-plein" href={u('/abonnement')}>Choisir ma formule <Icone nom="fleche" taille={20} /></a>
@@ -189,7 +191,7 @@ const identite = JSON.stringify({
 
   <!-- Téléphone : « Choisir ma formule » reste à portée de pouce une fois l'en-tête passé -->
   <div class="cta-fixe" data-cta-fixe hidden>
-    <span>5 € par mois à l’année</span>
+    <span>5 € par mois à l’année, prix de lancement</span>
     <a class="btn btn-plein" href={u('/abonnement')}>Choisir ma formule</a>
   </div>
   <script type="application/ld+json" set:html={identite} />
@@ -229,7 +231,7 @@ const identite = JSON.stringify({
   .offre li { background: var(--creme-carte); border: 2px solid var(--sapin); color: var(--sapin); border-radius: 999px; padding: 5px 14px; font: 800 0.92rem var(--f-label); }
   .offre .offre-quand { background: var(--sapin); color: #fff; }
   .prix-repere { font-size: 1.12rem; color: var(--encre); margin: 0; cursor: auto; }
-  .prix-repere strong { font: 700 1.4rem var(--f-titre); color: var(--sapin); }
+  .prix-repere strong { white-space: nowrap; font: 700 1.4rem var(--f-titre); color: var(--sapin); }
   :global(html[data-moment='nuit']) .prix-repere { color: var(--menthe); }
   :global(html[data-moment='nuit']) .prix-repere strong { color: var(--soleil-doux); }
   .objectif-actions { display: flex; flex-wrap: wrap; gap: 16px 20px; margin-top: 6px; cursor: auto; }
