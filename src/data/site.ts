@@ -3,8 +3,8 @@
  * Pour basculer au lancement : passer `prelancement` à false.
  */
 /** Première histoire et ouverture des abonnements (heure de Paris). Tous les textes et le compte à rebours du site suivent ces deux dates */
-const lancementISO = '2027-01-16T09:00:00';
-const ventesISO = '2027-01-16T09:00:00';
+const lancementISO = '2027-01-30T09:00:00';
+const ventesISO = '2027-01-30T09:00:00';
 
 /** « samedi 16 janvier », décalé de quelques jours si besoin */
 const jour = (iso: string, plus = 0, annee = false) => {
