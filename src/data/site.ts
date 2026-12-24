@@ -2,19 +2,44 @@
  * Réglages et contenus partagés du site.
  * Pour basculer au lancement : passer `prelancement` à false.
  */
+/** Première histoire et ouverture des abonnements (heure de Paris). Tous les textes et le compte à rebours du site suivent ces deux dates */
+const lancementISO = '2027-01-16T09:00:00';
+const ventesISO = '2027-01-16T09:00:00';
+
+/** « samedi 16 janvier », décalé de quelques jours si besoin */
+const jour = (iso: string, plus = 0, annee = false) => {
+  const d = new Date(`${iso.slice(0, 10)}T12:00:00Z`);
+  d.setUTCDate(d.getUTCDate() + plus);
+  return new Intl.DateTimeFormat('fr-FR', { timeZone: 'UTC', day: 'numeric', month: 'long', ...(annee ? { year: 'numeric' } : { weekday: 'long' }) }).format(d);
+};
+
 export const site = {
   nom: 'Clémi Raconte',
   email: 'contact@clemiraconte.fr',
   lieu: 'Saint-Bonnet-en-Champsaur (05)',
   conteur: 'Clément Joubert',
   prelancement: true,
-  lancement: 'le samedi 13 février',
-  /** Date et heure de la première histoire (heure de Paris), pour le compte à rebours */
-  lancementISO: '2027-02-13T09:00:00',
-  /** Ouverture des abonnements (heure de Paris), pour le compte à rebours du bandeau */
-  ventesISO: '2027-02-06T09:00:00',
+  lancement: `le ${jour(lancementISO)}`,
+  lancementISO,
+  /** Les quatre samedis qui suivent le lancement, lancement compris */
+  premiersSamedis: [0, 7, 14, 21].map((n) => jour(lancementISO, n)),
+  ventes: `le ${jour(ventesISO)}`,
+  ventesISO,
+  /** Vrai si les abonnements ouvrent le jour de la première histoire */
+  memeJour: ventesISO.slice(0, 10) === lancementISO.slice(0, 10),
+  /** Échéance d'une année prise le jour du lancement (visite d'exemple) */
+  renouvellementExemple: jour(lancementISO, 364, true),
   /** Logo retenu : le livre-sapin */
   logo: 'livre' as 'luciole' | 'livre' | 'bulle',
+};
+
+/**
+ * Prix de lancement : étiquettes près des prix et encart au-dessus des formules.
+ * Le jour où les prix changent : passer `actif` à false.
+ */
+export const prixLancement = {
+  actif: true,
+  jusqua: 'jusqu’à la rentrée 2027',
 };
 
 /**

@@ -12,6 +12,7 @@ import Adaptations from '../components/blocs/Adaptations.astro';
 import Formules from '../components/blocs/Formules.astro';
 import CommentCaMarche from '../components/blocs/CommentCaMarche.astro';
 import AppelFinal from '../components/blocs/AppelFinal.astro';
+import { site } from '../data/site';
 import { u } from '../lib/url';
 ---
 <Base
@@ -88,7 +89,7 @@ import { u } from '../lib/url';
           'Mise en place des accès incluse',
           'Un cadeau qui dure toute l’année',
           'Distribution par code d’invitation',
-          'Les premières histoires arrivent le samedi 13 février',
+          `Les premières histoires arrivent ${site.lancement}`,
         ]}
       />
     </div>

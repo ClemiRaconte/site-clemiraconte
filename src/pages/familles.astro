@@ -11,6 +11,7 @@ import Formules from '../components/blocs/Formules.astro';
 import CommentCaMarche from '../components/blocs/CommentCaMarche.astro';
 import AppelFinal from '../components/blocs/AppelFinal.astro';
 import MomentFamille from '../components/MomentFamille.astro';
+import { site } from '../data/site';
 import { u } from '../lib/url';
 
 const themes = ['La différence', 'Apprendre autrement', 'Le handicap, visible et invisible', 'Trouver sa place dans le groupe', 'Les émotions', 'La séparation des parents', 'Les nouvelles familles', 'Le harcèlement', 'Le consentement', 'Les écrans', 'Grandir, à son rythme'];
@@ -77,7 +78,7 @@ const themes = ['La différence', 'Apprendre autrement', 'Le handicap, visible e
   </Bandeau>
 
   <Bandeau fond="beige" crete={3} id="formules">
-    <Tete surtitre="Prix de lancement, jusqu’à la rentrée 2027" titre="Les formules familles" intro="Toutes les histoires de l’année, leurs fiches papote et leurs 12 activités, à garder" centre />
+    <Tete surtitre="Rien à préparer" titre="Les formules familles" intro="Toutes les histoires de l’année, leurs fiches papote et leurs 12 activités, à garder" centre />
     <Formules public="familles" elargie />
     <CommentCaMarche
       extra={[
@@ -87,7 +88,7 @@ const themes = ['La différence', 'Apprendre autrement', 'Le handicap, visible e
     />
   </Bandeau>
 
-  <AppelFinal cri="Bientôt !" titre="Les premières histoires arrivent le samedi 13 février" texte="Écrivez-moi pour être prévenu(e) du lancement. Ensuite, une nouvelle histoire chaque samedi à 9h">
+  <AppelFinal cri="Bientôt !" titre={`Les premières histoires arrivent ${site.lancement}`} texte="Écrivez-moi pour être prévenu(e) du lancement. Ensuite, une nouvelle histoire chaque samedi à 9h">
     <a class="btn btn-soleil" href={u('/contact?profil=parent')}>Être prévenu(e) du lancement</a>
     <a class="btn btn-contour" href={u('/abonnement')}>Choisir ma formule</a>
   </AppelFinal>
