@@ -10,7 +10,7 @@ const liste = formules.filter((f) => f.public === pub);
 const reserver = (id: string) => u(`/abonnement?formule=${id}#reserver`);
 const payer = (id: string) => lienFormule(id, reserver(id));
 ---
-<MotLancement />
+<MotLancement familles={pub === 'familles'} />
 {pub === 'cse' ? (
   <div class="bareme">
     <ul class="bareme-liste">

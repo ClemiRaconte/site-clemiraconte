@@ -40,6 +40,8 @@ export const site = {
 export const prixLancement = {
   actif: true,
   jusqua: 'jusqu’à la rentrée 2027',
+  /** Ce que la formule familles à l'année coûte maintenant puis après, affiché dans l'encart des familles */
+  familles: '60 € l’année au lieu de 80 € ensuite',
 };
 
 /**
