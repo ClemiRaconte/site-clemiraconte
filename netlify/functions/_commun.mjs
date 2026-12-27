@@ -17,15 +17,15 @@ const SEMAINE = 7 * 24 * 60 * 60 * 1000;
 const DEPART = { du: new Date('2027-01-30T00:00:00+01:00'), au: new Date('2027-01-31T00:00:00+01:00') };
 
 /** Règle d'accès (06/11/2026, bienvenue ajoutée le 27/12/2026). Une histoire est ouverte si :
- *  - elle est offerte (Ange) ;
+ *  - elle est offerte (Ange) : ouverte à tout le monde, même sans compte ;
  *  - ou elle est sortie pendant une période où l'abonnement était actif ;
  *  - ou elle est sortie dans les 7 jours avant l'abonnement (l'histoire de la semaine) ;
  *  - ou elle fait partie des histoires de départ.
  *  Pas d'autre rétroactivité. Ce qui a été ouvert le reste après l'arrêt. */
 export function adaptationsOuvertes(histoire, periodes, maintenant = new Date()) {
   const sortie = new Date(histoire.date_sortie);
-  if (histoire.offerte) return ['4-6', '7-9'];
   if (sortie > maintenant) return [];
+  if (histoire.offerte) return ['4-6', '7-9'];
   const ages = new Set();
   for (const p of periodes) {
     const debut = new Date(p.debut);

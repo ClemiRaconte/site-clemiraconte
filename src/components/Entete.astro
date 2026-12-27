@@ -14,8 +14,8 @@ const liens = [
   { label: 'La démarche', href: '/demarche' },
   { label: 'Contact', href: '/contact' },
 ];
-// Avant le lancement (PUBLIC_ESPACE_OUVERT=true), « Espace abonnés » mène directement à l'espace, sans connexion.
-const lienAbonnes = import.meta.env.PUBLIC_ESPACE_OUVERT === 'true' ? u('/mon-espace') : u('/connexion');
+// L'espace est ouvert à tout le monde (Ange offert) : la connexion se fait à l'intérieur.
+const lienAbonnes = u('/mon-espace');
 ---
 <p class="annonce" data-annonce data-ventes={site.ventes} data-premieres={site.lancement} data-lancement={u('/#lancement')} data-histoires={u('/histoires')} data-cse={u('/cse')} data-enseignants={u('/enseignants')}>
   {site.prelancement ? (

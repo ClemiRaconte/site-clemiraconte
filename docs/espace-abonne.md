@@ -12,7 +12,9 @@
 
 L'ancienne visite `/espace-abonne` est retirée : elle renvoie vers la page d'Ange.
 
-Pour montrer l'espace des enseignants pendant la visite libre : `/mon-espace?pour=classe`. Une période `ecole` active ajoute le bouton Imprimer sur l'histoire et la fiche papote.
+L'espace est ouvert à tout le monde, sans compte (27/12) : les histoires `offerte` sont lisibles, les autres apparaissent fermées avec un lien vers les formules. Pour offrir une histoire de plus : `offerte` = true dans la table `histoires`. Le mail est facultatif ; la case « nouvelles » arrive dans Netlify > Forms > `nouvelles`. La variable `PUBLIC_ESPACE_OUVERT` ne sert plus.
+
+Pour montrer l'espace des enseignants sans compte : `/mon-espace?pour=classe`. Une période `ecole` active ajoute le bouton Imprimer sur l'histoire et la fiche papote.
 
 ## Ce que Clément fait lui-même (une seule fois)
 

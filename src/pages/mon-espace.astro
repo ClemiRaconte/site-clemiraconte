@@ -31,6 +31,7 @@ const reglages = JSON.stringify({ livres: LIVRES, base: u('/'), decors });
       <button type="button" role="tab" aria-selected="true" data-vue="biblio"><span class="me-long">Ma bibliothèque</span><span class="me-court">Histoires</span></button>
       <button type="button" role="tab" aria-selected="false" data-vue="compte"><span class="me-long">Mon compte</span><span class="me-court">Compte</span></button>
     </nav>
+    <a class="me-entrer" id="me-entrer" href={u('/connexion')} hidden>Me connecter</a>
     <div class="me-barre-droite">
       <Lune clair />
       <button type="button" class="me-pastille" id="me-pastille" aria-controls="me-tiroir" aria-expanded="false">
@@ -46,7 +47,7 @@ const reglages = JSON.stringify({ livres: LIVRES, base: u('/'), decors });
         <p class="me-sur">Mon espace</p>
         <h1 id="me-bonjour">Bonjour</h1>
         <div class="me-rangee">
-        <p class="me-samedi"><b>Samedi 9h</b> Une nouvelle histoire t’attend</p>
+        <p class="me-samedi"><b>Samedi 9h</b> <span id="me-samedi-mot">Une nouvelle histoire t’attend</span></p>
         <div class="me-pour" id="me-pour" role="group" aria-label="La version des histoires">
           <span class="me-long">J’ouvre les histoires en</span><span class="me-court">Je lis en</span>
           <button type="button" data-pour="4-6" aria-pressed="false">4-6 ans</button>
@@ -65,8 +66,10 @@ const reglages = JSON.stringify({ livres: LIVRES, base: u('/'), decors });
     </div>
 
     <p id="me-etat" class="me-etat" role="status">Ton espace s’ouvre…</p>
-    <p id="me-ouvert" class="me-note" hidden>Avant-première : l’espace se visite librement jusqu’au lancement, {site.lancement}. Ensuite, il s’ouvrira avec ta formule. <a href={u('/abonnement')}>Choisir une formule</a></p>
-    <p id="me-pas-abonne" class="me-note" hidden>Tu n’as pas d’abonnement en cours avec cette adresse. Ange t’est offert et les histoires déjà reçues restent ici. <a href={u('/abonnement')}>Choisir une formule</a></p>
+    <div id="me-libre" class="me-libre" hidden>
+      <p id="me-libre-mot"></p>
+      <a class="btn btn-plein" href={u('/abonnement')}>Voir les formules</a>
+    </div>
 
     <section class="vue me-biblio" data-vue="biblio" hidden aria-labelledby="me-biblio-titre">
       <div class="me-etagere-titre"><h2 id="me-biblio-titre">Ma bibliothèque</h2><span id="me-nb"></span></div>
@@ -102,6 +105,22 @@ const reglages = JSON.stringify({ livres: LIVRES, base: u('/'), decors });
       </section>
       <p class="me-note" id="me-partage"></p>
       <button type="button" class="btn btn-contour" id="me-deconnexion">Me déconnecter</button>
+    </section>
+    <section class="me-garder" id="me-garder" hidden>
+      <form id="me-garder-form" name="nouvelles" method="POST" data-netlify="true" netlify-honeypot="champ-piege" novalidate>
+        <input type="hidden" name="form-name" value="nouvelles" />
+        <p class="me-piege"><label>Ne pas remplir <input name="champ-piege" tabindex="-1" autocomplete="off" /></label></p>
+        <h2>Envie de revenir ?</h2>
+        <p>Laisse ton adresse si tu veux : je t’envoie un lien pour retrouver ton espace gratuit sur tous tes appareils</p>
+        <div class="me-garder-ligne">
+          <label class="visuellement-cache" for="me-garder-email">Ton adresse email</label>
+          <input id="me-garder-email" name="email" type="email" autocomplete="email" placeholder="Ton adresse email" required />
+          <button class="btn btn-plein" type="submit">Recevoir mon lien</button>
+        </div>
+        <label class="me-garder-case"><input type="checkbox" name="nouvelles" value="oui" id="me-garder-oui" /> <span>Je veux aussi recevoir les nouvelles de Clémi Raconte par email</span></label>
+        <p class="me-garder-mot" id="me-garder-mot" role="status"></p>
+        <p class="me-garder-note">C’est facultatif. <a href={u('/confidentialite')}>Ce que je fais de ton adresse</a></p>
+      </form>
     </section>
     <footer class="me-pied"><a href={u('/')}>Revenir au site</a><a href={u('/contact')}>Écrire à Clémi</a></footer>
   </div>
@@ -167,13 +186,20 @@ const reglages = JSON.stringify({ livres: LIVRES, base: u('/'), decors });
     <p>Je retiens ta réponse sur cet appareil. Tu peux changer à tout moment</p>
     <div><button type="button" data-pour="4-6">4-6 ans</button><button type="button" data-pour="7-9">7-9 ans</button></div>
   </dialog>
+  <!-- Une histoire fermée : elle fait partie de l'abonnement -->
+  <dialog id="me-offre" class="me-age" aria-labelledby="me-offre-titre">
+    <h2 id="me-offre-titre"></h2>
+    <p>Cette histoire fait partie de l’abonnement. Tu y trouveras aussi sa fiche papote et ses 12 activités à explorer</p>
+    <div><button type="button" class="me-doux" id="me-offre-non">Plus tard</button><a href={u('/abonnement')}>Voir les formules</a></div>
+  </dialog>
   <Livre />
   <Clemi />
 </Base>
 
 <script>
-  import { branche, sb, maBibliotheque } from '../lib/abonne';
+  import { branche, sb, maBibliotheque, envoyerLien } from '../lib/abonne';
   import { formules, famillesElargies } from '../data/formules';
+  import { site } from '../data/site';
   import { ouvrirLivre, brancherLivre } from '../lib/livre';
   import { ouvrirClemi, chargerClemi, brancherClemi } from '../lib/clemi';
 
@@ -195,7 +221,7 @@ const reglages = JSON.stringify({ livres: LIVRES, base: u('/'), decors });
   type Act = { titre: string; type: string; pdf: string | null };
   type Texte = { titre?: string; paragraphes: string[]; morale?: string[] };
   type Adapt = { texte: Texte | null; histoire: string | null; papote: string | null; activites: Act[]; bonus: Act[] };
-  type Histoire = { slug: string; titre: string; theme: string | null; date_sortie: string; a_venir?: boolean; video: string | null; audio?: string | null; adaptations: Record<string, Adapt> };
+  type Histoire = { slug: string; titre: string; theme: string | null; date_sortie: string; a_venir?: boolean; fermee?: boolean; video: string | null; audio?: string | null; adaptations: Record<string, Adapt> };
 
   // ---------- Couvertures ----------
   const COUV_SPECIALES: Record<string, { couv: string; interieur: string; r: number }> = {
@@ -392,16 +418,23 @@ const reglages = JSON.stringify({ livres: LIVRES, base: u('/'), decors });
   // ---------- Démarrage ----------
   function salut() { const h = new Date().getHours(); $('me-bonjour').textContent = h >= 18 || h < 5 ? 'Bonsoir' : 'Bonjour'; }
 
+  let abonne = false;
+  ($('me-offre-non') as HTMLButtonElement).onclick = () => ($('me-offre') as HTMLDialogElement).close();
   function etagere(biblio: Histoire[]) {
-    const parues = biblio.filter((h) => !h.a_venir);
+    const parues = biblio.filter((h) => !h.a_venir && !h.fermee);
+    const fermees = biblio.filter((h) => h.fermee);
     const avenir = biblio.filter((h) => h.a_venir).sort((a, b) => a.date_sortie.localeCompare(b.date_sortie));
     const recente = parues[0];
     const nouveau = recente && Date.now() - new Date(recente.date_sortie).getTime() < 7 * 864e5;
-    $('me-nb').textContent = [parues.length ? `${parues.length} histoire${parues.length > 1 ? 's' : ''}` : '', avenir.length ? `${avenir.length} à venir` : ''].filter(Boolean).join(' · ');
+    $('me-nb').textContent = [parues.length ? `${parues.length} histoire${parues.length > 1 ? 's' : ''}` : '', fermees.length ? `${fermees.length} avec l’abonnement` : '', avenir.length ? `${avenir.length} à venir` : ''].filter(Boolean).join(' · ');
     const livre = (h: Histoire, i: number, fermee: boolean) =>
       `<li><button type="button" class="me-livre${fermee ? ' me-a-venir' : ''}${!fermee && i === 0 && nouveau ? ' me-nouveau' : ''}" style="--r:${ratio(h)}" data-slug="${h.slug}"${fermee ? ` aria-disabled="true" data-date="${texte(dateCourte(h.date_sortie))}"` : ''} aria-label="${texte(h.titre)}${fermee ? `, sortie le ${texte(date(h.date_sortie))}` : ''}">${couverture(h)}${fermee ? '<span class="me-ruban"></span>' : ''}</button></li>`;
-    $('me-etagere').innerHTML = parues.map((h, i) => livre(h, i, false)).join('') + avenir.map((h, i) => livre(h, i, true)).join('');
-    $('me-etagere').querySelectorAll<HTMLButtonElement>('.me-livre:not(.me-a-venir)').forEach((b) => (b.onclick = () => { const h = biblio.find((x) => x.slug === b.dataset.slug)!; avecAge(h, () => ouvrirHistoire(h)); }));
+    $('me-etagere').innerHTML = parues.map((h, i) => livre(h, i, false)).join('') + fermees.map((h) => `<li><button type="button" class="me-livre me-fermee" style="--r:${ratio(h)}" data-slug="${h.slug}" aria-label="${texte(h.titre)}, avec l’abonnement">${couverture(h)}<span class="me-ruban"></span></button></li>`).join('') + avenir.map((h, i) => livre(h, i, true)).join('');
+    $('me-etagere').querySelectorAll<HTMLButtonElement>('.me-fermee').forEach((b) => (b.onclick = () => {
+      $('me-offre-titre').textContent = biblio.find((x) => x.slug === b.dataset.slug)!.titre;
+      ($('me-offre') as HTMLDialogElement).showModal();
+    }));
+    $('me-etagere').querySelectorAll<HTMLButtonElement>('.me-livre:not(.me-a-venir, .me-fermee)').forEach((b) => (b.onclick = () => { const h = biblio.find((x) => x.slug === b.dataset.slug)!; avecAge(h, () => ouvrirHistoire(h)); }));
     chargerClemi(parues.filter(audioDe).map((h) => ({ slug: h.slug, titre: h.titre, audio: adresse(audioDe(h)!), image: CAPSULES[h.slug] && chemin(CAPSULES[h.slug]), couverture: imageCouv(h) ? chemin(imageCouv(h)) : undefined })));
 
     // L'histoire de la semaine (ou la prochaine à paraître)
@@ -410,7 +443,7 @@ const reglages = JSON.stringify({ livres: LIVRES, base: u('/'), decors });
       $('me-une').hidden = false;
       ($('me-une-couv') as HTMLImageElement).src = chemin(imageCouv(une) || '/img/ange-couverture.webp');
       $('me-une-titre').textContent = une.titre;
-      $('me-une-sur').textContent = recente ? 'L’histoire de la semaine' : 'Bientôt dans ta bibliothèque';
+      $('me-une-sur').textContent = recente ? (abonne ? 'L’histoire de la semaine' : 'Offerte pour toi') : 'Bientôt dans ta bibliothèque';
       const actions = $('me-une-actions');
       if (recente) {
         const btn = [['lire', 'Lire'], audioDe(recente) && ['ecouter', 'Écouter'], ['voir', 'Tout voir']].filter(Boolean) as string[][];
@@ -433,9 +466,8 @@ const reglages = JSON.stringify({ livres: LIVRES, base: u('/'), decors });
     // Au retour du lien email, Supabase lit le jeton dans l'adresse : on lui laisse un instant.
     await sb.auth.getSession();
     const r = await maBibliotheque();
-    if (r.erreur === 'non-connecte') { location.replace(connexion); return; }
     if (r.erreur) { etat.textContent = 'Ton espace ne répond pas pour le moment. Réessaie dans quelques minutes'; return; }
-    const d = r.donnees as { email: string; ouvert?: boolean; abonne: boolean; imprimer?: boolean; periodes: { formule: string; debut: string; fin: string | null }[]; bibliotheque: Histoire[] };
+    const d = r.donnees as { email: string | null; abonne: boolean; imprimer?: boolean; periodes: { formule: string; debut: string; fin: string | null }[]; bibliotheque: Histoire[] };
 
     etat.hidden = true;
     (document.querySelector('.me-onglets') as HTMLElement).hidden = false;
@@ -450,10 +482,20 @@ const reglages = JSON.stringify({ livres: LIVRES, base: u('/'), decors });
       : encours.some((f) => f === 'enseignant' || f === 'professionnel') ? 'Ton accès est personnel, pour toi et les enfants que tu accompagnes. Merci de ne pas le partager : c’est ce qui permet aux histoires de continuer d’exister'
       : 'Un accès, c’est une famille. Merci de ne pas le partager : c’est ce qui permet aux histoires de continuer d’exister';
     const monEmail = document.getElementById('me-email');
-    if (monEmail) monEmail.textContent = d.email;
-    $('me-pas-abonne').hidden = d.abonne || Boolean(d.ouvert && !d.email);
-    $('me-ouvert').hidden = !(d.ouvert && !d.email);
-    // Visite libre (sans compte) : on retire seulement « Mon compte »
+    if (monEmail) monEmail.textContent = d.email ?? '';
+    abonne = d.abonne;
+
+    // Sans abonnement : l'espace reste ouvert, avec Ange offert
+    $('me-libre').hidden = abonne;
+    $('me-entrer').hidden = $('me-garder').hidden = Boolean(d.email);
+    if (!abonne) {
+      const ventes = Date.now() >= new Date(`${site.ventesISO}+01:00`).getTime();
+      $('me-samedi-mot').textContent = 'Une nouvelle histoire pour les abonnés';
+      $('me-libre-mot').textContent = d.periodes.length ? 'Tes histoires déjà reçues restent ici. Pour recevoir les prochaines, reprends un abonnement quand tu veux'
+        : ventes ? 'Bienvenue ! Ange t’est offert en entier. Avec l’abonnement, une nouvelle histoire arrive ici chaque samedi'
+        : `Bienvenue ! Ange t’est offert en entier. Les abonnements ouvrent ${site.ventes}, avec une nouvelle histoire chaque semaine`;
+    }
+    // Visite sans compte : on retire seulement « Mon compte »
     if (!d.email) document.querySelectorAll('[data-vue="compte"], .me-onglets').forEach((x) => x.remove());
     const mesFormules = document.getElementById('me-formules');
     if (mesFormules) mesFormules.innerHTML = d.periodes.length
@@ -464,6 +506,25 @@ const reglages = JSON.stringify({ livres: LIVRES, base: u('/'), decors });
   }
 
   document.querySelectorAll<HTMLButtonElement>('.me-onglets button').forEach((b) => (b.onclick = () => montrer(b.dataset.vue!)));
+  // Le mail facultatif : un lien pour revenir, et les nouvelles seulement si la case est cochée
+  const garder = $('me-garder-form') as HTMLFormElement;
+  garder.onsubmit = async (e) => {
+    e.preventDefault();
+    const champ = $('me-garder-email') as HTMLInputElement, mot = $('me-garder-mot'), bouton = garder.querySelector<HTMLButtonElement>('button')!;
+    if ((garder.elements.namedItem('champ-piege') as HTMLInputElement).value) return;
+    if (!champ.checkValidity()) { mot.textContent = 'Cette adresse email ne semble pas complète'; champ.focus(); return; }
+    bouton.disabled = true; mot.textContent = 'J’envoie ton lien…';
+    const veut = ($('me-garder-oui') as HTMLInputElement).checked;
+    const [lien, inscrit] = await Promise.all([
+      envoyerLien(champ.value.trim(), location.origin + location.pathname.replace(/mon-espace(\.html)?$/, 'mon-espace.html')),
+      veut ? fetch('/', { method: 'POST', headers: { 'content-type': 'application/x-www-form-urlencoded' }, body: new URLSearchParams(new FormData(garder) as any).toString() }).then((r) => r.ok, () => false) : true,
+    ]);
+    mot.textContent = [
+      lien.erreur ? 'Le lien n’a pas pu partir. Réessaie dans une minute' : 'C’est parti ! Ouvre l’email que je viens de t’envoyer et touche le lien. Pense à regarder dans les indésirables',
+      veut ? (inscrit ? 'Tu recevras aussi mes nouvelles' : 'Ton inscription aux nouvelles n’est pas passée, réessaie plus tard') : '',
+    ].filter(Boolean).join('. ');
+    bouton.disabled = false;
+  };
   $('me-clemi').onclick = () => ouvrirClemi();
   // Les liens des fichiers valent une heure : au retour sur une page restée ouverte, on les renouvelle
   let charge = Date.now();
@@ -511,6 +572,20 @@ const reglages = JSON.stringify({ livres: LIVRES, base: u('/'), decors });
   .me-age h2 { margin: 0; } .me-age p { margin: 4px 0 18px; color: var(--gris); }
   .me-age div { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
   .me-age button { padding: 18px 10px; font-size: 1.1rem; background: var(--sapin); color: #fff; }
+  .me-age a { display: grid; place-items: center; border-radius: 999px; padding: 14px 10px; font: 800 1rem var(--f-label); background: var(--sapin); color: #fff; text-decoration: none; }
+  .me-age button.me-doux { padding: 14px 10px; font-size: 1rem; background: var(--menthe); color: var(--encre); }
+  .me-entrer { font: 800 0.9rem var(--f-label); color: var(--encre); background: rgba(255, 253, 247, 0.92); border-radius: 24px; padding: 9px 16px; text-decoration: none; white-space: nowrap; }
+  .me-libre:not([hidden]) { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px 18px; width: fit-content; max-width: 1000px; margin: 0 auto; background: rgba(251, 243, 227, 0.94); border-radius: 22px; padding: 10px 14px 10px 20px; }
+  .me-libre p { margin: 0; font-weight: 600; flex: 0 1 auto; max-width: 620px; }
+  .me-garder { width: min(640px, 100%); box-sizing: border-box; margin: 12px auto 4px; background: rgba(251, 243, 227, 0.96); border-radius: 24px; padding: 20px 22px; text-align: center; }
+  .me-garder h2 { font-size: 1.35rem; margin: 0; } .me-garder p { margin: 4px 0 12px; }
+  .me-garder-ligne { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; }
+  .me-garder-ligne input { flex: 1 1 220px; min-width: 0; border: 2px solid var(--ligne); border-radius: 999px; padding: 11px 18px; font: 400 1rem var(--f-texte); background: #fff; color: var(--encre); }
+  .me-garder-case { display: flex; gap: 10px; justify-content: center; align-items: start; margin: 14px 0 8px; text-align: left; cursor: pointer; }
+  .me-garder-case input { width: 20px; height: 20px; flex: 0 0 auto; accent-color: var(--sapin); }
+  .me-garder .me-garder-mot { font-weight: 700; margin: 0; } .me-garder .me-garder-note { margin: 4px 0 0; font-size: 0.92rem; color: var(--gris); }
+  .me-piege { position: absolute; left: -9999px; }
+  :global(body[data-vue='compte']) .me-libre { display: none; }
 
   /* ----- La scène : accueil en haut, étagère en bas ----- */
   .me-scene { min-height: calc(100vh - 66px); display: flex; flex-direction: column; gap: 18px; padding: 20px clamp(16px, 3vw, 28px) 0; }
@@ -558,6 +633,8 @@ const reglages = JSON.stringify({ livres: LIVRES, base: u('/'), decors });
   :global(.me-nouveau)::before { content: 'Nouveau'; position: absolute; top: -12px; right: -10px; z-index: 1; background: var(--soleil); color: var(--encre); font: 800 0.7rem var(--f-label); padding: 4px 9px; border-radius: 999px; transform: rotate(8deg); }
   :global(.me-a-venir) { cursor: default; }
   :global(.me-a-venir img), :global(.me-a-venir .me-livre-uni) { filter: grayscale(0.5) brightness(0.75); }
+  :global(.me-fermee img), :global(.me-fermee .me-livre-uni) { filter: brightness(0.82); }
+  :global(.me-fermee)::after { content: 'Avec l’abonnement'; position: absolute; left: 50%; bottom: 9%; transform: translateX(-50%); width: max-content; max-width: 104%; text-align: center; background: var(--soleil); color: var(--encre); font: 800 0.78rem/1.2 var(--f-label); padding: 5px 11px; border-radius: 999px; }
   :global(.me-a-venir)::after { content: attr(data-date); position: absolute; left: 50%; bottom: 9%; transform: translateX(-50%); width: max-content; max-width: 112%; text-align: center; background: rgba(255, 253, 247, 0.95); color: var(--encre); font: 800 0.8rem/1.2 var(--f-label); padding: 5px 11px; border-radius: 999px; }
   :global(.me-ruban) { position: absolute; left: 0; right: 0; top: 56%; height: 9px; background: #e2493b; box-shadow: 0 1px 0 rgba(0, 0, 0, 0.25); }
 
