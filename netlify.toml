@@ -10,3 +10,13 @@
 [functions]
   directory = "netlify/functions"
   node_bundler = "esbuild"
+
+# L'ancienne visite de démonstration (retirée le 27/12/2026) mène à l'histoire vitrine.
+[[redirects]]
+  from = "/espace-abonne"
+  to = "/histoire-ange-le-loup"
+  status = 301
+[[redirects]]
+  from = "/espace-abonne.html"
+  to = "/histoire-ange-le-loup"
+  status = 301

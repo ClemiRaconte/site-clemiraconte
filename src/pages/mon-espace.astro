@@ -2,34 +2,34 @@
 /**
  * Mon espace : la vraie bibliothèque de l'abonné connecté.
  * Mise en page validée par Clément le 26/11 : le décor peint reste en grand, les histoires sont des couvertures
- * posées sur une étagère en bas, l'histoire s'ouvre dans un panneau à onglets, le décor se change depuis la pastille du haut.
+ * posées sur une étagère en bas, le décor se change depuis la pastille du haut.
+ * Depuis le 27/12 : textes et PDF s'ouvrent dans un vrai livre plein écran (Livre.astro), l'audio dans la Clémi (Clemi.astro),
+ * l'âge choisi est retenu sur l'appareil et l'espace tutoie.
  * Les données arrivent de la fonction Netlify « mes-histoires », qui applique la règle d'accès.
- * La visite de démonstration reste sur /espace-abonne.
  */
 import Base from '../layouts/Base.astro';
 import DecorsAbonne from '../components/abonne/DecorsAbonne.astro';
 import Logo from '../components/logo/Logo.astro';
 import Lune from '../components/Lune.astro';
-import JardinEmotions from '../components/abonne/JardinEmotions.astro';
-import '../styles/visionneuse.css';
+import Livre from '../components/abonne/Livre.astro';
+import Clemi from '../components/abonne/Clemi.astro';
 import { site } from '../data/site';
 import { u } from '../lib/url';
 import { LIVRES } from '../data/livres';
 const portail = import.meta.env.PUBLIC_STRIPE_PORTAIL ?? '';
-const decors = [{id: 'feu', nom: 'Le feu de camp'}, {id: 'refuge', nom: 'Le refuge'}, {id: 'clairiere', nom: 'La clairière de la Daillon Party'}, {id: 'bateau', nom: 'Le bateau-bibliothèque'}, {id: 'lac', nom: 'Le lac de montagne'}, {id: 'jardin', nom: 'Le jardin'}, {id: 'cabane', nom: 'La cabane'}, {id: 'chambre', nom: 'La chambre'}, {id: 'ciel', nom: 'Le ciel'}];
+const decors = [{id: 'feu', nom: 'Le feu de camp'}, {id: 'refuge', nom: 'Le refuge'}, {id: 'clairiere', nom: 'La clairière'}, {id: 'bateau', nom: 'Le bateau-bibliothèque'}, {id: 'lac', nom: 'Le lac de montagne'}, {id: 'jardin', nom: 'Le jardin'}, {id: 'cabane', nom: 'La cabane'}, {id: 'chambre', nom: 'La chambre'}, {id: 'ciel', nom: 'Le ciel'}];
 const reglages = JSON.stringify({ livres: LIVRES, base: u('/'), decors });
 ---
-<Base visionneuse nu titre="Mon espace · Clémi Raconte" description="Votre bibliothèque Clémi Raconte : vos histoires, leurs fiches papote et leurs activités.">
-  <script is:inline>try{var d=localStorage.getItem('clemi-decor');if(['foret','mer'].indexOf(d)>=0)d=null;if(d)document.documentElement.classList.add('decor-'+d)}catch(e){}</script>
+<Base nu titre="Mon espace · Clémi Raconte" description="Ta bibliothèque Clémi Raconte : tes histoires, leurs fiches papote et leurs activités.">
+  <script is:inline>var d;try{d=localStorage.getItem('clemi-decor');if(['foret','mer'].indexOf(d)>=0)d=null}catch(e){}document.documentElement.classList.add('decor-'+(d||'feu'))</script>
   <script is:inline type="application/json" id="me-reglages" set:html={reglages} />
   <DecorsAbonne />
 
   <header class="me-barre">
     <a class="me-logo" href={u('/')} aria-label="Clémi Raconte, revenir au site"><Logo taille={34} /></a>
     <nav class="me-onglets" role="tablist" aria-label="Mon espace" hidden>
-      <button type="button" role="tab" aria-selected="true" data-vue="biblio">Ma bibliothèque</button>
-      <button type="button" role="tab" aria-selected="false" data-vue="jardin">Jardin des émotions</button>
-      <button type="button" role="tab" aria-selected="false" data-vue="compte">Mon compte</button>
+      <button type="button" role="tab" aria-selected="true" data-vue="biblio"><span class="me-long">Ma bibliothèque</span><span class="me-court">Histoires</span></button>
+      <button type="button" role="tab" aria-selected="false" data-vue="compte"><span class="me-long">Mon compte</span><span class="me-court">Compte</span></button>
     </nav>
     <div class="me-barre-droite">
       <Lune clair />
@@ -37,7 +37,6 @@ const reglages = JSON.stringify({ livres: LIVRES, base: u('/'), decors });
         <span class="me-pastille-vue" id="me-pastille-vue"></span>
         <span class="me-pastille-texte"><small>Changer de décor</small><b id="me-pastille-nom">Choisir</b></span>
       </button>
-      <a class="me-retour-site" href={u('/')}>Revenir au site</a>
     </div>
   </header>
 
@@ -46,7 +45,14 @@ const reglages = JSON.stringify({ livres: LIVRES, base: u('/'), decors });
       <div class="me-tete">
         <p class="me-sur">Mon espace</p>
         <h1 id="me-bonjour">Bonjour</h1>
+        <div class="me-rangee">
         <p class="me-samedi"><b>Samedi 9h</b> Une nouvelle histoire t’attend</p>
+        <div class="me-pour" id="me-pour" role="group" aria-label="La version des histoires">
+          <span class="me-long">J’ouvre les histoires en</span><span class="me-court">Je lis en</span>
+          <button type="button" data-pour="4-6" aria-pressed="false">4-6 ans</button>
+          <button type="button" data-pour="7-9" aria-pressed="false">7-9 ans</button>
+        </div>
+        </div>
       </div>
       <aside class="me-une" id="me-une" hidden>
         <img id="me-une-couv" alt="" width="96" height="120" />
@@ -58,18 +64,20 @@ const reglages = JSON.stringify({ livres: LIVRES, base: u('/'), decors });
       </aside>
     </div>
 
-    <p id="me-etat" class="me-etat" role="status">Ouverture de votre espace…</p>
-    <p id="me-ouvert" class="me-note" hidden>Avant-première : l’espace se visite librement jusqu’au lancement, {site.lancement}. Ensuite, il s’ouvrira avec votre formule. <a href={u('/abonnement')}>Choisir une formule</a></p>
-    <p id="me-pas-abonne" class="me-note" hidden>Vous n’avez pas d’abonnement en cours avec cette adresse. Ange vous est offert, et les histoires reçues pendant vos abonnements passés restent ici. <a href={u('/abonnement')}>Choisir une formule</a></p>
+    <p id="me-etat" class="me-etat" role="status">Ton espace s’ouvre…</p>
+    <p id="me-ouvert" class="me-note" hidden>Avant-première : l’espace se visite librement jusqu’au lancement, {site.lancement}. Ensuite, il s’ouvrira avec ta formule. <a href={u('/abonnement')}>Choisir une formule</a></p>
+    <p id="me-pas-abonne" class="me-note" hidden>Tu n’as pas d’abonnement en cours avec cette adresse. Ange t’est offert et les histoires déjà reçues restent ici. <a href={u('/abonnement')}>Choisir une formule</a></p>
 
     <section class="vue me-biblio" data-vue="biblio" hidden aria-labelledby="me-biblio-titre">
       <div class="me-etagere-titre"><h2 id="me-biblio-titre">Ma bibliothèque</h2><span id="me-nb"></span></div>
-      <ul id="me-etagere" class="me-rang"></ul>
+      <div class="me-meuble">
+        <ul id="me-etagere" class="me-rang"></ul>
+        <button type="button" class="me-clemi" id="me-clemi">
+          <img src={u('/clemi/interieur.webp')} alt="" width="577" height="436" /><img src={u('/clemi/boite.webp')} alt="" width="577" height="436" />
+          <span>Écouter avec la Clémi</span>
+        </button>
+      </div>
       <div class="me-planche" aria-hidden="true"></div>
-    </section>
-
-    <section class="vue me-jardin" data-vue="jardin" hidden aria-label="Le jardin des émotions">
-      <JardinEmotions />
     </section>
 
     <section class="vue me-compte" data-vue="compte" hidden>
@@ -84,14 +92,18 @@ const reglages = JSON.stringify({ livres: LIVRES, base: u('/'), decors });
       </section>
       <section class="me-bloc">
         <h3>Mes factures et mon abonnement</h3>
-        <p>Vos factures, votre moyen de paiement et l’arrêt de la formule au mois se gèrent dans votre espace de paiement sécurisé</p>
+        <div id="me-paiement">
+        <p>Tes factures, ton moyen de paiement et l’arrêt de ton abonnement se gèrent dans ton espace de paiement sécurisé</p>
         {portail
           ? <a class="btn btn-contour" href={portail} rel="noopener">Gérer mon abonnement</a>
           : <p class="me-note">Ce lien s’ouvrira avec les premiers paiements</p>}
+        </div>
+        <p id="me-devis" hidden>Ton accès a été mis en place sur devis. Pour une facture, un renouvellement ou un changement, <a href={u('/contact')}>écris-moi</a></p>
       </section>
-      <p class="me-note"><strong>Un accès, c’est une famille.</strong> Votre accès est personnel : merci de ne pas le partager. C’est ce qui permet aux histoires de continuer d’exister</p>
+      <p class="me-note" id="me-partage"></p>
       <button type="button" class="btn btn-contour" id="me-deconnexion">Me déconnecter</button>
     </section>
+    <footer class="me-pied"><a href={u('/')}>Revenir au site</a><a href={u('/contact')}>Écrire à Clémi</a></footer>
   </div>
 
   <!-- Tiroir des décors -->
@@ -99,7 +111,7 @@ const reglages = JSON.stringify({ livres: LIVRES, base: u('/'), decors });
     <div class="me-tiroir-tete">
       <div>
         <h2>Où veux-tu écouter tes histoires aujourd’hui ?</h2>
-        <p>Le décor suit la saison et passe en nuit à 20h. Tu pourras en changer quand tu veux</p>
+        <p>Le décor suit la saison et passe en nuit à 19h. Tu pourras en changer quand tu veux</p>
       </div>
       <button type="button" class="me-fermer" id="me-fermer-tiroir" aria-label="Fermer les décors">×</button>
     </div>
@@ -117,46 +129,53 @@ const reglages = JSON.stringify({ livres: LIVRES, base: u('/'), decors });
       <button type="button" class="me-fermer" data-retour aria-label="Revenir à ma bibliothèque">×</button>
       <div class="me-h-titre"><small id="me-h-theme"></small><h2 id="me-h-titre"></h2></div>
     </div>
-    <div id="me-h-ages" class="me-ages"></div>
-    <nav class="me-h-onglets" role="tablist" aria-label="L’histoire">
-      <button type="button" role="tab" data-o="lire" aria-selected="true">Lire</button>
-      <button type="button" role="tab" data-o="ecouter" aria-selected="false">Écouter</button>
-      <button type="button" role="tab" data-o="regarder" aria-selected="false">Regarder</button>
-      <button type="button" role="tab" data-o="papoter" aria-selected="false">Papoter</button>
-      <button type="button" role="tab" data-o="activites" aria-selected="false">Activités</button>
-    </nav>
     <div class="me-h-corps">
-      <div class="me-h-vue" data-o="lire"><div id="me-h-lecture"></div></div>
-      <div class="me-h-vue" data-o="ecouter" id="me-h-audio" hidden>
-        <div class="me-ecoute">
-          <button type="button" class="me-enceinte" aria-label="Écouter l’histoire">
-            <span class="me-hp"><i></i></span><span class="me-hp-play" aria-hidden="true"></span>
-            <span class="me-ondes" aria-hidden="true"><i></i><i></i><i></i></span>
-          </button>
-          <p>Racontée par Clément. Idéal pour la voiture, ou les yeux fermés avant de dormir</p>
-        </div>
-        <audio preload="none" controls></audio>
+      <div id="me-h-ages" class="me-ages" role="group" aria-label="La version de l’histoire"></div>
+      <section class="me-seance" id="me-h-seance" hidden>
+        <h3>Ta séance, 45 minutes en trois temps</h3>
+        <ol>
+          <li><b>15 min</b><span>Lire l’histoire à voix haute, ou la projeter</span><button type="button" data-o="lire">Ouvrir l’histoire</button></li>
+          <li><b>15 min</b><span>En parler ensemble avec la fiche papote</span><button type="button" data-o="papoter">Ouvrir la fiche</button></li>
+          <li><b>15 min</b><span>Vivre une des activités à explorer</span><button type="button" data-o="activites">Choisir l’activité</button></li>
+        </ol>
+      </section>
+      <div class="me-h-portes" id="me-h-portes">
+        <button type="button" data-o="lire"><b>Lire</b><span>Le livre s’ouvre en grand</span></button>
+        <button type="button" data-o="ecouter"><b>Écouter</b><span>Avec la Clémi</span></button>
+        <button type="button" data-o="papoter"><b>Papoter</b><span>La fiche pour en parler après</span></button>
+        <button type="button" data-o="regarder"><b>Regarder</b><span>L’histoire en vidéo</span></button>
       </div>
-      <div class="me-h-vue" data-o="regarder" id="me-h-video" hidden><div class="me-video"></div><p class="me-intro">L’histoire racontée en vidéo, quand on a envie de se poser ensemble</p></div>
-      <div class="me-h-vue" data-o="papoter" hidden>
-        <p class="me-intro">La fiche papote propose des questions pour en parler après, sans faire la leçon</p>
-        <div id="me-h-papote"></div>
+      <div id="me-h-video" hidden>
+        <div class="me-video"></div>
+        <p class="me-intro">Cette vidéo est une exception. Plus tard dans l’année, d’autres histoires seront racontées en vidéo</p>
       </div>
-      <div class="me-h-vue" data-o="activites" hidden>
-        <p class="me-intro">Elles se téléchargent et s’impriment, une par une</p>
+      <section id="me-h-activites-bloc" tabindex="-1">
+        <div class="me-h-ligne"><h3 id="me-h-activites-titre">Les activités à explorer</h3><button type="button" class="me-zip" id="me-h-zip">Tout télécharger</button></div>
+        <p class="me-intro" id="me-h-zip-mot" role="status"></p>
         <ul id="me-h-activites" class="me-activites"></ul>
         <div id="me-h-bonus-bloc" hidden>
           <h3>Les activités bonus</h3>
           <ul id="me-h-bonus" class="me-activites"></ul>
         </div>
-      </div>
+      </section>
     </div>
   </article>
+
+  <!-- Première ouverture d'une histoire : pour quel âge ? La réponse est retenue -->
+  <dialog id="me-age" class="me-age" aria-labelledby="me-age-titre">
+    <h2 id="me-age-titre">Pour quel âge ?</h2>
+    <p>Je retiens ta réponse sur cet appareil. Tu peux changer à tout moment</p>
+    <div><button type="button" data-pour="4-6">4-6 ans</button><button type="button" data-pour="7-9">7-9 ans</button></div>
+  </dialog>
+  <Livre />
+  <Clemi />
 </Base>
 
 <script>
   import { branche, sb, maBibliotheque } from '../lib/abonne';
   import { formules, famillesElargies } from '../data/formules';
+  import { ouvrirLivre, brancherLivre } from '../lib/livre';
+  import { ouvrirClemi, chargerClemi, brancherClemi } from '../lib/clemi';
 
   const $ = (id: string) => document.getElementById(id)!;
   const R = JSON.parse($('me-reglages').textContent || '{}') as { livres: Record<string, { n: number; r: number; l: number[] }>; base: string; decors: { id: string; nom: string }[] };
@@ -165,16 +184,17 @@ const reglages = JSON.stringify({ livres: LIVRES, base: u('/'), decors });
   const connexion = new URL('connexion.html', location.href).href;
   const nomFormule = (id: string) => {
     const f = formules.find((x) => x.id === id);
-    if (f) return `${f.nom}, ${f.prix} ${f.periode}`;
+    if (f) return f.periode.includes('devis') ? f.nom : `${f.nom}, ${f.prix} ${f.periode}`;
     const e = famillesElargies.find((x) => x.id === id);
-    return e ? `Famille élargie, ${e.nom}, ${e.prix} / an` : id;
+    return e ? `Famille élargie, ${e.nom}, ${e.prix} / an` : id === 'cse' ? 'Offert par ton CSE' : id;
   };
   const date = (d: string) => new Date(d).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' });
   const dateCourte = (d: string) => new Date(d).toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' });
   const texte = (t: string) => { const s = document.createElement('span'); s.textContent = t; return s.innerHTML; };
 
   type Act = { titre: string; type: string; pdf: string | null };
-  type Adapt = { texte: unknown; histoire: string | null; papote: string | null; activites: Act[]; bonus: Act[] };
+  type Texte = { titre?: string; paragraphes: string[]; morale?: string[] };
+  type Adapt = { texte: Texte | null; histoire: string | null; papote: string | null; activites: Act[]; bonus: Act[] };
   type Histoire = { slug: string; titre: string; theme: string | null; date_sortie: string; a_venir?: boolean; video: string | null; audio?: string | null; adaptations: Record<string, Adapt> };
 
   // ---------- Couvertures ----------
@@ -182,6 +202,31 @@ const reglages = JSON.stringify({ livres: LIVRES, base: u('/'), decors });
     'ange-le-loup': { couv: '/img/ange-couverture.webp', interieur: '/img/ange-interieur.webp', r: 1.24 },
   };
   const AUDIOS: Record<string, string> = { 'ange-le-loup': '/ange-le-loup.mp3' };
+  const CAPSULES: Record<string, string> = { 'ange-le-loup': '/clemi/capsule-ange.webp' };
+  const adresse = (p: string) => (/^https?:/.test(p) ? p : chemin(p));
+  const audioDe = (h: Histoire) => h.audio ?? AUDIOS[h.slug];
+
+  // ---------- L'âge, retenu sur l'appareil ----------
+  const boiteAge = $('me-age') as HTMLDialogElement;
+  let suite: (() => void) | null = null;
+  function agePrefere() { try { const a = localStorage.getItem('clemi-age'); return a === '4-6' || a === '7-9' ? a : null; } catch { return ageVisite; } }
+  let ageVisite: string | null = null;
+  function retenirAge(a: string) {
+    ageVisite = a;
+    try { localStorage.setItem('clemi-age', a); } catch {}
+    majAge();
+  }
+  const majAge = () => $('me-pour').querySelectorAll<HTMLButtonElement>('button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.pour === agePrefere())));
+  document.querySelectorAll<HTMLButtonElement>('[data-pour]').forEach((b) => (b.onclick = () => {
+    retenirAge(b.dataset.pour!);
+    if (boiteAge.open) { const f = suite; suite = null; boiteAge.close(); f?.(); }
+  }));
+  boiteAge.onclose = () => { suite = null; };
+  /** Demande l'âge une seule fois, puis continue */
+  function avecAge(h: Histoire, f: () => void) {
+    if (agePrefere() || Object.keys(h.adaptations).length < 2) return f();
+    suite = f; boiteAge.showModal();
+  }
   function couverture(h: Histoire) {
     const s = COUV_SPECIALES[h.slug];
     if (s) return `<img src="${chemin(s.couv)}" alt="" loading="lazy" />`;
@@ -211,7 +256,7 @@ const reglages = JSON.stringify({ livres: LIVRES, base: u('/'), decors });
   function decorActuel() {
     let d: string | null = null;
     try { d = localStorage.getItem('clemi-decor'); if (d === 'foret' || d === 'mer') d = null; } catch {}
-    return d;
+    return d ?? 'feu';
   }
   function majPastille() {
     const d = decorActuel();
@@ -235,52 +280,65 @@ const reglages = JSON.stringify({ livres: LIVRES, base: u('/'), decors });
   });
 
   // ---------- L'histoire ouverte ----------
+  brancherLivre(); brancherClemi(); // d'abord : leur touche Échap passe avant celle du panneau
   const panneau = $('me-histoire'), voile = $('me-voile');
-  let ouverte: { h: Histoire; age: string } | null = null;
-  let monte: Record<string, boolean> = {};
   let dernierFocus: HTMLElement | null = null;
-  const son = $('me-h-audio').querySelector('audio')!;
-  const hp = $('me-h-audio').querySelector<HTMLButtonElement>('.me-enceinte')!;
-
-  function visionneuse(conteneur: HTMLElement, docs: unknown[], idTexte?: string, texteJson?: unknown) {
-    conteneur.innerHTML = '';
-    if (!docs.length) { conteneur.innerHTML = '<p class="me-intro">Bientôt disponible</p>'; return; }
-    if (idTexte && texteJson) {
-      const s = document.createElement('script');
-      s.type = 'application/json'; s.id = idTexte; s.textContent = JSON.stringify(texteJson);
-      conteneur.appendChild(s);
-    }
-    const vz = document.createElement('div');
-    vz.className = 'vz';
-    vz.dataset.docs = JSON.stringify(docs);
-    vz.dataset.pied = 'Lecture en ligne. L’histoire et sa fiche papote restent dans votre espace';
-    conteneur.appendChild(vz);
-    (window as any).vzMonter?.(vz);
-  }
-
-  function onglet(o: string) {
+  let imprimer = false, classe = false;
+  let ouverte: { h: Histoire; age: string } | null = null;
+  /** Lire, écouter, papoter, regarder, activités : chaque porte ouvre le bon endroit */
+  function entrer(o: string) {
     if (!ouverte) return;
     const { h, age } = ouverte, ad = h.adaptations[age];
-    panneau.querySelectorAll<HTMLButtonElement>('.me-h-onglets button').forEach((b) => b.setAttribute('aria-selected', String(b.dataset.o === o)));
-    panneau.querySelectorAll<HTMLElement>('.me-h-vue').forEach((v) => (v.hidden = v.dataset.o !== o));
-    if (o !== 'ecouter') son.pause();
-    if (o !== 'regarder') $('me-h-video').querySelector('.me-video')!.innerHTML = '';
-    // La visionneuse mesure son cadre : on la monte quand son onglet est visible
-    if (o === 'lire' && !monte.lire) {
-      const id = `me-texte-${h.slug}-${age}`;
-      visionneuse($('me-h-lecture'), ad.histoire ? [{ titre: 'L’histoire', src: ad.histoire, ...(ad.texte ? { texte: id } : {}) }] : [], id, ad.texte);
-      monte.lire = true;
+    if (o !== 'regarder') fermerVideo();
+    if (o === 'lire') lire(h, age);
+    if (o === 'papoter' && ad.papote) ouvrirLivre({ titre: 'La fiche papote', pdf: ad.papote, imprimer: imprimer ? ad.papote : null });
+    if (o === 'ecouter') ouvrirClemi(h.slug);
+    if (o === 'regarder' && h.video) {
+      $('me-h-video').hidden = false;
+      $('me-h-video').querySelector('.me-video')!.innerHTML = `<iframe src="${texte(h.video)}" title="${texte(h.titre)}, en vidéo" allow="accelerometer; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>`;
+      $('me-h-video').scrollIntoView({ block: 'nearest', behavior: 'smooth' });
     }
-    if (o === 'papoter' && !monte.papoter) { visionneuse($('me-h-papote'), ad.papote ? [{ titre: 'La fiche papote', src: ad.papote }] : []); monte.papoter = true; }
-    if (o === 'regarder' && h.video) $('me-h-video').querySelector('.me-video')!.innerHTML = `<iframe loading="lazy" src="${h.video}" title="${texte(h.titre)}, en vidéo" allow="accelerometer; encrypted-media; picture-in-picture" allowfullscreen></iframe>`;
+    if (o === 'activites') { const b = $('me-h-activites-bloc'); b.scrollIntoView({ block: 'start', behavior: 'smooth' }); b.focus({ preventScroll: true }); }
+  }
+  function lire(h: Histoire, age: string) {
+    const ad = h.adaptations[age], c = imageCouv(h);
+    ouvrirLivre({ titre: h.titre, version: age, couverture: c ? chemin(c) : undefined, paragraphes: ad.texte?.paragraphes, chute: ad.texte?.morale, pdf: ad.histoire, imprimer: imprimer ? ad.histoire : null });
+  }
+  function fermerVideo() { $('me-h-video').hidden = true; $('me-h-video').querySelector('.me-video')!.innerHTML = ''; }
+
+  /** Toutes les activités dans un seul fichier, à imprimer au choix */
+  async function toutTelecharger(h: Histoire, age: string) {
+    const b = $('me-h-zip') as HTMLButtonElement, mot = $('me-h-zip-mot'), ad = h.adaptations[age];
+    b.disabled = true; mot.textContent = 'Je prépare le paquet…';
+    try {
+      const { zip } = await import('fflate');
+      const nom = (t: string) => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[’']/g, ' ').replace(/[^\w -]/g, '').replace(/\s+/g, ' ').trim();
+      const liste = [...ad.activites.map((x, i) => ({ x, n: `${String(i + 1).padStart(2, '0')} - ${nom(x.titre)}.pdf` })), ...ad.bonus.map((x, i) => ({ x, n: `Bonus ${i + 1} - ${nom(x.titre)}.pdf` }))].filter((e) => e.x.pdf);
+      const fichiers: Record<string, Uint8Array> = {};
+      await Promise.all(liste.map(async ({ x, n }) => {
+        const r = await fetch(x.pdf!);
+        if (!r.ok) throw new Error(String(r.status));
+        fichiers[n] = new Uint8Array(await r.arrayBuffer());
+      }));
+      const paquet = await new Promise<Uint8Array>((ok, non) => zip(fichiers, { level: 0 }, (e, d) => (e ? non(e) : ok(d))));
+      const lien = document.createElement('a');
+      lien.href = URL.createObjectURL(new Blob([paquet as BlobPart], { type: 'application/zip' }));
+      lien.download = `${nom(h.titre)} - activites ${age} ans.zip`;
+      document.body.append(lien); lien.click(); lien.remove();
+      setTimeout(() => URL.revokeObjectURL(lien.href), 60000);
+      mot.textContent = 'Le paquet est dans tes téléchargements. Tu imprimes ce que tu veux, quand tu veux';
+    } catch { mot.textContent = 'Le paquet n’a pas pu se préparer. Réessaie dans un instant, ou ouvre les activités une par une'; }
+    b.disabled = false;
   }
 
-  function ouvrirHistoire(h: Histoire, age?: string, o = 'lire') {
+  function ouvrirHistoire(h: Histoire, age?: string) {
     const ages = Object.keys(h.adaptations).sort();
     if (!ages.length) return;
-    const a = age && h.adaptations[age] ? age : ages[0];
+    const voulu = age ?? agePrefere() ?? '';
+    const a = h.adaptations[voulu] ? voulu : ages[0];
     const ad = h.adaptations[a];
-    ouverte = { h, age: a }; monte = {};
+    ouverte = { h, age: a };
+    fermerVideo();
     $('me-h-titre').textContent = h.titre;
     $('me-h-theme').textContent = h.theme ?? '';
     const fond = COUV_SPECIALES[h.slug]?.interieur ?? imageCouv(h);
@@ -289,53 +347,49 @@ const reglages = JSON.stringify({ livres: LIVRES, base: u('/'), decors });
       ? `<span>Version</span>${ages.map((x) => `<button type="button" aria-pressed="${x === a}" data-age="${x}">${x} ans</button>`).join('')}`
       : `<span>Version ${a} ans</span>`;
     $('me-h-ages').querySelectorAll<HTMLButtonElement>('button').forEach((b) => (b.onclick = () => {
-      const actif = panneau.querySelector<HTMLButtonElement>('.me-h-onglets [aria-selected="true"]')?.dataset.o;
-      ouvrirHistoire(h, b.dataset.age, actif);
+      retenirAge(b.dataset.age!);
+      ouvrirHistoire(h, b.dataset.age);
+      $('me-h-ages').querySelector<HTMLElement>('[aria-pressed="true"]')?.focus();
     }));
 
-    const liste = (acts: Act[]) => acts.map((x) => `<li>${x.pdf ? `<a href="${x.pdf}" target="_blank" rel="noopener">${texte(x.titre)}</a>` : `<b>${texte(x.titre)}</b>`}<span>${texte(x.type)}</span></li>`).join('');
-    $('me-h-activites').innerHTML = liste(ad.activites);
-    $('me-h-bonus').innerHTML = liste(ad.bonus);
+    const remplir = (id: string, acts: Act[]) => {
+      $(id).innerHTML = acts.map((x, i) => `<li><button type="button" data-i="${i}"${x.pdf ? '' : ' disabled'}><b>${texte(x.titre)}</b><span>${texte(x.type)}</span></button></li>`).join('');
+      $(id).querySelectorAll<HTMLButtonElement>('button').forEach((b) => (b.onclick = () => { const x = acts[Number(b.dataset.i)]; ouvrirLivre({ titre: x.titre, pdf: x.pdf, imprimer: x.pdf }); }));
+    };
+    remplir('me-h-activites', ad.activites);
+    remplir('me-h-bonus', ad.bonus);
     $('me-h-bonus-bloc').hidden = !ad.bonus.length;
-    const audio = h.audio ?? AUDIOS[h.slug];
-    son.pause(); $('me-h-audio').classList.remove('joue');
-    if (audio && !son.src.endsWith(audio)) son.src = chemin(audio);
-    // On cache les onglets sans contenu
-    const dispo: Record<string, boolean> = { lire: Boolean(ad.histoire), ecouter: Boolean(audio), regarder: Boolean(h.video), papoter: Boolean(ad.papote), activites: Boolean(ad.activites.length || ad.bonus.length) };
-    panneau.querySelectorAll<HTMLButtonElement>('.me-h-onglets button').forEach((b) => {
-      b.hidden = !dispo[b.dataset.o!];
-      if (b.dataset.o === 'activites') b.textContent = ad.activites.length ? `${ad.activites.length} activités` : 'Activités';
-    });
-    if (!dispo[o]) o = Object.keys(dispo).find((k) => dispo[k]) ?? 'lire';
+    $('me-h-activites-bloc').hidden = !ad.activites.length && !ad.bonus.length;
+    $('me-h-activites-titre').textContent = `${ad.activites.length} activités à explorer`;
+    $('me-h-zip-mot').textContent = 'Touche une activité pour la voir et l’imprimer, ou prends tout le paquet d’un coup';
+    $('me-h-zip').onclick = () => toutTelecharger(h, a);
+    $('me-h-seance').hidden = !classe;
+    // On cache les portes sans contenu
+    const dispo: Record<string, boolean> = { lire: Boolean(ad.texte || ad.histoire), ecouter: Boolean(audioDe(h)), regarder: Boolean(h.video), papoter: Boolean(ad.papote), activites: Boolean(ad.activites.length) };
+    panneau.querySelectorAll<HTMLButtonElement>('button[data-o]').forEach((b) => { b.hidden = !dispo[b.dataset.o!]; b.onclick = () => entrer(b.dataset.o!); });
 
     if (!panneau.classList.contains('ouvert')) {
       dernierFocus = document.activeElement as HTMLElement;
       panneau.classList.add('ouvert'); panneau.setAttribute('aria-hidden', 'false'); panneau.removeAttribute('inert');
       voile.classList.add('vu'); document.body.classList.add('me-livre-ouvert');
       tiroirOuvert(false);
+      panneau.querySelector('.me-h-corps')!.scrollTop = 0;
       setTimeout(() => panneau.querySelector<HTMLElement>('[data-retour]')?.focus({ preventScroll: true }), 50);
     }
-    onglet(o);
   }
   function fermerHistoire() {
     if (!panneau.classList.contains('ouvert')) return;
-    son.pause();
-    $('me-h-video').querySelector('.me-video')!.innerHTML = '';
+    fermerVideo();
     panneau.classList.remove('ouvert'); panneau.setAttribute('aria-hidden', 'true'); panneau.setAttribute('inert', '');
     voile.classList.remove('vu'); document.body.classList.remove('me-livre-ouvert');
     ouverte = null;
     dernierFocus?.focus({ preventScroll: true });
   }
-  panneau.querySelectorAll<HTMLButtonElement>('.me-h-onglets button').forEach((b) => (b.onclick = () => onglet(b.dataset.o!)));
   panneau.querySelector<HTMLButtonElement>('[data-retour]')!.onclick = fermerHistoire;
   voile.onclick = fermerHistoire;
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape') { if (panneau.classList.contains('ouvert')) fermerHistoire(); else if (tiroir.classList.contains('ouvert')) { tiroirOuvert(false); pastille.focus(); } } });
-  hp.onclick = () => (son.paused ? son.play() : son.pause());
-  son.onplay = () => { $('me-h-audio').classList.add('joue'); hp.setAttribute('aria-label', 'Mettre en pause'); };
-  son.onpause = son.onended = () => { $('me-h-audio').classList.remove('joue'); hp.setAttribute('aria-label', 'Écouter l’histoire'); };
 
   // ---------- Démarrage ----------
-  let bibliotheque: Histoire[] = [];
   function salut() { const h = new Date().getHours(); $('me-bonjour').textContent = h >= 18 || h < 5 ? 'Bonsoir' : 'Bonjour'; }
 
   function etagere(biblio: Histoire[]) {
@@ -347,7 +401,8 @@ const reglages = JSON.stringify({ livres: LIVRES, base: u('/'), decors });
     const livre = (h: Histoire, i: number, fermee: boolean) =>
       `<li><button type="button" class="me-livre${fermee ? ' me-a-venir' : ''}${!fermee && i === 0 && nouveau ? ' me-nouveau' : ''}" style="--r:${ratio(h)}" data-slug="${h.slug}"${fermee ? ` aria-disabled="true" data-date="${texte(dateCourte(h.date_sortie))}"` : ''} aria-label="${texte(h.titre)}${fermee ? `, sortie le ${texte(date(h.date_sortie))}` : ''}">${couverture(h)}${fermee ? '<span class="me-ruban"></span>' : ''}</button></li>`;
     $('me-etagere').innerHTML = parues.map((h, i) => livre(h, i, false)).join('') + avenir.map((h, i) => livre(h, i, true)).join('');
-    $('me-etagere').querySelectorAll<HTMLButtonElement>('.me-livre:not(.me-a-venir)').forEach((b) => (b.onclick = () => ouvrirHistoire(biblio.find((h) => h.slug === b.dataset.slug)!)));
+    $('me-etagere').querySelectorAll<HTMLButtonElement>('.me-livre:not(.me-a-venir)').forEach((b) => (b.onclick = () => { const h = biblio.find((x) => x.slug === b.dataset.slug)!; avecAge(h, () => ouvrirHistoire(h)); }));
+    chargerClemi(parues.filter(audioDe).map((h) => ({ slug: h.slug, titre: h.titre, audio: adresse(audioDe(h)!), image: CAPSULES[h.slug] && chemin(CAPSULES[h.slug]), couverture: imageCouv(h) ? chemin(imageCouv(h)) : undefined })));
 
     // L'histoire de la semaine (ou la prochaine à paraître)
     const une = recente ?? avenir[0];
@@ -358,50 +413,72 @@ const reglages = JSON.stringify({ livres: LIVRES, base: u('/'), decors });
       $('me-une-sur').textContent = recente ? 'L’histoire de la semaine' : 'Bientôt dans ta bibliothèque';
       const actions = $('me-une-actions');
       if (recente) {
-        const ad = recente.adaptations[Object.keys(recente.adaptations).sort()[0]];
-        const btn = [ad?.histoire && ['lire', 'Lire'], (recente.audio ?? AUDIOS[recente.slug]) && ['ecouter', 'Écouter'], recente.video && ['regarder', 'Regarder']].filter(Boolean) as string[][];
+        const btn = [['lire', 'Lire'], audioDe(recente) && ['ecouter', 'Écouter'], ['voir', 'Tout voir']].filter(Boolean) as string[][];
         actions.innerHTML = btn.map(([o, t], i) => `<button type="button" class="${i === 0 ? 'fort' : ''}" data-o="${o}">${t}</button>`).join('');
-        actions.querySelectorAll<HTMLButtonElement>('button').forEach((b) => (b.onclick = () => ouvrirHistoire(recente, undefined, b.dataset.o)));
+        actions.querySelectorAll<HTMLButtonElement>('button').forEach((b) => (b.onclick = () => {
+          if (b.dataset.o === 'ecouter') return ouvrirClemi(recente.slug);
+          avecAge(recente, () => {
+            if (b.dataset.o === 'voir') return ouvrirHistoire(recente);
+            const p = agePrefere() ?? '';
+            lire(recente, recente.adaptations[p] ? p : Object.keys(recente.adaptations).sort()[0]);
+          });
+        }));
       } else actions.innerHTML = `<span class="me-bientot">Sortie le ${texte(dateCourte(une.date_sortie))}</span>`;
     }
   }
 
   async function demarrer() {
     salut();
-    if (!branche || !sb) { etat.textContent = 'L’espace ouvre avec les premières histoires. Vos accès vous arriveront par email'; return; }
+    if (!branche || !sb) { etat.textContent = 'L’espace ouvre avec les premières histoires. Ton accès t’arrivera par email'; return; }
     // Au retour du lien email, Supabase lit le jeton dans l'adresse : on lui laisse un instant.
     await sb.auth.getSession();
     const r = await maBibliotheque();
     if (r.erreur === 'non-connecte') { location.replace(connexion); return; }
-    if (r.erreur) { etat.textContent = 'Votre espace ne répond pas pour le moment. Réessayez dans quelques minutes'; return; }
-    const d = r.donnees as { email: string; ouvert?: boolean; abonne: boolean; periodes: { formule: string; debut: string; fin: string | null }[]; bibliotheque: Histoire[] };
+    if (r.erreur) { etat.textContent = 'Ton espace ne répond pas pour le moment. Réessaie dans quelques minutes'; return; }
+    const d = r.donnees as { email: string; ouvert?: boolean; abonne: boolean; imprimer?: boolean; periodes: { formule: string; debut: string; fin: string | null }[]; bibliotheque: Histoire[] };
 
     etat.hidden = true;
     (document.querySelector('.me-onglets') as HTMLElement).hidden = false;
+    // Les formules en cours décident de la séance en trois temps, de l'impression et des textes du compte
+    const encours = d.periodes.filter((p) => !p.fin || new Date(p.fin) > new Date()).map((p) => p.formule);
+    imprimer = Boolean(d.imprimer);
+    classe = encours.some((f) => f === 'enseignant' || f === 'ecole') || (!d.email && new URLSearchParams(location.search).get('pour') === 'classe');
+    const devis = encours.length > 0 && encours.every((f) => ['ecole', 'association', 'cse'].includes(f));
+    $('me-paiement').hidden = devis; $('me-devis').hidden = !devis;
+    $('me-partage').textContent = encours.includes('ecole') ? 'Cet accès est celui de ton école. L’histoire et la fiche papote s’impriment pour tes classes, dans le cadre de la charte d’usage'
+      : encours.includes('association') ? 'Cet accès se partage entre les structures de ton association, dans le cadre de la charte d’usage'
+      : encours.some((f) => f === 'enseignant' || f === 'professionnel') ? 'Ton accès est personnel, pour toi et les enfants que tu accompagnes. Merci de ne pas le partager : c’est ce qui permet aux histoires de continuer d’exister'
+      : 'Un accès, c’est une famille. Merci de ne pas le partager : c’est ce qui permet aux histoires de continuer d’exister';
     const monEmail = document.getElementById('me-email');
     if (monEmail) monEmail.textContent = d.email;
     $('me-pas-abonne').hidden = d.abonne || Boolean(d.ouvert && !d.email);
     $('me-ouvert').hidden = !(d.ouvert && !d.email);
     // Visite libre (sans compte) : on retire seulement « Mon compte »
-    if (!d.email) document.querySelectorAll('[data-vue="compte"]').forEach((x) => x.remove());
+    if (!d.email) document.querySelectorAll('[data-vue="compte"], .me-onglets').forEach((x) => x.remove());
     const mesFormules = document.getElementById('me-formules');
     if (mesFormules) mesFormules.innerHTML = d.periodes.length
       ? d.periodes.map((p) => `<li>${texte(nomFormule(p.formule))} : depuis le ${date(p.debut)}${p.fin ? (new Date(p.fin) > new Date() ? `, jusqu’au ${date(p.fin)}` : `, terminée le ${date(p.fin)}`) : p.formule === 'famille-mois' ? ', sans engagement' : ', renouvelée chaque année'}</li>`).join('')
       : '<li>Aucune formule pour le moment</li>';
-    bibliotheque = d.bibliotheque;
     etagere(d.bibliotheque);
     montrer('biblio');
-    // Première visite : on propose tout de suite de choisir un décor
-    if (!decorActuel()) tiroirOuvert(true);
   }
 
   document.querySelectorAll<HTMLButtonElement>('.me-onglets button').forEach((b) => (b.onclick = () => montrer(b.dataset.vue!)));
-  document.addEventListener('click', (e) => {
-    const lien = (e.target as HTMLElement).closest<HTMLAnchorElement>('.grande-histoire[data-slug]');
-    const h = lien && bibliotheque.find((x) => x.slug === lien.dataset.slug && !x.a_venir && Object.keys(x.adaptations).length);
-    if (h) { e.preventDefault(); ouvrirHistoire(h); }
+  $('me-clemi').onclick = () => ouvrirClemi();
+  // Les liens des fichiers valent une heure : au retour sur une page restée ouverte, on les renouvelle
+  let charge = Date.now();
+  document.addEventListener('visibilitychange', async () => {
+    if (document.hidden || Date.now() - charge < 45 * 60000 || document.querySelector('#livre.ouvert, #clemi.ouvert')) return;
+    const r = await maBibliotheque();
+    if (r.erreur) return;
+    charge = Date.now();
+    const biblio = (r.donnees as { bibliotheque: Histoire[] }).bibliotheque;
+    etagere(biblio);
+    const h = ouverte && biblio.find((x) => x.slug === ouverte!.h.slug);
+    if (h && ouverte) ouvrirHistoire(h, ouverte.age);
   });
   $('me-deconnexion').onclick = async () => { await sb?.auth.signOut(); location.replace(connexion); };
+  majAge();
   requestAnimationFrame(majPastille);
   demarrer();
 </script>
@@ -422,7 +499,18 @@ const reglages = JSON.stringify({ livres: LIVRES, base: u('/'), decors });
   .me-pastille-vue { width: 34px; height: 34px; border-radius: 50%; background: var(--sapin) center / cover no-repeat; flex: 0 0 auto; }
   .me-pastille-texte small { display: block; font: 800 0.66rem var(--f-label); letter-spacing: 0.08em; text-transform: uppercase; color: var(--gris); }
   .me-pastille-texte b { font: 800 0.88rem var(--f-label); }
-  .me-retour-site { font: 800 0.85rem var(--f-label); color: var(--encre); background: rgba(255, 253, 247, 0.85); border-radius: 999px; padding: 8px 14px; text-decoration: none; }
+  .me-court { display: none; }
+  .me-rangee { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 12px 16px; }
+  .me-pied { display: flex; justify-content: center; gap: 10px; padding: 14px 0 calc(16px + env(safe-area-inset-bottom, 0px)); margin-top: -18px; }
+  .me-pied a { font: 800 0.85rem var(--f-label); color: var(--encre); background: rgba(255, 253, 247, 0.9); border-radius: 999px; padding: 8px 14px; text-decoration: none; }
+  .me-pour { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 6px; width: fit-content; padding: 6px 6px 6px 16px; background: rgba(251, 243, 227, 0.94); border-radius: 26px; font-weight: 700; }
+  .me-pour button, .me-age button { border: 0; border-radius: 999px; padding: 8px 14px; font: 800 0.88rem var(--f-label); background: var(--menthe); color: var(--encre); cursor: pointer; }
+  .me-pour button[aria-pressed='true'] { background: var(--sapin); color: #fff; }
+  .me-age { border: 0; border-radius: 26px; padding: 26px; width: min(420px, calc(100% - 32px)); box-sizing: border-box; background: var(--creme); color: var(--encre); text-align: center; box-shadow: 0 30px 80px rgba(0, 0, 0, 0.5); }
+  .me-age::backdrop { background: rgba(10, 20, 16, 0.55); }
+  .me-age h2 { margin: 0; } .me-age p { margin: 4px 0 18px; color: var(--gris); }
+  .me-age div { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .me-age button { padding: 18px 10px; font-size: 1.1rem; background: var(--sapin); color: #fff; }
 
   /* ----- La scène : accueil en haut, étagère en bas ----- */
   .me-scene { min-height: calc(100vh - 66px); display: flex; flex-direction: column; gap: 18px; padding: 20px clamp(16px, 3vw, 28px) 0; }
@@ -441,7 +529,7 @@ const reglages = JSON.stringify({ livres: LIVRES, base: u('/'), decors });
   .me-actions :global(button) { border: 0; border-radius: 999px; padding: 7px 13px; font: 800 0.82rem var(--f-label); background: var(--menthe); color: var(--encre); cursor: pointer; }
   .me-actions :global(button.fort) { background: var(--sapin); color: #fff; }
   .me-actions :global(.me-bientot) { font: 800 0.85rem var(--f-label); color: var(--sapin); }
-  .me-etat, .me-note { background: rgba(251, 243, 227, 0.92); backdrop-filter: blur(3px); border-radius: 18px; padding: 12px 16px; margin: 0 auto; max-width: 760px; font-weight: 600; text-align: center; }
+  .me-etat, .me-note { background: rgba(251, 243, 227, 0.92); backdrop-filter: blur(3px); border-radius: 18px; padding: 12px 16px; margin: 0 auto; max-width: 1000px; font-weight: 600; text-align: center; }
   .me-note { background: rgba(247, 216, 115, 0.94); }
   .me-intro { color: var(--gris); margin: 0; }
 
@@ -454,6 +542,12 @@ const reglages = JSON.stringify({ livres: LIVRES, base: u('/'), decors });
   html:not(.a-decor) .me-etagere-titre span { color: var(--sapin); }
   .me-rang { list-style: none; margin: 0; padding: 24px 16px 0; display: flex; justify-content: safe center; align-items: end; gap: clamp(18px, 2.4vw, 30px); overflow-x: auto; scrollbar-width: none; }
   .me-rang::-webkit-scrollbar { display: none; }
+  .me-meuble { display: flex; align-items: end; }
+  .me-meuble .me-rang { flex: 1; min-width: 0; }
+  .me-clemi { position: relative; flex: 0 0 clamp(128px, 17vw, 236px); aspect-ratio: 577 / 436; border: 0; padding: 0; margin: 0 6px -6px; background: none; cursor: pointer; transition: transform 0.2s; }
+  .me-clemi:hover, .me-clemi:focus-visible { transform: translateY(-6px); }
+  .me-clemi img { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .me-clemi span { position: absolute; left: 50%; bottom: calc(100% + 4px); transform: translateX(-50%); width: max-content; max-width: 100%; box-sizing: border-box; padding: 5px 12px; border-radius: 16px; background: var(--soleil); color: var(--encre); font: 800 0.78rem/1.2 var(--f-label); }
   .me-planche { height: 18px; border-radius: 6px 6px 0 0; background: linear-gradient(#b07a4f, #8a5d36); box-shadow: inset 0 2px 0 #c99a62, 0 10px 24px rgba(0, 0, 0, 0.45); }
   :global(.me-livre) { position: relative; display: block; width: clamp(130px, 15vw, 190px); aspect-ratio: 1 / var(--r, 1.3); border: 0; padding: 0; background: none; cursor: pointer; border-radius: 3px 9px 9px 3px; transition: transform 0.2s; container-type: inline-size; font: inherit; }
   :global(.me-livre img) { width: 100%; height: 100%; object-fit: cover; display: block; border-radius: inherit; box-shadow: inset 8px 0 0 rgba(0, 0, 0, 0.2), 0 12px 20px -8px rgba(0, 0, 0, 0.7); }
@@ -470,9 +564,8 @@ const reglages = JSON.stringify({ livres: LIVRES, base: u('/'), decors });
   /* ----- Mon compte ----- */
   .me-compte { width: min(640px, 100%); margin: 0 auto 40px; background: rgba(251, 243, 227, 0.94); backdrop-filter: blur(4px); border-radius: 26px; padding: 26px; box-shadow: 0 10px 30px rgba(36, 59, 50, 0.12); }
   .me-compte h2 { margin-top: 0; }
-  :global(body[data-vue='compte']) .me-accueil, :global(body[data-vue='jardin']) .me-accueil { display: none; }
-  :global(body[data-vue='jardin']) .me-note { display: none; }
-  .me-jardin { width: min(1280px, 100%); margin: 0 auto 40px; border-radius: 26px; overflow: hidden; box-shadow: 0 24px 60px -30px rgba(0, 0, 0, 0.7); }
+  :global(body[data-vue='compte']) .me-accueil { display: none; }
+  .me-compte + .me-pied { margin-top: 0; }
   .me-bloc { margin-bottom: 20px; background: #fff; border-radius: 20px; padding: 16px 18px; }
   .me-liste { padding-left: 1.2em; }
 
@@ -505,42 +598,44 @@ const reglages = JSON.stringify({ livres: LIVRES, base: u('/'), decors });
   .me-h-titre { position: relative; z-index: 1; color: #fff; }
   .me-h-titre small { font: 800 0.7rem var(--f-label); letter-spacing: 0.1em; text-transform: uppercase; color: var(--soleil-doux); }
   .me-h-titre h2 { color: #fff; font-size: clamp(1.2rem, 3vw, 1.5rem); margin: 2px 0 0; }
-  .me-ages { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; padding: 14px 20px 0; font: 700 0.9rem var(--f-label); color: var(--gris); }
+  .me-ages { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; padding: 0 0 14px; font: 700 0.9rem var(--f-label); color: var(--gris); }
   .me-ages :global(button) { padding: 6px 13px; font-size: 0.82rem; box-shadow: 0 3px 0 var(--beige); }
-  .me-h-onglets { display: flex; gap: 2px; padding: 10px 14px 0; border-bottom: 2px solid var(--ligne); overflow-x: auto; scrollbar-width: none; flex: 0 0 auto; }
-  .me-h-onglets button { border: 0; background: none; padding: 9px 12px 11px; font: 800 0.9rem var(--f-label); color: var(--gris); border-bottom: 3px solid transparent; margin-bottom: -2px; white-space: nowrap; cursor: pointer; }
-  .me-h-onglets button[aria-selected='true'] { color: var(--sapin); border-color: var(--soleil); }
   .me-h-corps { flex: 1; overflow-y: auto; padding: 18px 20px 24px; overscroll-behavior: contain; }
-  .me-h-vue { display: grid; gap: 12px; }
-  .me-h-vue[hidden] { display: none; }
+  .me-h-portes { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .me-h-portes button { border: 0; border-radius: 18px; padding: 15px 16px; text-align: left; background: var(--menthe); color: var(--encre); cursor: pointer; box-shadow: 0 4px 0 var(--beige); transition: transform 0.15s; }
+  .me-h-portes button:hover { transform: translateY(-3px); }
+  .me-h-portes button[hidden] { display: none; }
+  .me-h-portes button:first-child { background: var(--sapin); color: #fff; }
+  .me-h-portes b { display: block; font: 700 1.2rem var(--f-titre); }
+  .me-h-portes span { font: 400 0.95rem/1.3 var(--f-texte); }
+  #me-h-video, #me-h-activites-bloc { margin-top: 18px; outline: none; }
+  .me-h-corps h3 { font-size: 1.15rem; margin: 0; }
+  .me-h-ligne { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; }
+  .me-zip { border: 0; border-radius: 999px; padding: 9px 16px; font: 800 0.86rem var(--f-label); background: var(--soleil); color: var(--encre); cursor: pointer; }
+  .me-zip:disabled { opacity: 0.6; }
+  #me-h-zip-mot { margin: 6px 0 12px; } #me-h-bonus-bloc { margin-top: 18px; } #me-h-bonus-bloc h3 { margin-bottom: 10px; }
+  .me-seance { background: #fff; border: 2px solid var(--ligne); border-radius: 18px; padding: 16px; margin-bottom: 16px; }
+  .me-seance ol { list-style: none; margin: 10px 0 0; padding: 0; display: grid; gap: 10px; }
+  .me-seance li { display: grid; grid-template-columns: auto 1fr auto; gap: 12px; align-items: center; }
+  .me-seance li b { background: var(--soleil-doux); border-radius: 999px; padding: 5px 11px; font: 800 0.82rem var(--f-label); white-space: nowrap; }
+  .me-seance li button { border: 0; border-radius: 999px; padding: 8px 13px; font: 800 0.82rem var(--f-label); background: var(--sapin); color: #fff; cursor: pointer; }
   .me-activites { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 8px; }
-  .me-activites :global(li) { border: 2px solid var(--ligne); background: #fff; border-radius: 14px; padding: 10px 12px; display: flex; justify-content: space-between; align-items: center; gap: 10px; font-weight: 700; }
-  .me-activites :global(li a) { color: var(--encre); }
+  .me-activites :global(li button) { width: 100%; height: 100%; border: 2px solid var(--ligne); background: #fff; border-radius: 14px; padding: 10px 12px; display: flex; justify-content: space-between; align-items: center; gap: 10px; text-align: left; font: 700 1rem var(--f-texte); color: var(--encre); cursor: pointer; }
+  .me-activites :global(li button:hover) { border-color: var(--sapin); }
   .me-activites :global(li span) { font: 800 0.68rem var(--f-label); color: #a8471f; text-transform: uppercase; letter-spacing: 0.05em; text-align: right; }
-  .me-ecoute { display: grid; grid-template-columns: 120px minmax(0, 1fr); gap: 18px; align-items: center; }
-  .me-ecoute p { margin: 0; color: var(--gris); }
-  #me-h-audio audio { width: 100%; }
-  /* petite enceinte en bois : on appuie, elle vibre et l'histoire se lit */
-  .me-enceinte { position: relative; width: 120px; height: 150px; border: 0; cursor: pointer; border-radius: 16px 16px 12px 12px; background: repeating-linear-gradient(95deg, #c99a62 0 9px, #b8864f 9px 11px, #d1a46d 11px 19px); box-shadow: inset 0 0 0 4px #8a5f33, 0 10px 18px rgba(36, 59, 50, 0.25); display: grid; place-items: center; transition: transform 0.15s; }
-  .me-enceinte:hover { transform: rotate(-3deg) scale(1.04); }
-  .me-hp { width: 76px; height: 76px; border-radius: 50%; background: radial-gradient(circle, #5a4636 0 18%, #2f2620 19% 58%, #4b3a2d 60% 100%); box-shadow: inset 0 0 0 5px #6e5440; display: grid; place-items: center; }
-  .me-hp-play { position: absolute; width: 0; height: 0; border-left: 20px solid var(--soleil); border-top: 12px solid transparent; border-bottom: 12px solid transparent; margin-left: 6px; }
-  #me-h-audio.joue .me-hp-play { border: 0; width: 18px; height: 22px; margin: 0; background: linear-gradient(90deg, var(--soleil) 0 35%, transparent 35% 65%, var(--soleil) 65%); }
-  #me-h-audio.joue .me-hp { animation: me-boum 0.45s ease-in-out infinite; }
-  .me-ondes { position: absolute; left: 100%; top: 50%; translate: 6px -50%; display: flex; gap: 5px; opacity: 0; transition: opacity 0.3s; }
-  .me-ondes i { width: 10px; height: 30px; border: 3px solid var(--soleil); border-left: 0; border-radius: 0 50% 50% 0; animation: me-onde 1.2s ease-out infinite; }
-  .me-ondes i:nth-child(2) { height: 44px; animation-delay: 0.2s; } .me-ondes i:nth-child(3) { height: 58px; animation-delay: 0.4s; }
-  #me-h-audio.joue .me-ondes { opacity: 1; }
-  @keyframes me-boum { 50% { transform: scale(1.08); } }
-  @keyframes me-onde { from { opacity: 1; } to { opacity: 0.1; } }
   .me-video { position: relative; aspect-ratio: 16 / 9; }
   .me-video :global(iframe) { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; border-radius: 16px; }
 
   @media (max-width: 760px) {
-    .me-retour-site, .me-pastille-texte { display: none; }
-    .me-pastille { padding-right: 4px; }
+    /* Le menu tient sur une ligne et défile avec la page : il ne mange plus le haut de l'écran */
+    .me-barre { position: static; flex-wrap: nowrap; gap: 8px; padding: 10px 12px; }
+    .me-logo { padding: 4px; flex: 0 0 auto; } .me-logo :global(.logo-mots) { display: none; }
+    .me-long, .me-pastille-texte { display: none; } .me-court { display: inline; }
+    .me-onglets:not([hidden]) { flex-wrap: nowrap; } .me-onglets button { padding: 9px 12px; font-size: 0.84rem; }
+    .me-barre-droite { gap: 6px; }
+    .me-pastille { padding: 4px; }
+    .me-seance li { grid-template-columns: auto 1fr; } .me-seance li button { grid-column: 2; justify-self: start; }
     .me-histoire { top: 0; right: 0; bottom: 0; width: 100%; border-radius: 0; }
-    .me-ecoute { grid-template-columns: 1fr; justify-items: start; }
   }
   @media (prefers-reduced-motion: reduce) { .me-scene *, :global(.me-livre), .me-tiroir, .me-histoire, .me-portes li { animation: none !important; transition: none !important; } }
 </style>

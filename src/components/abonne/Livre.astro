@@ -1,0 +1,75 @@
+---
+/** Le livre plein écran (voir src/lib/livre.ts) : histoire, fiche papote et activités s'ouvrent dedans. */
+---
+<div id="livre" role="dialog" aria-modal="true" aria-hidden="true" inert>
+  <div class="lv-barre">
+    <span class="lv-t" id="lv-titre"></span>
+    <button type="button" id="lv-moins" aria-label="Plus petit">A−</button>
+    <button type="button" id="lv-plus" aria-label="Plus grand">A+</button>
+    <button type="button" id="lv-plein" class="lv-large" hidden>Plein écran</button>
+    <a id="lv-imprimer" target="_blank" rel="noopener" hidden>Imprimer</a>
+    <button type="button" id="lv-fermer" class="lv-x">Fermer</button>
+  </div>
+  <div id="lv-scene"><div id="lv-livre"></div></div>
+  <div class="lv-bas">
+    <button type="button" id="lv-avant" aria-label="Page précédente">‹</button>
+    <span id="lv-place" aria-live="polite"></span>
+    <button type="button" id="lv-apres" aria-label="Page suivante">›</button>
+  </div>
+  <div id="lv-mesure" aria-hidden="true"></div>
+</div>
+
+<style is:global>
+  html.livre-ouvert { overflow: hidden; }
+  #livre { position: fixed; inset: 0; z-index: 60; visibility: hidden; opacity: 0; transition: opacity 0.35s, visibility 0s 0.35s; background: radial-gradient(ellipse at 50% 40%, #2f5a48, #14261e 75%); color: var(--encre); user-select: none; -webkit-user-select: none; }
+  #livre.ouvert { visibility: visible; opacity: 1; transition: opacity 0.35s; }
+  .lv-barre { position: absolute; inset: 0 0 auto; height: 56px; display: flex; align-items: center; gap: 8px; padding: 0 12px; color: var(--creme); }
+  .lv-t { flex: 1; min-width: 0; font: 600 1.05rem var(--f-titre); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .lv-barre button, .lv-barre a { border: 0; border-radius: 999px; padding: 9px 13px; font: 800 0.82rem var(--f-label); cursor: pointer; background: rgba(251, 243, 227, 0.16); color: var(--creme); text-decoration: none; white-space: nowrap; }
+  .lv-barre .lv-x { background: var(--creme); color: var(--encre); }
+  .lv-barre [hidden] { display: none; }
+  .lv-bas { position: absolute; inset: auto 0 0; height: 50px; display: flex; align-items: center; justify-content: center; gap: 18px; color: var(--creme); font: 700 0.9rem var(--f-label); }
+  .lv-bas button { width: 42px; height: 42px; border-radius: 50%; border: 0; background: rgba(251, 243, 227, 0.16); color: var(--creme); font-size: 1.4rem; line-height: 1; cursor: pointer; }
+  .lv-bas button:disabled { opacity: 0.3; cursor: default; }
+  #livre button:focus-visible, #livre a:focus-visible { outline: 3px solid var(--soleil); outline-offset: 2px; }
+  #lv-scene { position: absolute; inset: 56px 0 50px; display: flex; align-items: center; justify-content: center; perspective: 2200px; touch-action: none; cursor: pointer; }
+  #lv-livre { position: relative; width: calc(var(--pw) * var(--n)); height: var(--ph); filter: drop-shadow(0 18px 30px rgba(0, 0, 0, 0.6)); }
+  #lv-livre::before { content: ''; position: absolute; inset: -10px -12px; border-radius: 10px; background: var(--sapin); box-shadow: inset 0 0 0 3px rgba(244, 196, 48, 0.33); }
+  #livre.solo #lv-livre::before { inset: -6px -8px -6px -4px; }
+  .lv-cote { position: absolute; top: 0; width: var(--pw); height: var(--ph); }
+  .lv-cote.g { left: 0; }
+  .lv-cote.d { left: calc(var(--pw) * (var(--n) - 1)); }
+  .lv-page { position: absolute; inset: 0; box-sizing: border-box; overflow: hidden; padding: 7% 9% 0; border-bottom: calc(var(--ph) * 0.09) solid transparent; background: #fbf3e3 border-box; font: 400 var(--corps) / 1.6 var(--f-texte); color: var(--encre); }
+  .lv-cote.g .lv-page, .lv-cote-g .lv-page { background: linear-gradient(90deg, #fbf3e3 80%, #e9dcc0) border-box; }
+  .lv-cote.d .lv-page, .lv-cote-d .lv-page { background: linear-gradient(90deg, #e6d8bb, #fbf3e3 18%) border-box; }
+  #livre.solo .lv-cote.d .lv-page, #livre.solo .lv-cote-d .lv-page { background: linear-gradient(90deg, #efe3c8, #fbf3e3 7%) border-box; }
+  .lv-texte p, #lv-mesure p { margin: 0 0 0.75em; text-indent: 1.2em; max-width: none; }
+  .lv-page p.lv-suite { text-indent: 0; }
+  .lv-page p.lv-sep { text-align: center; text-indent: 0; color: var(--sapin); letter-spacing: 0.5em; }
+  .lv-num { position: absolute; bottom: calc(var(--ph) * -0.055); left: 0; right: 0; text-align: center; font: 700 0.75rem var(--f-label); color: rgba(45, 106, 79, 0.75); }
+  .lv-texte { overflow: visible; }
+  .lv-page.lv-couv, .lv-page.lv-fin, .lv-page.lv-mot { display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 8%; border: 0; }
+  .lv-couv img { max-width: 100%; max-height: 56%; object-fit: contain; border-radius: 8px; margin-bottom: 6%; }
+  .lv-couv h2 { font: 600 clamp(20px, calc(var(--pw) * 0.075), 34px) / 1.15 var(--f-titre); margin: 0 0 6px; color: var(--encre); }
+  .lv-couv .lv-version { font: 700 0.8rem var(--f-label); color: var(--sapin); margin: 0; }
+  .lv-couv .lv-marque { margin: 7% 0 0; font: 600 1rem var(--f-titre); color: var(--sapin); }
+  .lv-fin p { font: 600 1.15em / 1.4 var(--f-titre); margin: 0 0 1em; }
+  .lv-fin b { font: 600 2rem var(--f-titre); color: var(--sapin); }
+  .lv-mot { font: 600 1.2rem var(--f-titre); }
+  .lv-cote .lv-page.lv-garde, .lv-feuille .lv-page.lv-garde { background: var(--sapin) radial-gradient(rgba(244, 196, 48, 0.22) 1.5px, transparent 1.6px) 0 0 / 22px 22px !important; border: 0; }
+  .lv-cote .lv-page.lv-image, .lv-feuille .lv-page.lv-image { padding: 2%; border: 0; display: flex; align-items: center; justify-content: center; background: #fff !important; }
+  .lv-image img { max-width: 100%; max-height: 100%; -webkit-user-drag: none; pointer-events: none; }
+  .lv-feuille { position: absolute; top: 0; width: var(--pw); height: var(--ph); transform-style: preserve-3d; z-index: 3; }
+  .lv-feuille > div { position: absolute; inset: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+  .lv-feuille > .lv-dos { transform: rotateY(180deg); }
+  .lv-ombre { position: absolute; inset: 0; opacity: 0; pointer-events: none; background: linear-gradient(90deg, rgba(0, 0, 0, 0.28), rgba(0, 0, 0, 0.06)); }
+  #lv-mesure { position: absolute; left: -9999px; top: 0; visibility: hidden; width: var(--pw); height: var(--ph); }
+  /* Page imprimée agrandie : on fait défiler au lieu de tourner */
+  #livre.zoom #lv-scene { display: block; overflow: auto; touch-action: pan-x pan-y; cursor: default; perspective: none; }
+  #livre.zoom #lv-livre { width: calc(var(--pw) * var(--n) * var(--zoom)); height: calc(var(--ph) * var(--zoom)); margin: 14px auto; filter: none; }
+  #livre.zoom .lv-cote { width: calc(var(--pw) * var(--zoom)); height: calc(var(--ph) * var(--zoom)); }
+  #livre.zoom .lv-cote.d { left: calc(var(--pw) * (var(--n) - 1) * var(--zoom)); }
+  #livre.zoom .lv-image img { width: 100%; height: 100%; object-fit: contain; }
+  @media (max-width: 700px) { .lv-barre .lv-large { display: none; } .lv-barre { gap: 5px; padding: 0 8px; } }
+  @media (prefers-reduced-motion: reduce) { #livre { transition: none; } }
+</style>

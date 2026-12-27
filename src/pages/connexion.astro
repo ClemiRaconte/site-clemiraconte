@@ -30,7 +30,7 @@ const titre = !site.prelancement ? 'Mon espace abonnés' : ouvert ? `Votre espac
         colonnes={2}
         items={[
           { etiquette: 'pas encore abonné(e) ?', titre: 'Réservez votre formule', texte: 'Réservez dès maintenant la formule qui vous va. Rien n’est à payer aujourd’hui', lien: { href: u('/abonnement'), texte: 'Choisir ma formule' } },
-          { etiquette: 'envie de voir l’intérieur ?', titre: 'Visitez l’espace', texte: ouvert ? 'Avant le lancement, l’espace se visite librement, sans compte : bibliothèque, décors, jardin des émotions, et Ange' : 'Bibliothèque, visionneuse, activités à imprimer : visitez l’espace tel qu’il sera, avec Ange', lien: { href: u(ouvert ? '/mon-espace' : '/espace-abonne'), texte: 'Visiter l’espace' } },
+          { etiquette: 'envie de voir l’intérieur ?', titre: ouvert ? 'Visitez l’espace' : 'Découvrez Ange', texte: ouvert ? 'Avant le lancement, l’espace se visite librement, sans compte : bibliothèque, décors, histoire d’Ange à lire et à écouter' : 'Une histoire complète, à lire et à écouter, avec sa fiche papote et ses activités', lien: { href: u(ouvert ? '/mon-espace' : '/histoire-ange-le-loup'), texte: ouvert ? 'Visiter l’espace' : 'Ouvrir l’histoire' } },
         ]}
       />
     </div>

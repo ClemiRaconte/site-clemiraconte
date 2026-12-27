@@ -62,5 +62,7 @@ export default async (req) => {
   }
 
   const actives = periodes.filter((p) => !p.fin || new Date(p.fin) > maintenant);
-  return json(200, { email, ouvert, abonne: actives.length > 0, periodes, bibliotheque });
+  // Offre école : l'histoire et la fiche papote s'impriment aussi (promesse des pages pros)
+  const imprimer = actives.some((p) => p.formule === 'ecole');
+  return json(200, { email, ouvert, abonne: actives.length > 0, imprimer, periodes, bibliotheque });
 };
