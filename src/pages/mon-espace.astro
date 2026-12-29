@@ -1,10 +1,11 @@
 ---
 /**
- * Mon espace : la vraie bibliothèque de l'abonné connecté.
- * Mise en page validée par Clément le 26/11 : le décor peint reste en grand, les histoires sont des couvertures
- * posées sur une étagère en bas, le décor se change depuis la pastille du haut.
- * Depuis le 27/12 : textes et PDF s'ouvrent dans un vrai livre plein écran (Livre.astro), l'audio dans la Clémi (Clemi.astro),
- * l'âge choisi est retenu sur l'appareil et l'espace tutoie.
+ * Mon espace : la bibliothèque de l'abonné, ouverte aussi aux visiteurs (Ange offert).
+ * Depuis le 29/12 : même main que le reste du site (papier crème, écriture à la main, photos scotchées, crêtes),
+ * les histoires sont posées dans la bibliothèque illustrée du site (public/img/meuble-*.webp : haut, étage, bas,
+ * découpés dans bibliotheque-bureau.webp pour ajouter autant d'étages que nécessaire).
+ * Le décor choisi est une vue encadrée, qui devient le fond de la Clémi pendant l'écoute.
+ * Textes et PDF : Livre.astro. Audio : Clemi.astro. L'âge choisi est retenu sur l'appareil. L'espace tutoie.
  * Les données arrivent de la fonction Netlify « mes-histoires », qui applique la règle d'accès.
  */
 import Base from '../layouts/Base.astro';
@@ -13,6 +14,10 @@ import Logo from '../components/logo/Logo.astro';
 import Lune from '../components/Lune.astro';
 import Livre from '../components/abonne/Livre.astro';
 import Clemi from '../components/abonne/Clemi.astro';
+import Crete from '../components/Crete.astro';
+import Bulles from '../components/Bulles.astro';
+import Icone from '../components/Icone.astro';
+import PiedDePage from '../components/PiedDePage.astro';
 import { site } from '../data/site';
 import { u } from '../lib/url';
 import { LIVRES } from '../data/livres';
@@ -23,68 +28,125 @@ const reglages = JSON.stringify({ livres: LIVRES, base: u('/'), decors });
 <Base nu titre="Mon espace · Clémi Raconte" description="Ta bibliothèque Clémi Raconte : tes histoires, leurs fiches papote et leurs activités.">
   <script is:inline>var d;try{d=localStorage.getItem('clemi-decor');if(['foret','mer'].indexOf(d)>=0)d=null}catch(e){}document.documentElement.classList.add('decor-'+(d||'feu'))</script>
   <script is:inline type="application/json" id="me-reglages" set:html={reglages} />
-  <DecorsAbonne />
-
   <header class="me-barre">
-    <a class="me-logo" href={u('/')} aria-label="Clémi Raconte, revenir au site"><Logo taille={34} /></a>
-    <nav class="me-onglets" role="tablist" aria-label="Mon espace" hidden>
-      <button type="button" role="tab" aria-selected="true" data-vue="biblio"><span class="me-long">Ma bibliothèque</span><span class="me-court">Histoires</span></button>
-      <button type="button" role="tab" aria-selected="false" data-vue="compte"><span class="me-long">Mon compte</span><span class="me-court">Compte</span></button>
-    </nav>
-    <a class="me-entrer" id="me-entrer" href={u('/connexion')} hidden>Me connecter</a>
-    <div class="me-barre-droite">
-      <Lune clair />
-      <button type="button" class="me-pastille" id="me-pastille" aria-controls="me-tiroir" aria-expanded="false">
-        <span class="me-pastille-vue" id="me-pastille-vue"></span>
-        <span class="me-pastille-texte"><small>Changer de décor</small><b id="me-pastille-nom">Choisir</b></span>
-      </button>
+    <div class="conteneur me-barre-in">
+      <a class="me-logo" href={u('/')} aria-label="Clémi Raconte, revenir au site"><Logo taille={46} /></a>
+      <nav class="me-onglets" role="tablist" aria-label="Mon espace" hidden>
+        <button type="button" role="tab" aria-selected="true" data-vue="biblio"><span class="me-long">Ma bibliothèque</span><span class="me-court">Histoires</span></button>
+        <button type="button" role="tab" aria-selected="false" data-vue="compte"><span class="me-long">Mon compte</span><span class="me-court">Compte</span></button>
+      </nav>
+      <div class="me-barre-droite">
+        <a class="me-lien me-site" href={u('/')}>Revenir au site</a>
+        <a class="me-lien" id="me-entrer" href={u('/connexion')} hidden>Me connecter</a>
+        <Lune />
+      </div>
     </div>
+    <div class="me-guirlande" aria-hidden="true"></div>
   </header>
 
-  <div class="me-scene">
-    <div class="me-accueil">
+  <!-- L'accueil : un mot, l'histoire du moment, le livre posé à côté -->
+  <section class="bandeau-section fond-creme me-accueil">
+    <Bulles nombre={12} graine={11} />
+    <div class="conteneur me-accueil-in">
       <div class="me-tete">
-        <p class="me-sur">Mon espace</p>
+        <p class="surtitre-main">Mon espace</p>
         <h1 id="me-bonjour">Bonjour</h1>
-        <div class="me-rangee">
-        <p class="me-samedi"><b>Samedi 9h</b> <span id="me-samedi-mot">Une nouvelle histoire t’attend</span></p>
-        <div class="me-pour" id="me-pour" role="group" aria-label="La version des histoires">
-          <span class="me-long">J’ouvre les histoires en</span><span class="me-court">Je lis en</span>
-          <button type="button" data-pour="4-6" aria-pressed="false">4-6 ans</button>
-          <button type="button" data-pour="7-9" aria-pressed="false">7-9 ans</button>
-        </div>
-        </div>
-      </div>
-      <aside class="me-une" id="me-une" hidden>
-        <img id="me-une-couv" alt="" width="96" height="120" />
-        <div>
-          <small id="me-une-sur">L’histoire de la semaine</small>
+        <p id="me-etat" class="me-etat" role="status">Ton espace s’ouvre…</p>
+        <p id="me-libre-mot" class="me-mot" hidden></p>
+        <div class="me-une" id="me-une" hidden>
+          <p class="main" id="me-une-sur">L’histoire de la semaine</p>
           <h2 id="me-une-titre"></h2>
           <div class="me-actions" id="me-une-actions"></div>
         </div>
-      </aside>
-    </div>
-
-    <p id="me-etat" class="me-etat" role="status">Ton espace s’ouvre…</p>
-    <div id="me-libre" class="me-libre" hidden>
-      <p id="me-libre-mot"></p>
-      <a class="btn btn-plein" href={u('/abonnement')}>Voir les formules</a>
-    </div>
-
-    <section class="vue me-biblio" data-vue="biblio" hidden aria-labelledby="me-biblio-titre">
-      <div class="me-etagere-titre"><h2 id="me-biblio-titre">Ma bibliothèque</h2><span id="me-nb"></span></div>
-      <div class="me-meuble">
-        <ul id="me-etagere" class="me-rang"></ul>
-        <button type="button" class="me-clemi" id="me-clemi">
-          <img src={u('/clemi/interieur.webp')} alt="" width="577" height="436" /><img src={u('/clemi/boite.webp')} alt="" width="577" height="436" />
-          <span>Écouter avec la Clémi</span>
-        </button>
+        <div class="me-pour" id="me-pour" role="group" aria-label="La version des histoires">
+          <span class="me-long">J’ouvre les histoires en version</span><span class="me-court">Je lis en</span>
+          <button type="button" data-pour="4-6" aria-pressed="false">4-6 ans</button>
+          <button type="button" data-pour="7-9" aria-pressed="false">7-9 ans</button>
+        </div>
       </div>
-      <div class="me-planche" aria-hidden="true"></div>
-    </section>
+      <div class="me-table">
+        <button type="button" class="me-grand" id="me-grand" aria-label="Ouvrir l’histoire" hidden><span><img id="me-une-couv" alt="" width="340" height="425" /></span><i></i></button>
+        <figure class="me-photo">
+          <img src={u('/img/clement-foret.webp')} alt="Clémi, le conteur" width="1200" height="800" />
+          <figcaption class="main">Installe-toi bien. Clémi</figcaption>
+          <span class="me-scotch" aria-hidden="true"></span>
+        </figure>
+      </div>
+    </div>
+  </section>
 
-    <section class="vue me-compte" data-vue="compte" hidden>
-      <h2>Mon compte</h2>
+  <!-- La bibliothèque illustrée du site : un étage de plus quand les histoires arrivent -->
+  <section class="bandeau-section vue me-biblio" data-vue="biblio" hidden aria-labelledby="me-biblio-titre">
+    <Crete couleur="var(--mur)" forme={2} />
+    <div class="conteneur">
+      <div class="me-biblio-tete">
+        <div><p class="surtitre-main" id="me-nb"></p><h2 id="me-biblio-titre">Ma bibliothèque</h2></div>
+        <p class="me-samedi"><b class="main">Samedi 9h</b><span id="me-samedi-mot">Une nouvelle histoire t’attend</span></p>
+      </div>
+      <div class="me-meuble">
+        <div class="me-corniche" aria-hidden="true"></div>
+        <div id="me-etagere"></div>
+        <div class="me-etage me-etage-bas">
+          <div class="me-pose">
+            <button type="button" class="me-clemi" id="me-clemi">
+              <img src={u('/clemi/interieur.webp')} alt="" width="577" height="436" /><img src={u('/clemi/boite.webp')} alt="" width="577" height="436" />
+              <span class="main">Écouter avec la Clémi</span>
+            </button>
+          </div>
+        </div>
+      </div>
+      <p id="me-libre" class="me-libre" hidden><a class="btn btn-soleil" href={u('/abonnement')}>Voir les formules</a></p>
+    </div>
+  </section>
+
+  <!-- Le coin d'écoute : la vue choisie, encadrée. C'est elle qu'on voit derrière la Clémi -->
+  <section class="bandeau-section fond-creme vue me-coin" data-vue="biblio" hidden aria-labelledby="me-coin-titre">
+    <Crete couleur="var(--creme)" forme={1} />
+    <div class="conteneur me-coin-in">
+      <DecorsAbonne />
+      <div class="me-coin-texte">
+        <p class="surtitre-main">Ton coin d’écoute</p>
+        <h2 id="me-coin-titre">Où veux-tu écouter tes histoires aujourd’hui ?</h2>
+        <p class="me-intro">Choisis une vue : elle s’installe derrière la Clémi pendant l’histoire. Elle suit la saison et passe en nuit à 19h</p>
+        <ul class="me-vues">
+          {decors.map((d) => (
+            <li><button type="button" data-decor={d.id} aria-pressed="false"><span class="me-porte-vue"></span><b>{d.nom}</b></button></li>
+          ))}
+        </ul>
+        <button type="button" class="btn btn-plein" id="me-ecouter-ici">Écouter ici</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Le mail facultatif, pour les visiteurs -->
+  <section class="bandeau-section fond-beige vue me-garder" data-vue="biblio" id="me-garder" hidden>
+    <Crete couleur="var(--beige)" forme={2} />
+    <div class="conteneur me-garder-in">
+      <div>
+        <p class="surtitre-main">Envie de revenir ?</p>
+        <h2>Garde la clé de ton espace</h2>
+        <p class="me-intro">Laisse ton adresse si tu veux : je t’envoie un lien pour retrouver ton espace gratuit sur tous tes appareils</p>
+      </div>
+      <form id="me-garder-form" name="nouvelles" method="POST" data-netlify="true" netlify-honeypot="champ-piege" novalidate class="formulaire">
+        <input type="hidden" name="form-name" value="nouvelles" />
+        <p class="me-piege"><label>Ne pas remplir <input name="champ-piege" tabindex="-1" autocomplete="off" /></label></p>
+                <div class="me-garder-ligne">
+          <label for="me-garder-email">Ton adresse email</label>
+          <input id="me-garder-email" name="email" type="email" autocomplete="email" required />
+          <button class="btn btn-plein" type="submit">Recevoir mon lien</button>
+        </div>
+        <label class="me-garder-case"><input type="checkbox" name="nouvelles" value="oui" id="me-garder-oui" /> <span>Je veux aussi recevoir les nouvelles de Clémi Raconte par email</span></label>
+        <p class="me-garder-mot" id="me-garder-mot" role="status"></p>
+        <p class="me-garder-note">C’est facultatif. <a href={u('/confidentialite')}>Ce que je fais de ton adresse</a></p>
+      </form>
+    </div>
+  </section>
+
+  <section class="bandeau-section fond-creme vue me-compte" data-vue="compte" hidden>
+    <div class="conteneur">
+      <p class="surtitre-main">Tes papiers, bien rangés</p>
+      <h1>Mon compte</h1>
+      <div class="me-blocs">
       <section class="me-bloc">
         <h3>Ma formule</h3>
         <ul id="me-formules" class="me-liste"></ul>
@@ -103,53 +165,26 @@ const reglages = JSON.stringify({ livres: LIVRES, base: u('/'), decors });
         </div>
         <p id="me-devis" hidden>Ton accès a été mis en place sur devis. Pour une facture, un renouvellement ou un changement, <a href={u('/contact')}>écris-moi</a></p>
       </section>
+      </div>
       <p class="me-note" id="me-partage"></p>
       <button type="button" class="btn btn-contour" id="me-deconnexion">Me déconnecter</button>
-    </section>
-    <section class="me-garder" id="me-garder" hidden>
-      <form id="me-garder-form" name="nouvelles" method="POST" data-netlify="true" netlify-honeypot="champ-piege" novalidate>
-        <input type="hidden" name="form-name" value="nouvelles" />
-        <p class="me-piege"><label>Ne pas remplir <input name="champ-piege" tabindex="-1" autocomplete="off" /></label></p>
-        <h2>Envie de revenir ?</h2>
-        <p>Laisse ton adresse si tu veux : je t’envoie un lien pour retrouver ton espace gratuit sur tous tes appareils</p>
-        <div class="me-garder-ligne">
-          <label class="visuellement-cache" for="me-garder-email">Ton adresse email</label>
-          <input id="me-garder-email" name="email" type="email" autocomplete="email" placeholder="Ton adresse email" required />
-          <button class="btn btn-plein" type="submit">Recevoir mon lien</button>
-        </div>
-        <label class="me-garder-case"><input type="checkbox" name="nouvelles" value="oui" id="me-garder-oui" /> <span>Je veux aussi recevoir les nouvelles de Clémi Raconte par email</span></label>
-        <p class="me-garder-mot" id="me-garder-mot" role="status"></p>
-        <p class="me-garder-note">C’est facultatif. <a href={u('/confidentialite')}>Ce que je fais de ton adresse</a></p>
-      </form>
-    </section>
-    <footer class="me-pied"><a href={u('/')}>Revenir au site</a><a href={u('/contact')}>Écrire à Clémi</a></footer>
-  </div>
-
-  <!-- Tiroir des décors -->
-  <div class="me-tiroir" id="me-tiroir" aria-hidden="true" inert>
-    <div class="me-tiroir-tete">
-      <div>
-        <h2>Où veux-tu écouter tes histoires aujourd’hui ?</h2>
-        <p>Le décor suit la saison et passe en nuit à 19h. Tu pourras en changer quand tu veux</p>
-      </div>
-      <button type="button" class="me-fermer" id="me-fermer-tiroir" aria-label="Fermer les décors">×</button>
     </div>
-    <ul class="me-portes">
-      {decors.map((d, i) => (
-        <li style={`--i:${i}`}><button type="button" class={`me-porte porte-${d.id}`} data-decor={d.id} aria-pressed="false"><span class="me-porte-vue"></span><b>{d.nom}</b></button></li>
-      ))}
-    </ul>
-  </div>
+  </section>
+  <PiedDePage />
+  <script is:inline defer src={u('/js/fond-saisons.js')}></script>
 
-  <!-- L'histoire ouverte, comme un livre posé sur le décor -->
+  <!-- L'histoire ouverte : un grand carnet -->
   <div class="me-voile" id="me-voile"></div>
   <article id="me-histoire" class="me-histoire" role="dialog" aria-modal="true" aria-labelledby="me-h-titre" aria-hidden="true" inert>
-    <div class="me-h-image" id="me-h-image">
-      <button type="button" class="me-fermer" data-retour aria-label="Revenir à ma bibliothèque">×</button>
-      <div class="me-h-titre"><small id="me-h-theme"></small><h2 id="me-h-titre"></h2></div>
-    </div>
+    <button type="button" class="me-fermer" data-retour aria-label="Revenir à ma bibliothèque">×</button>
     <div class="me-h-corps">
-      <div id="me-h-ages" class="me-ages" role="group" aria-label="La version de l’histoire"></div>
+      <div class="me-h-cote">
+        <span class="me-h-couv"><img id="me-h-couv" alt="" /></span>
+        <p class="main" id="me-h-theme"></p>
+        <h2 id="me-h-titre"></h2>
+        <div id="me-h-ages" class="me-ages" role="group" aria-label="La version de l’histoire"></div>
+      </div>
+      <div class="me-h-suite">
       <section class="me-seance" id="me-h-seance" hidden>
         <h3>Ta séance, 45 minutes en trois temps</h3>
         <ol>
@@ -159,17 +194,17 @@ const reglages = JSON.stringify({ livres: LIVRES, base: u('/'), decors });
         </ol>
       </section>
       <div class="me-h-portes" id="me-h-portes">
-        <button type="button" data-o="lire"><b>Lire</b><span>Le livre s’ouvre en grand</span></button>
-        <button type="button" data-o="ecouter"><b>Écouter</b><span>Avec la Clémi</span></button>
-        <button type="button" data-o="papoter"><b>Papoter</b><span>La fiche pour en parler après</span></button>
-        <button type="button" data-o="regarder"><b>Regarder</b><span>L’histoire en vidéo</span></button>
+        <button type="button" data-o="lire"><Icone nom="livre" taille={30} /><b>Lire</b><span>Le livre s’ouvre en grand</span></button>
+        <button type="button" data-o="ecouter"><Icone nom="casque" taille={30} /><b>Écouter</b><span>Avec la Clémi</span></button>
+        <button type="button" data-o="papoter"><Icone nom="bulle" taille={30} /><b>Papoter</b><span>La fiche pour en parler après</span></button>
+        <button type="button" data-o="regarder"><Icone nom="lecture" taille={30} /><b>Regarder</b><span>L’histoire en vidéo</span></button>
       </div>
       <div id="me-h-video" hidden>
         <div class="me-video"></div>
         <p class="me-intro">Cette vidéo est une exception. Plus tard dans l’année, d’autres histoires seront racontées en vidéo</p>
       </div>
       <section id="me-h-activites-bloc" tabindex="-1">
-        <div class="me-h-ligne"><h3 id="me-h-activites-titre">Les activités à explorer</h3><button type="button" class="me-zip" id="me-h-zip">Tout télécharger</button></div>
+        <div class="me-h-ligne"><h3 id="me-h-activites-titre">Les activités à explorer</h3><button type="button" class="btn btn-soleil me-zip" id="me-h-zip">Tout télécharger</button></div>
         <p class="me-intro" id="me-h-zip-mot" role="status"></p>
         <ul id="me-h-activites" class="me-activites"></ul>
         <div id="me-h-bonus-bloc" hidden>
@@ -177,20 +212,22 @@ const reglages = JSON.stringify({ livres: LIVRES, base: u('/'), decors });
           <ul id="me-h-bonus" class="me-activites"></ul>
         </div>
       </section>
+      </div>
     </div>
   </article>
 
   <!-- Première ouverture d'une histoire : pour quel âge ? La réponse est retenue -->
   <dialog id="me-age" class="me-age" aria-labelledby="me-age-titre">
+    <p class="main">Avant d’ouvrir le livre</p>
     <h2 id="me-age-titre">Pour quel âge ?</h2>
     <p>Je retiens ta réponse sur cet appareil. Tu peux changer à tout moment</p>
-    <div><button type="button" data-pour="4-6">4-6 ans</button><button type="button" data-pour="7-9">7-9 ans</button></div>
+    <div><button type="button" class="btn btn-plein" data-pour="4-6">4-6 ans</button><button type="button" class="btn btn-plein" data-pour="7-9">7-9 ans</button></div>
   </dialog>
   <!-- Une histoire fermée : elle fait partie de l'abonnement -->
   <dialog id="me-offre" class="me-age" aria-labelledby="me-offre-titre">
     <h2 id="me-offre-titre"></h2>
     <p>Cette histoire fait partie de l’abonnement. Tu y trouveras aussi sa fiche papote et ses 12 activités à explorer</p>
-    <div><button type="button" class="me-doux" id="me-offre-non">Plus tard</button><a href={u('/abonnement')}>Voir les formules</a></div>
+    <div><button type="button" class="btn btn-contour" id="me-offre-non">Plus tard</button><a class="btn btn-soleil" href={u('/abonnement')}>Voir les formules</a></div>
   </dialog>
   <Livre />
   <Clemi />
@@ -255,9 +292,9 @@ const reglages = JSON.stringify({ livres: LIVRES, base: u('/'), decors });
   }
   function couverture(h: Histoire) {
     const s = COUV_SPECIALES[h.slug];
-    if (s) return `<img src="${chemin(s.couv)}" alt="" loading="lazy" />`;
+    if (s) return `<img src="${chemin(s.couv)}" alt="" loading="lazy" /><span class="me-livre-t">${texte(h.titre)}</span>`;
     const l = h.theme ? R.livres[h.theme] : undefined;
-    if (l) return `<img src="${chemin(`/livres/livre-${l.n}.webp`)}" alt="" loading="lazy" /><span class="me-livre-t" style="left:${l.l[0]}%;top:${l.l[1]}%;width:${l.l[2]}%;height:${l.l[3]}%">${texte(h.titre)}</span>`;
+    if (l) return `<img src="${chemin(`/livres/livre-${l.n}.webp`)}" alt="" loading="lazy" /><span class="me-livre-t">${texte(h.titre)}</span>`;
     return `<span class="me-livre-uni"><strong>${texte(h.titre)}</strong></span>`;
   }
   const ratio = (h: Histoire) => COUV_SPECIALES[h.slug]?.r ?? (h.theme && R.livres[h.theme]?.r) ?? 1.3;
@@ -270,40 +307,24 @@ const reglages = JSON.stringify({ livres: LIVRES, base: u('/'), decors });
     document.body.dataset.vue = vue;
   }
 
-  // ---------- Tiroir des décors ----------
-  const tiroir = $('me-tiroir'), pastille = $('me-pastille') as HTMLButtonElement;
-  function tiroirOuvert(o: boolean) {
-    tiroir.classList.toggle('ouvert', o);
-    tiroir.setAttribute('aria-hidden', String(!o));
-    tiroir.toggleAttribute('inert', !o);
-    pastille.setAttribute('aria-expanded', String(o));
-    if (o) tiroir.querySelector<HTMLElement>('[aria-pressed="true"], .me-porte')?.focus({ preventScroll: true });
-  }
+  // ---------- La vue choisie pour écouter ----------
   function decorActuel() {
     let d: string | null = null;
     try { d = localStorage.getItem('clemi-decor'); if (d === 'foret' || d === 'mer') d = null; } catch {}
     return d ?? 'feu';
   }
-  function majPastille() {
+  function majVue() {
     const d = decorActuel();
-    $('me-pastille-nom').textContent = R.decors.find((x) => x.id === d)?.nom ?? 'Choisir';
-    const vue = d ? document.querySelector<HTMLElement>(`[data-decor="${d}"] .me-porte-vue`) : null;
-    $('me-pastille-vue').style.backgroundImage = vue?.style.backgroundImage ?? '';
+    $('me-vue-nom').textContent = R.decors.find((x) => x.id === d)?.nom ?? '';
     document.querySelectorAll<HTMLButtonElement>('[data-decor]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.decor === d)));
   }
-  pastille.onclick = () => tiroirOuvert(!tiroir.classList.contains('ouvert'));
-  $('me-fermer-tiroir').onclick = () => { tiroirOuvert(false); pastille.focus(); };
   document.querySelectorAll<HTMLButtonElement>('[data-decor]').forEach((b) => (b.onclick = () => {
     const d = b.dataset.decor!;
     document.documentElement.className = document.documentElement.className.replace(/\bdecor-\S+/g, '').trim();
     document.documentElement.classList.add(`decor-${d}`);
     try { localStorage.setItem('clemi-decor', d); } catch {}
-    majPastille();
+    majVue();
   }));
-  document.addEventListener('click', (e) => {
-    const t = e.target as HTMLElement;
-    if (tiroir.classList.contains('ouvert') && !tiroir.contains(t) && !pastille.contains(t)) tiroirOuvert(false);
-  });
 
   // ---------- L'histoire ouverte ----------
   brancherLivre(); brancherClemi(); // d'abord : leur touche Échap passe avant celle du panneau
@@ -367,8 +388,8 @@ const reglages = JSON.stringify({ livres: LIVRES, base: u('/'), decors });
     fermerVideo();
     $('me-h-titre').textContent = h.titre;
     $('me-h-theme').textContent = h.theme ?? '';
-    const fond = COUV_SPECIALES[h.slug]?.interieur ?? imageCouv(h);
-    $('me-h-image').style.backgroundImage = fond ? `url(${chemin(fond)})` : '';
+    const c = imageCouv(h);
+    ($('me-h-couv') as HTMLImageElement).src = c ? chemin(c) : ''; $('me-h-couv').parentElement!.hidden = !c;
     $('me-h-ages').innerHTML = ages.length > 1
       ? `<span>Version</span>${ages.map((x) => `<button type="button" aria-pressed="${x === a}" data-age="${x}">${x} ans</button>`).join('')}`
       : `<span>Version ${a} ans</span>`;
@@ -398,8 +419,7 @@ const reglages = JSON.stringify({ livres: LIVRES, base: u('/'), decors });
       dernierFocus = document.activeElement as HTMLElement;
       panneau.classList.add('ouvert'); panneau.setAttribute('aria-hidden', 'false'); panneau.removeAttribute('inert');
       voile.classList.add('vu'); document.body.classList.add('me-livre-ouvert');
-      tiroirOuvert(false);
-      panneau.querySelector('.me-h-corps')!.scrollTop = 0;
+        panneau.querySelector('.me-h-corps')!.scrollTop = 0;
       setTimeout(() => panneau.querySelector<HTMLElement>('[data-retour]')?.focus({ preventScroll: true }), 50);
     }
   }
@@ -413,14 +433,18 @@ const reglages = JSON.stringify({ livres: LIVRES, base: u('/'), decors });
   }
   panneau.querySelector<HTMLButtonElement>('[data-retour]')!.onclick = fermerHistoire;
   voile.onclick = fermerHistoire;
-  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') { if (panneau.classList.contains('ouvert')) fermerHistoire(); else if (tiroir.classList.contains('ouvert')) { tiroirOuvert(false); pastille.focus(); } } });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') fermerHistoire(); });
 
   // ---------- Démarrage ----------
   function salut() { const h = new Date().getHours(); $('me-bonjour').textContent = h >= 18 || h < 5 ? 'Bonsoir' : 'Bonjour'; }
 
   let abonne = false;
   ($('me-offre-non') as HTMLButtonElement).onclick = () => ($('me-offre') as HTMLDialogElement).close();
+  const petit = matchMedia('(max-width: 760px)');
+  let derniere: Histoire[] = [];
+  petit.addEventListener('change', () => { if (derniere.length) etagere(derniere); });
   function etagere(biblio: Histoire[]) {
+    derniere = biblio;
     const parues = biblio.filter((h) => !h.a_venir && !h.fermee);
     const fermees = biblio.filter((h) => h.fermee);
     const avenir = biblio.filter((h) => h.a_venir).sort((a, b) => a.date_sortie.localeCompare(b.date_sortie));
@@ -429,7 +453,10 @@ const reglages = JSON.stringify({ livres: LIVRES, base: u('/'), decors });
     $('me-nb').textContent = [parues.length ? `${parues.length} histoire${parues.length > 1 ? 's' : ''}` : '', fermees.length ? `${fermees.length} avec l’abonnement` : '', avenir.length ? `${avenir.length} à venir` : ''].filter(Boolean).join(' · ');
     const livre = (h: Histoire, i: number, fermee: boolean) =>
       `<li><button type="button" class="me-livre${fermee ? ' me-a-venir' : ''}${!fermee && i === 0 && nouveau ? ' me-nouveau' : ''}" style="--r:${ratio(h)}" data-slug="${h.slug}"${fermee ? ` aria-disabled="true" data-date="${texte(dateCourte(h.date_sortie))}"` : ''} aria-label="${texte(h.titre)}${fermee ? `, sortie le ${texte(date(h.date_sortie))}` : ''}">${couverture(h)}${fermee ? '<span class="me-ruban"></span>' : ''}</button></li>`;
-    $('me-etagere').innerHTML = parues.map((h, i) => livre(h, i, false)).join('') + fermees.map((h) => `<li><button type="button" class="me-livre me-fermee" style="--r:${ratio(h)}" data-slug="${h.slug}" aria-label="${texte(h.titre)}, avec l’abonnement">${couverture(h)}<span class="me-ruban"></span></button></li>`).join('') + avenir.map((h, i) => livre(h, i, true)).join('');
+    const livres = [...parues.map((h, i) => livre(h, i, false)), ...fermees.map((h) => `<li><button type="button" class="me-livre me-fermee" style="--r:${ratio(h)}" data-slug="${h.slug}" aria-label="${texte(h.titre)}, avec l’abonnement">${couverture(h)}<span class="me-ruban"></span></button></li>`), ...avenir.map((h, i) => livre(h, i, true))];
+    // Quatre livres par étage sur ordinateur, deux sur téléphone
+    const par = petit.matches ? 2 : 4;
+    $('me-etagere').innerHTML = Array.from({ length: Math.max(1, Math.ceil(livres.length / par)) }, (_, k) => `<div class="me-etage"><ul class="me-pose">${livres.slice(k * par, (k + 1) * par).join('')}</ul></div>`).join('');
     $('me-etagere').querySelectorAll<HTMLButtonElement>('.me-fermee').forEach((b) => (b.onclick = () => {
       $('me-offre-titre').textContent = biblio.find((x) => x.slug === b.dataset.slug)!.titre;
       ($('me-offre') as HTMLDialogElement).showModal();
@@ -446,8 +473,8 @@ const reglages = JSON.stringify({ livres: LIVRES, base: u('/'), decors });
       $('me-une-sur').textContent = recente ? (abonne ? 'L’histoire de la semaine' : 'Offerte pour toi') : 'Bientôt dans ta bibliothèque';
       const actions = $('me-une-actions');
       if (recente) {
-        const btn = [['lire', 'Lire'], audioDe(recente) && ['ecouter', 'Écouter'], ['voir', 'Tout voir']].filter(Boolean) as string[][];
-        actions.innerHTML = btn.map(([o, t], i) => `<button type="button" class="${i === 0 ? 'fort' : ''}" data-o="${o}">${t}</button>`).join('');
+        const btn = [['lire', 'Lire'], audioDe(recente) && ['ecouter', 'Écouter'], ['voir', 'Tout ce qui va avec']].filter(Boolean) as string[][];
+        actions.innerHTML = btn.map(([o, t], i) => `<button type="button" class="${['btn btn-plein', 'btn btn-soleil'][o === 'voir' ? 2 : i] ?? 'lien-bouton'}" data-o="${o}">${t}</button>`).join('');
         actions.querySelectorAll<HTMLButtonElement>('button').forEach((b) => (b.onclick = () => {
           if (b.dataset.o === 'ecouter') return ouvrirClemi(recente.slug);
           avecAge(recente, () => {
@@ -456,6 +483,9 @@ const reglages = JSON.stringify({ livres: LIVRES, base: u('/'), decors });
             lire(recente, recente.adaptations[p] ? p : Object.keys(recente.adaptations).sort()[0]);
           });
         }));
+        $('me-grand').hidden = false;
+        $('me-grand').setAttribute('aria-label', `Ouvrir ${recente.titre}`);
+        $('me-grand').onclick = () => avecAge(recente, () => ouvrirHistoire(recente));
       } else actions.innerHTML = `<span class="me-bientot">Sortie le ${texte(dateCourte(une.date_sortie))}</span>`;
     }
   }
@@ -486,7 +516,7 @@ const reglages = JSON.stringify({ livres: LIVRES, base: u('/'), decors });
     abonne = d.abonne;
 
     // Sans abonnement : l'espace reste ouvert, avec Ange offert
-    $('me-libre').hidden = abonne;
+    $('me-libre').hidden = $('me-libre-mot').hidden = abonne;
     $('me-entrer').hidden = $('me-garder').hidden = Boolean(d.email);
     if (!abonne) {
       const ventes = Date.now() >= new Date(`${site.ventesISO}+01:00`).getTime();
@@ -496,12 +526,13 @@ const reglages = JSON.stringify({ livres: LIVRES, base: u('/'), decors });
         : `Bienvenue ! Ange t’est offert en entier. Les abonnements ouvrent ${site.ventes}, avec une nouvelle histoire chaque semaine`;
     }
     // Visite sans compte : on retire seulement « Mon compte »
-    if (!d.email) document.querySelectorAll('[data-vue="compte"], .me-onglets').forEach((x) => x.remove());
+    if (!d.email) document.querySelectorAll('.me-compte, .me-onglets').forEach((x) => x.remove());
     const mesFormules = document.getElementById('me-formules');
     if (mesFormules) mesFormules.innerHTML = d.periodes.length
       ? d.periodes.map((p) => `<li>${texte(nomFormule(p.formule))} : depuis le ${date(p.debut)}${p.fin ? (new Date(p.fin) > new Date() ? `, jusqu’au ${date(p.fin)}` : `, terminée le ${date(p.fin)}`) : p.formule === 'famille-mois' ? ', sans engagement' : ', renouvelée chaque année'}</li>`).join('')
       : '<li>Aucune formule pour le moment</li>';
     etagere(d.bibliotheque);
+    if (d.email) $('me-garder').classList.remove('vue');
     montrer('biblio');
   }
 
@@ -525,7 +556,7 @@ const reglages = JSON.stringify({ livres: LIVRES, base: u('/'), decors });
     ].filter(Boolean).join('. ');
     bouton.disabled = false;
   };
-  $('me-clemi').onclick = () => ouvrirClemi();
+  $('me-clemi').onclick = $('me-ecouter-ici').onclick = () => ouvrirClemi();
   // Les liens des fichiers valent une heure : au retour sur une page restée ouverte, on les renouvelle
   let charge = Date.now();
   document.addEventListener('visibilitychange', async () => {
@@ -540,179 +571,219 @@ const reglages = JSON.stringify({ livres: LIVRES, base: u('/'), decors });
   });
   $('me-deconnexion').onclick = async () => { await sb?.auth.signOut(); location.replace(connexion); };
   majAge();
-  requestAnimationFrame(majPastille);
+  majVue();
   demarrer();
 </script>
 
-<style>
-  :global(body) { background: transparent; min-height: 100vh; }
-  :global(body.me-livre-ouvert) { overflow: hidden; }
-  /* ----- Barre du haut ----- */
-  .me-barre { position: sticky; top: 0; z-index: 20; display: flex; align-items: center; gap: 10px 14px; flex-wrap: wrap; padding: 12px clamp(16px, 3vw, 28px); }
-  .me-logo { text-decoration: none; background: rgba(251, 243, 227, 0.92); border-radius: 999px; padding: 4px 14px 4px 6px; display: inline-flex; box-shadow: 0 6px 16px -10px rgba(0, 0, 0, 0.5); }
-  .me-onglets:not([hidden]) { display: flex; gap: 6px; flex-wrap: wrap; }
-  .me-onglets button, :global(.me-ages button) { font: 800 0.9rem var(--f-label); border: 0; border-radius: 24px; padding: 9px 16px; background: rgba(255, 253, 247, 0.9); color: var(--encre); box-shadow: 0 4px 0 var(--beige); cursor: pointer; transition: transform 0.12s; }
-  .me-onglets button:hover, :global(.me-ages button:hover) { transform: translateY(-3px); }
-  .me-onglets button[aria-selected='true'], :global(.me-ages button[aria-pressed='true']) { background: var(--sapin); color: #fff; box-shadow: 0 4px 0 var(--soleil); }
-  .me-barre-droite { margin-left: auto; display: flex; align-items: center; gap: 10px; }
-  .me-pastille { display: flex; align-items: center; gap: 10px; border: 0; border-radius: 999px; padding: 4px 16px 4px 4px; background: rgba(255, 253, 247, 0.94); color: var(--encre); cursor: pointer; text-align: left; box-shadow: 0 6px 16px -8px rgba(0, 0, 0, 0.5); transition: transform 0.15s; }
-  .me-pastille:hover { transform: translateY(-2px); }
-  .me-pastille-vue { width: 34px; height: 34px; border-radius: 50%; background: var(--sapin) center / cover no-repeat; flex: 0 0 auto; }
-  .me-pastille-texte small { display: block; font: 800 0.66rem var(--f-label); letter-spacing: 0.08em; text-transform: uppercase; color: var(--gris); }
-  .me-pastille-texte b { font: 800 0.88rem var(--f-label); }
+<style is:global>
+  /* Tout est préfixé me- : styles globaux, car une partie du contenu est écrite par le script */
+  body.me-livre-ouvert { overflow: hidden; }
+  .me-scotch { position: absolute; top: -14px; left: 24px; width: 100px; height: 28px; background: rgba(247, 216, 115, 0.85); transform: rotate(-7deg); }
+  .me-intro { color: var(--gris); }
   .me-court { display: none; }
-  .me-rangee { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 12px 16px; }
-  .me-pied { display: flex; justify-content: center; gap: 10px; padding: 14px 0 calc(16px + env(safe-area-inset-bottom, 0px)); margin-top: -18px; }
-  .me-pied a { font: 800 0.85rem var(--f-label); color: var(--encre); background: rgba(255, 253, 247, 0.9); border-radius: 999px; padding: 8px 14px; text-decoration: none; }
-  .me-pour { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 6px; width: fit-content; padding: 6px 6px 6px 16px; background: rgba(251, 243, 227, 0.94); border-radius: 26px; font-weight: 700; }
-  .me-pour button, .me-age button { border: 0; border-radius: 999px; padding: 8px 14px; font: 800 0.88rem var(--f-label); background: var(--menthe); color: var(--encre); cursor: pointer; }
-  .me-pour button[aria-pressed='true'] { background: var(--sapin); color: #fff; }
-  .me-age { border: 0; border-radius: 26px; padding: 26px; width: min(420px, calc(100% - 32px)); box-sizing: border-box; background: var(--creme); color: var(--encre); text-align: center; box-shadow: 0 30px 80px rgba(0, 0, 0, 0.5); }
-  .me-age::backdrop { background: rgba(10, 20, 16, 0.55); }
-  .me-age h2 { margin: 0; } .me-age p { margin: 4px 0 18px; color: var(--gris); }
-  .me-age div { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-  .me-age button { padding: 18px 10px; font-size: 1.1rem; background: var(--sapin); color: #fff; }
-  .me-age a { display: grid; place-items: center; border-radius: 999px; padding: 14px 10px; font: 800 1rem var(--f-label); background: var(--sapin); color: #fff; text-decoration: none; }
-  .me-age button.me-doux { padding: 14px 10px; font-size: 1rem; background: var(--menthe); color: var(--encre); }
-  .me-entrer { font: 800 0.9rem var(--f-label); color: var(--encre); background: rgba(255, 253, 247, 0.92); border-radius: 24px; padding: 9px 16px; text-decoration: none; white-space: nowrap; }
-  .me-libre:not([hidden]) { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px 18px; width: fit-content; max-width: 1000px; margin: 0 auto; background: rgba(251, 243, 227, 0.94); border-radius: 22px; padding: 10px 14px 10px 20px; }
-  .me-libre p { margin: 0; font-weight: 600; flex: 0 1 auto; max-width: 620px; }
-  .me-garder { width: min(640px, 100%); box-sizing: border-box; margin: 12px auto 4px; background: rgba(251, 243, 227, 0.96); border-radius: 24px; padding: 20px 22px; text-align: center; }
-  .me-garder h2 { font-size: 1.35rem; margin: 0; } .me-garder p { margin: 4px 0 12px; }
-  .me-garder-ligne { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; }
-  .me-garder-ligne input { flex: 1 1 220px; min-width: 0; border: 2px solid var(--ligne); border-radius: 999px; padding: 11px 18px; font: 400 1rem var(--f-texte); background: #fff; color: var(--encre); }
-  .me-garder-case { display: flex; gap: 10px; justify-content: center; align-items: start; margin: 14px 0 8px; text-align: left; cursor: pointer; }
-  .me-garder-case input { width: 20px; height: 20px; flex: 0 0 auto; accent-color: var(--sapin); }
-  .me-garder .me-garder-mot { font-weight: 700; margin: 0; } .me-garder .me-garder-note { margin: 4px 0 0; font-size: 0.92rem; color: var(--gris); }
-  .me-piege { position: absolute; left: -9999px; }
-  :global(body[data-vue='compte']) .me-libre { display: none; }
+  .me-compte[hidden], .me-biblio[hidden], .me-coin[hidden], .me-garder[hidden] { display: none; }
 
-  /* ----- La scène : accueil en haut, étagère en bas ----- */
-  .me-scene { min-height: calc(100vh - 66px); display: flex; flex-direction: column; gap: 18px; padding: 20px clamp(16px, 3vw, 28px) 0; }
-  .me-accueil { display: flex; flex-direction: column; align-items: center; gap: 18px; text-align: center; }
-  .me-tete { padding: 6px 0; }
-  :global(html.a-decor) .me-tete .me-sur { text-shadow: 0 1px 2px rgba(0, 0, 0, 0.8), 0 0 14px rgba(0, 0, 0, 0.55); }
-  .me-sur { font: 800 0.8rem var(--f-label); letter-spacing: 0.22em; text-transform: uppercase; color: var(--sapin); margin: 0; }
-  .me-tete h1 { font-size: clamp(2.4rem, 6vw, 4rem); margin: 0.05em 0 0.15em; }
-  .me-samedi { display: inline-flex; align-items: center; gap: 12px; background: #fff; border-radius: 999px; padding: 6px 18px 6px 6px; font-weight: 700; box-shadow: 0 5px 0 var(--beige); margin: 0; }
-  .me-samedi b { background: var(--sapin); color: #fff; border-radius: 999px; padding: 8px 16px; font-family: var(--f-titre); white-space: nowrap; }
-  .me-une { width: min(400px, 100%); text-align: left; display: grid; grid-template-columns: 96px minmax(0, 1fr); gap: 14px; background: rgba(251, 243, 227, 0.92); backdrop-filter: blur(6px); border-radius: 22px; padding: 14px; box-shadow: 0 18px 40px -20px rgba(0, 0, 0, 0.6); }
-  .me-une img { width: 96px; height: auto; aspect-ratio: 4 / 5; object-fit: cover; border-radius: 4px 10px 10px 4px; box-shadow: 0 8px 16px -8px rgba(0, 0, 0, 0.6); }
-  .me-une small { font: 800 0.7rem var(--f-label); letter-spacing: 0.08em; text-transform: uppercase; color: #a8471f; }
-  .me-une h2 { font-size: 1.1rem; margin: 2px 0 10px; line-height: 1.2; }
-  .me-actions { display: flex; flex-wrap: wrap; gap: 6px; }
-  .me-actions :global(button) { border: 0; border-radius: 999px; padding: 7px 13px; font: 800 0.82rem var(--f-label); background: var(--menthe); color: var(--encre); cursor: pointer; }
-  .me-actions :global(button.fort) { background: var(--sapin); color: #fff; }
-  .me-actions :global(.me-bientot) { font: 800 0.85rem var(--f-label); color: var(--sapin); }
-  .me-etat, .me-note { background: rgba(251, 243, 227, 0.92); backdrop-filter: blur(3px); border-radius: 18px; padding: 12px 16px; margin: 0 auto; max-width: 1000px; font-weight: 600; text-align: center; }
-  .me-note { background: rgba(247, 216, 115, 0.94); }
-  .me-intro { color: var(--gris); margin: 0; }
+  /* ----- Barre du haut, comme le menu du site ----- */
+  .me-barre { position: relative; z-index: 20; background: var(--creme); }
+  .me-barre-in { display: flex; align-items: center; gap: 12px 26px; padding-block: 12px; }
+  .me-logo { text-decoration: none; }
+  .me-onglets:not([hidden]) { display: flex; gap: 4px; }
+  .me-onglets button, .me-lien { position: relative; z-index: 0; border: 0; background: none; cursor: pointer; padding: 8px 12px; font: 700 1rem var(--f-label); color: var(--encre); text-decoration: none; white-space: nowrap; }
+  .me-onglets button::after, .me-lien::after { content: ''; position: absolute; left: 12px; right: 12px; bottom: 4px; height: 6px; z-index: -1; background: var(--soleil); border-radius: 2px 6px 3px 5px; opacity: 0.8; transform: scaleX(0) rotate(-1deg); transform-origin: left; transition: transform 0.25s ease; }
+  .me-onglets button:hover::after, .me-lien:hover::after, .me-onglets button[aria-selected='true']::after { transform: scaleX(1) rotate(-1deg); }
+  .me-barre-droite { margin-left: auto; display: flex; align-items: center; gap: 8px; }
+  .me-guirlande { display: none; position: absolute; left: 0; right: 0; bottom: -14px; height: 18px; pointer-events: none;
+    background: radial-gradient(circle at 50% 60%, #f4c430 0 4px, transparent 5px) 0 0 / 120px 18px repeat-x, radial-gradient(circle at 50% 60%, #e2493b 0 4px, transparent 5px) 30px 0 / 120px 18px repeat-x, radial-gradient(circle at 50% 60%, #5fb0e8 0 4px, transparent 5px) 60px 0 / 120px 18px repeat-x, radial-gradient(circle at 50% 60%, #fffdf7 0 4px, transparent 5px) 90px 0 / 120px 18px repeat-x; }
+  .me-guirlande::before { content: ''; position: absolute; left: 0; right: 0; top: 4px; height: 8px; border-bottom: 1.5px solid rgba(36, 59, 50, 0.45); }
+  html[data-evt='noel'] .me-guirlande { display: block; }
 
-  /* ----- Étagère ----- */
-  .me-biblio { margin-top: auto; }
-  .me-etagere-titre { display: flex; justify-content: center; align-items: baseline; gap: 4px 14px; flex-wrap: wrap; margin: 0 8px 10px; color: #fff; text-shadow: 0 2px 10px rgba(0, 0, 0, 0.75); }
-  .me-etagere-titre h2 { color: inherit; font-size: clamp(1.8rem, 3.6vw, 2.6rem); margin: 0; }
-  .me-etagere-titre span { font: 700 clamp(1.4rem, 2.4vw, 1.8rem) var(--f-main); color: var(--soleil-doux); }
-  html:not(.a-decor) .me-etagere-titre { color: var(--encre); text-shadow: none; }
-  html:not(.a-decor) .me-etagere-titre span { color: var(--sapin); }
-  .me-rang { list-style: none; margin: 0; padding: 24px 16px 0; display: flex; justify-content: safe center; align-items: end; gap: clamp(18px, 2.4vw, 30px); overflow-x: auto; scrollbar-width: none; }
-  .me-rang::-webkit-scrollbar { display: none; }
-  .me-meuble { display: flex; align-items: end; }
-  .me-meuble .me-rang { flex: 1; min-width: 0; }
-  .me-clemi { position: relative; flex: 0 0 clamp(128px, 17vw, 236px); aspect-ratio: 577 / 436; border: 0; padding: 0; margin: 0 6px -6px; background: none; cursor: pointer; transition: transform 0.2s; }
-  .me-clemi:hover, .me-clemi:focus-visible { transform: translateY(-6px); }
+  /* ----- L'accueil ----- */
+  .me-accueil { padding-block: clamp(36px, 5vw, 64px) clamp(110px, 13vw, 170px); }
+  body[data-vue='compte'] .me-accueil { display: none; }
+  .me-accueil-in { display: grid; grid-template-columns: 1.1fr 0.9fr; gap: clamp(32px, 6vw, 80px); align-items: center; }
+  .me-tete { display: grid; gap: 14px; justify-items: start; }
+  .me-mot { font-size: 1.15rem; color: var(--gris); max-width: 34em; }
+  .me-mot[hidden], .me-etat[hidden] { display: none; }
+  .me-etat { font-weight: 600; }
+  .me-une:not([hidden]) { display: grid; gap: 10px; margin-top: 10px; }
+  .me-une h2 { font-size: clamp(1.5rem, 2.8vw, 2.1rem); max-width: 18em; text-wrap: balance; }
+  .me-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 18px; margin-top: 8px; }
+  .me-actions .lien-bouton { margin: 0; }
+  .me-bientot { font: 700 1.6rem/1 var(--f-main); color: var(--sapin); }
+  .me-pour { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin-top: 14px; padding-top: 16px; border-top: 2px dashed var(--beige); }
+  .me-pour button, .me-ages button { border: 2px solid var(--sapin); border-radius: var(--trait); padding: 5px 16px; font: 800 0.95rem var(--f-label); background: transparent; color: var(--sapin); cursor: pointer; }
+  .me-pour button[aria-pressed='true'], .me-ages button[aria-pressed='true'] { background: var(--sapin); color: #fff; }
+
+  .me-table { position: relative; min-height: 440px; display: grid; place-items: center; }
+  .me-grand { position: relative; display: block; width: min(300px, 62vw); aspect-ratio: 4 / 5; padding: 0; border: 0; background: none; cursor: pointer; rotate: 3deg; margin: 0 0 30px 130px; transition: rotate 0.3s, translate 0.3s; }
+  .me-grand[hidden] { display: none; }
+  .me-grand:hover { rotate: 0deg; translate: 0 -6px; }
+  .me-grand::before { content: ''; position: absolute; inset: 4px -9px -7px 4px; border-radius: 3px 14px 14px 3px; background: repeating-linear-gradient(90deg, #fffaf0 0 2px, #e5d7b6 2px 3px); box-shadow: 0 18px 34px rgba(36, 59, 50, 0.3); }
+  .me-grand span { position: absolute; inset: 0; overflow: hidden; border-radius: 3px 14px 14px 3px; background: var(--sapin); }
+  .me-grand span::after { content: ''; position: absolute; inset: 0; box-shadow: inset 14px 0 0 rgba(0, 0, 0, 0.2); border-radius: inherit; }
+  .me-grand img { width: 100%; height: 100%; object-fit: cover; }
+  .me-grand i { position: absolute; top: -8px; right: 30px; width: 18px; height: 70px; background: var(--soleil); clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 80%, 0 100%); }
+  .me-photo { position: absolute; left: 0; bottom: 0; width: min(210px, 48vw); margin: 0; background: #fff; padding: 9px 9px 0; box-shadow: 0 7px 0 var(--sapin); transform: rotate(-5deg); }
+  .me-photo img { width: 100%; height: auto; aspect-ratio: 1; object-fit: cover; object-position: 48% 50%; }
+  .me-photo figcaption { font-size: 1.35rem; text-align: center; padding: 8px 0 10px; color: var(--encre); }
+  .me-photo .me-scotch { width: 76px; height: 22px; top: -11px; left: 60px; }
+
+  /* ----- La bibliothèque : le meuble illustré du site, en étages ----- */
+  .me-biblio { --mur: #29563f; background: var(--mur); color: var(--creme); padding-block: clamp(40px, 5vw, 64px) clamp(96px, 10vw, 140px); }
+  .me-biblio h2 { color: #fff; }
+  .me-biblio .surtitre-main, .me-biblio .main { color: var(--soleil); }
+  .me-biblio-tete { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: 14px 32px; }
+  .me-biblio-tete > div { display: grid; gap: 8px; }
+  .me-samedi { display: grid; background: var(--soleil-doux); color: var(--encre); padding: 8px 20px 10px; transform: rotate(1.5deg); font-weight: 600; line-height: 1.3; }
+  .me-biblio .me-samedi .main { color: var(--encre); }
+  .me-meuble { container-type: inline-size; margin-top: 6px; }
+  .me-corniche { display: none; }
+  .me-etage { position: relative; aspect-ratio: 1760 / 339; background: url(/img/meuble-etage.webp) center / 100% 100% no-repeat; --bas: 18%; }
+  #me-etagere .me-etage:first-child { aspect-ratio: 1760 / 574; background-image: url(/img/meuble-haut.webp); --bas: 6%; }
+  .me-etage-bas { aspect-ratio: 1760 / 437; background-image: url(/img/meuble-bas.webp); --bas: 37%; }
+  .me-pose { position: absolute; left: 25%; right: 13%; bottom: var(--bas); list-style: none; margin: 0; padding: 0; display: flex; justify-content: flex-start; align-items: flex-end; gap: 4cqw; }
+  .me-pose li { display: flex; }
+  .me-livre { position: relative; display: block; height: 13.2cqw; aspect-ratio: 1 / var(--r, 1.3); border: 0; padding: 0; background: none; cursor: pointer; border-radius: 3px 9px 9px 3px; transition: transform 0.25s; container-type: size; font: inherit; }
+  .me-livre img { width: 100%; height: 100%; object-fit: cover; border-radius: inherit; filter: drop-shadow(0 5px 6px rgba(0, 0, 0, 0.35)); }
+  .me-livre:not(.me-a-venir):hover, .me-livre:not(.me-a-venir):focus-visible { transform: translateY(-8px) rotate(-3deg); }
+  .me-livre-t { position: absolute; left: 7%; right: 5%; top: 6%; min-height: 27%; display: grid; place-items: center; text-align: center; text-wrap: balance; font: 700 clamp(11px, 10.5cqw, 17px)/1.1 var(--f-titre); color: var(--encre); background: var(--creme-carte); padding: 3px 4px; border-radius: 2px; }
+  .me-livre-uni { position: absolute; inset: 0; border-radius: inherit; display: grid; align-content: end; padding: 12px; color: #fff; text-align: left; background: #3f8266; box-shadow: inset 8px 0 0 rgba(0, 0, 0, 0.2); }
+  .me-livre-uni strong { font: 700 11cqw/1.15 var(--f-titre); }
+  /* Les étiquettes : des bouts de papier écrits à la main */
+  .me-nouveau::before, .me-fermee::after, .me-a-venir::after { position: absolute; z-index: 1; width: max-content; background: var(--soleil-doux); color: var(--encre); font: 700 1.2rem/1 var(--f-main); padding: 5px 10px 4px; }
+  .me-nouveau::before { content: 'Nouveau'; top: -14px; right: -18px; transform: rotate(8deg); }
+  .me-fermee::after { content: 'Avec l’abonnement'; left: 50%; bottom: 8%; transform: translateX(-50%) rotate(-3deg); }
+  .me-a-venir::after { content: attr(data-date); left: 50%; bottom: 8%; transform: translateX(-50%) rotate(2deg); background: var(--creme-carte); }
+  .me-a-venir { cursor: default; }
+  .me-a-venir img, .me-a-venir .me-livre-uni { filter: grayscale(0.4) brightness(0.8); }
+  .me-ruban { position: absolute; left: 0; right: 0; top: 52%; height: 8px; background: #e2493b; }
+  .me-etage-bas .me-pose { left: 13%; right: auto; }
+  .me-clemi { position: relative; height: 14.6cqw; aspect-ratio: 577 / 436; border: 0; padding: 0; background: none; cursor: pointer; transition: transform 0.2s; }
+  .me-clemi:hover, .me-clemi:focus-visible { transform: translateY(-4px); }
   .me-clemi img { position: absolute; inset: 0; width: 100%; height: 100%; }
-  .me-clemi span { position: absolute; left: 50%; bottom: calc(100% + 4px); transform: translateX(-50%); width: max-content; max-width: 100%; box-sizing: border-box; padding: 5px 12px; border-radius: 16px; background: var(--soleil); color: var(--encre); font: 800 0.78rem/1.2 var(--f-label); }
-  .me-planche { height: 18px; border-radius: 6px 6px 0 0; background: linear-gradient(#b07a4f, #8a5d36); box-shadow: inset 0 2px 0 #c99a62, 0 10px 24px rgba(0, 0, 0, 0.45); }
-  :global(.me-livre) { position: relative; display: block; width: clamp(130px, 15vw, 190px); aspect-ratio: 1 / var(--r, 1.3); border: 0; padding: 0; background: none; cursor: pointer; border-radius: 3px 9px 9px 3px; transition: transform 0.2s; container-type: inline-size; font: inherit; }
-  :global(.me-livre img) { width: 100%; height: 100%; object-fit: cover; display: block; border-radius: inherit; box-shadow: inset 8px 0 0 rgba(0, 0, 0, 0.2), 0 12px 20px -8px rgba(0, 0, 0, 0.7); }
-  :global(.me-livre:not(.me-a-venir):hover), :global(.me-livre:not(.me-a-venir):focus-visible) { transform: translateY(-10px) rotate(-2deg); }
-  :global(.me-livre-t) { position: absolute; display: grid; place-items: center; text-align: center; font: 700 9cqw/1.05 var(--f-titre); color: var(--encre); padding: 0 3%; }
-  :global(.me-livre-uni) { position: absolute; inset: 0; border-radius: inherit; display: grid; align-content: end; padding: 12px; color: #fff; text-align: left; background: linear-gradient(160deg, #3f8266, #2d6a4f); box-shadow: inset 8px 0 0 rgba(0, 0, 0, 0.2), 0 12px 20px -8px rgba(0, 0, 0, 0.7); }
-  :global(.me-livre-uni strong) { font: 700 11cqw/1.15 var(--f-titre); }
-  :global(.me-nouveau)::before { content: 'Nouveau'; position: absolute; top: -12px; right: -10px; z-index: 1; background: var(--soleil); color: var(--encre); font: 800 0.7rem var(--f-label); padding: 4px 9px; border-radius: 999px; transform: rotate(8deg); }
-  :global(.me-a-venir) { cursor: default; }
-  :global(.me-a-venir img), :global(.me-a-venir .me-livre-uni) { filter: grayscale(0.5) brightness(0.75); }
-  :global(.me-fermee img), :global(.me-fermee .me-livre-uni) { filter: brightness(0.82); }
-  :global(.me-fermee)::after { content: 'Avec l’abonnement'; position: absolute; left: 50%; bottom: 9%; transform: translateX(-50%); width: max-content; max-width: 104%; text-align: center; background: var(--soleil); color: var(--encre); font: 800 0.78rem/1.2 var(--f-label); padding: 5px 11px; border-radius: 999px; }
-  :global(.me-a-venir)::after { content: attr(data-date); position: absolute; left: 50%; bottom: 9%; transform: translateX(-50%); width: max-content; max-width: 112%; text-align: center; background: rgba(255, 253, 247, 0.95); color: var(--encre); font: 800 0.8rem/1.2 var(--f-label); padding: 5px 11px; border-radius: 999px; }
-  :global(.me-ruban) { position: absolute; left: 0; right: 0; top: 56%; height: 9px; background: #e2493b; box-shadow: 0 1px 0 rgba(0, 0, 0, 0.25); }
+  .me-clemi span { position: absolute; left: calc(100% + 14px); top: 34%; width: 7em; text-align: left; font-size: 1.7rem; }
+  .me-libre { text-align: center; }
+
+  /* ----- Le coin d'écoute ----- */
+  .me-coin { padding-block: clamp(44px, 6vw, 80px) clamp(90px, 10vw, 130px); }
+  .me-coin-in { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(32px, 6vw, 80px); align-items: center; }
+  .me-coin-texte { display: grid; gap: 14px; justify-items: start; }
+  .me-coin-texte h2 { text-wrap: balance; }
+  .me-vues { list-style: none; margin: 6px 0; padding: 0; width: 100%; display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px 14px; }
+  .me-vues li:nth-child(odd) { rotate: -1.2deg; } .me-vues li:nth-child(even) { rotate: 1deg; }
+  .me-vues button { all: unset; box-sizing: border-box; cursor: pointer; display: block; width: 100%; height: 100%; background: #fff; padding: 6px 6px 0; box-shadow: 0 5px 0 var(--beige); transition: transform 0.18s; }
+  .me-vues button:hover { transform: translateY(-3px); }
+  .me-vues button:focus-visible { outline: 3px solid var(--soleil); outline-offset: 3px; }
+  .me-vues button[aria-pressed='true'] { box-shadow: 0 5px 0 var(--soleil), 0 0 0 3px var(--soleil); }
+  .me-vues b { display: block; padding: 6px 2px 8px; text-align: center; font: 700 1.2rem/1 var(--f-main); }
+  .me-porte-vue { display: block; aspect-ratio: 16 / 10; background: var(--sapin-fonce) center / cover no-repeat; }
+
+  /* ----- Le mail facultatif ----- */
+  .me-garder { padding-block: clamp(40px, 5vw, 64px) clamp(48px, 6vw, 80px); }
+  .me-garder:not([hidden]) ~ .pied { background: var(--beige); }
+  .me-garder-in { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(28px, 6vw, 72px); align-items: center; }
+  .me-garder-in > div { display: grid; gap: 12px; }
+  .me-garder-ligne { display: grid; gap: 8px; }
+  .formulaire .me-garder-case { display: flex; gap: 10px; align-items: start; font: 400 1rem/1.4 var(--f-texte); cursor: pointer; }
+  .me-garder-case input { width: 20px; height: 20px; flex: 0 0 auto; accent-color: var(--sapin); }
+  .me-garder-mot { font-weight: 700; } .me-garder-note { font-size: 0.92rem; color: var(--gris); }
+  .me-piege { position: absolute; left: -9999px; }
 
   /* ----- Mon compte ----- */
-  .me-compte { width: min(640px, 100%); margin: 0 auto 40px; background: rgba(251, 243, 227, 0.94); backdrop-filter: blur(4px); border-radius: 26px; padding: 26px; box-shadow: 0 10px 30px rgba(36, 59, 50, 0.12); }
-  .me-compte h2 { margin-top: 0; }
-  :global(body[data-vue='compte']) .me-accueil { display: none; }
-  .me-compte + .me-pied { margin-top: 0; }
-  .me-bloc { margin-bottom: 20px; background: #fff; border-radius: 20px; padding: 16px 18px; }
-  .me-liste { padding-left: 1.2em; }
+  .me-compte { padding-block: clamp(36px, 5vw, 64px) clamp(110px, 13vw, 170px); }
+  .me-compte .conteneur { display: grid; gap: 14px; justify-items: start; }
+  .me-blocs { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 28px 26px; margin: 18px 0 14px; width: 100%; }
+  .me-bloc { display: grid; gap: 10px; align-content: start; background: var(--creme-carte) linear-gradient(90deg, rgba(36, 59, 50, 0.16) 0 9px, rgba(36, 59, 50, 0.05) 9px 14px, transparent 14px); border-radius: 3px 16px 16px 3px; box-shadow: 0 8px 0 var(--soleil); padding: 24px 24px 26px 32px; overflow-wrap: anywhere; }
+  .me-bloc:nth-child(odd) { transform: rotate(-0.8deg); } .me-bloc:nth-child(2) { transform: rotate(0.7deg); }
+  .me-bloc #me-paiement:not([hidden]) { display: grid; gap: 14px; justify-items: start; }
+  .me-liste { padding-left: 1.1em; margin: 0; }
+  .me-note { color: var(--gris); max-width: 46em; }
 
-  /* ----- Tiroir des décors ----- */
-  .me-tiroir { position: fixed; left: 0; right: 0; bottom: 0; z-index: 30; background: rgba(251, 243, 227, 0.97); border-radius: 26px 26px 0 0; padding: 18px clamp(16px, 3vw, 28px) calc(20px + env(safe-area-inset-bottom, 0px)); transform: translateY(105%); transition: transform 0.45s cubic-bezier(0.3, 1.2, 0.5, 1); box-shadow: 0 -20px 40px -20px rgba(0, 0, 0, 0.5); }
-  .me-tiroir.ouvert { transform: none; }
-  .me-tiroir-tete { display: flex; justify-content: space-between; align-items: start; gap: 12px; margin-bottom: 14px; }
-  .me-tiroir h2 { font-size: clamp(1.25rem, 3vw, 1.6rem); margin: 0; }
-  .me-tiroir p { color: var(--gris); margin: 2px 0 0; font-size: 0.95rem; }
-  .me-fermer { flex: 0 0 auto; width: 42px; height: 42px; border: 0; border-radius: 50%; background: var(--menthe); color: var(--encre); font: 800 1.4rem/1 var(--f-label); cursor: pointer; }
-  .me-portes { list-style: none; margin: 0; padding: 4px 2px 10px; display: flex; gap: 14px; overflow-x: auto; scroll-snap-type: x mandatory; }
-  .me-portes li { flex: 0 0 clamp(150px, 18vw, 190px); scroll-snap-align: start; }
-  .me-tiroir.ouvert .me-portes li { animation: me-entre 0.6s cubic-bezier(0.3, 1.5, 0.5, 1) both calc(var(--i) * 0.05s); }
-  @keyframes me-entre { from { opacity: 0; transform: translateY(30px) scale(0.92); } }
-  .me-porte { all: unset; cursor: pointer; display: block; width: 100%; border-radius: 18px; overflow: hidden; background: #fff; box-shadow: 0 6px 0 var(--beige); transition: transform 0.18s; }
-  .me-porte:hover { transform: translateY(-5px); }
-  .me-porte:focus-visible { outline: 3px solid var(--soleil); outline-offset: 3px; }
-  .me-porte[aria-pressed='true'] { box-shadow: 0 0 0 4px var(--soleil), 0 6px 0 var(--beige); }
-  .me-porte b { display: block; padding: 9px 12px 11px; font: 700 0.95rem/1.2 var(--f-titre); color: var(--encre); }
-  .me-porte-vue { display: block; aspect-ratio: 16 / 9; background: #2a3a30 center / cover no-repeat; }
-
-  /* ----- L'histoire ouverte ----- */
-  .me-voile { position: fixed; inset: 0; z-index: 40; background: rgba(10, 20, 16, 0.45); opacity: 0; pointer-events: none; transition: opacity 0.3s; }
+  /* ----- L'histoire ouverte : un grand carnet ----- */
+  .me-voile { position: fixed; inset: 0; z-index: 51; background: rgba(23, 48, 37, 0.7); opacity: 0; pointer-events: none; transition: opacity 0.3s; }
   .me-voile.vu { opacity: 1; pointer-events: auto; }
-  .me-histoire { position: fixed; top: 12px; right: 12px; bottom: 12px; z-index: 41; width: min(620px, calc(100% - 24px)); background: var(--creme-carte); border-radius: 22px; overflow: hidden; display: flex; flex-direction: column; transform: translateX(110%); visibility: hidden; transition: transform 0.45s cubic-bezier(0.3, 1.1, 0.5, 1), visibility 0s 0.45s; box-shadow: -20px 0 50px -20px rgba(0, 0, 0, 0.6); }
-  .me-histoire.ouvert { transform: none; visibility: visible; transition: transform 0.45s cubic-bezier(0.3, 1.1, 0.5, 1); }
-  .me-h-image { position: relative; flex: 0 0 auto; min-height: 170px; display: flex; align-items: end; padding: 64px 70px 14px 20px; background: var(--sapin-fonce) center / cover no-repeat; }
-  .me-h-image::after { content: ''; position: absolute; inset: 0; background: linear-gradient(transparent 25%, rgba(20, 48, 31, 0.92)); }
-  .me-h-image .me-fermer { position: absolute; top: 12px; right: 12px; z-index: 1; background: rgba(255, 253, 247, 0.94); }
-  .me-h-titre { position: relative; z-index: 1; color: #fff; }
-  .me-h-titre small { font: 800 0.7rem var(--f-label); letter-spacing: 0.1em; text-transform: uppercase; color: var(--soleil-doux); }
-  .me-h-titre h2 { color: #fff; font-size: clamp(1.2rem, 3vw, 1.5rem); margin: 2px 0 0; }
-  .me-ages { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; padding: 0 0 14px; font: 700 0.9rem var(--f-label); color: var(--gris); }
-  .me-ages :global(button) { padding: 6px 13px; font-size: 0.82rem; box-shadow: 0 3px 0 var(--beige); }
-  .me-h-corps { flex: 1; overflow-y: auto; padding: 18px 20px 24px; overscroll-behavior: contain; }
-  .me-h-portes { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-  .me-h-portes button { border: 0; border-radius: 18px; padding: 15px 16px; text-align: left; background: var(--menthe); color: var(--encre); cursor: pointer; box-shadow: 0 4px 0 var(--beige); transition: transform 0.15s; }
-  .me-h-portes button:hover { transform: translateY(-3px); }
+  .me-histoire { position: fixed; inset: 0; margin: auto; z-index: 52; width: min(1040px, calc(100% - 40px)); height: min(760px, calc(100% - 40px)); background: var(--creme) linear-gradient(90deg, rgba(36, 59, 50, 0.16) 0 12px, rgba(36, 59, 50, 0.05) 12px 18px, transparent 18px); border-radius: 3px 18px 18px 3px; box-shadow: 0 12px 0 var(--soleil); transform: translateY(40px) rotate(-1.5deg); opacity: 0; visibility: hidden; transition: transform 0.4s cubic-bezier(0.3, 1.3, 0.5, 1), opacity 0.25s, visibility 0s 0.4s; }
+  .me-histoire.ouvert { transform: none; opacity: 1; visibility: visible; transition: transform 0.4s cubic-bezier(0.3, 1.3, 0.5, 1), opacity 0.25s; }
+  .me-fermer { position: absolute; z-index: 3; top: 14px; right: 14px; width: 46px; height: 46px; border: 0; border-radius: var(--trait); background: var(--soleil); color: var(--encre); font: 800 1.5rem/1 var(--f-label); cursor: pointer; }
+  .me-h-corps { height: 100%; overflow-y: auto; overscroll-behavior: contain; display: grid; grid-template-columns: 290px minmax(0, 1fr); gap: 44px; padding: 44px 44px 44px 58px; }
+  .me-h-cote { position: sticky; top: 0; align-self: start; display: grid; gap: 10px; justify-items: start; }
+  .me-h-couv { position: relative; display: block; width: 200px; margin: 0 0 16px 6px; rotate: -3deg; }
+  .me-h-couv[hidden] { display: none; }
+  .me-h-couv::before { content: ''; position: absolute; inset: 4px -7px -6px 4px; border-radius: 3px 12px 12px 3px; background: repeating-linear-gradient(90deg, #fffaf0 0 2px, #e5d7b6 2px 3px); box-shadow: 0 12px 22px rgba(36, 59, 50, 0.28); }
+  .me-h-couv img { position: relative; width: 100%; border-radius: 3px 12px 12px 3px; }
+  .me-h-cote h2 { font-size: 1.6rem; text-wrap: balance; }
+  .me-ages { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; font-weight: 600; color: var(--gris); }
+  .me-ages button { padding: 4px 13px; font-size: 0.88rem; }
+  .me-h-suite { padding-top: 10px; display: grid; gap: 34px; align-content: start; }
+  .me-h-portes { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; padding-right: 46px; }
+  .me-h-portes button { display: grid; grid-template-columns: auto 1fr; column-gap: 14px; align-items: center; border: 2px solid var(--sapin); border-radius: var(--trait); padding: 14px 20px; text-align: left; background: var(--creme-carte); color: var(--encre); cursor: pointer; transition: transform 0.15s, background-color 0.15s; }
+  .me-h-portes button:nth-child(even) { border-radius: var(--trait-2); }
+  .me-h-portes button:hover { transform: translateY(-2px) rotate(-1deg); background: var(--menthe); }
   .me-h-portes button[hidden] { display: none; }
-  .me-h-portes button:first-child { background: var(--sapin); color: #fff; }
-  .me-h-portes b { display: block; font: 700 1.2rem var(--f-titre); }
-  .me-h-portes span { font: 400 0.95rem/1.3 var(--f-texte); }
-  #me-h-video, #me-h-activites-bloc { margin-top: 18px; outline: none; }
-  .me-h-corps h3 { font-size: 1.15rem; margin: 0; }
-  .me-h-ligne { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; }
-  .me-zip { border: 0; border-radius: 999px; padding: 9px 16px; font: 800 0.86rem var(--f-label); background: var(--soleil); color: var(--encre); cursor: pointer; }
-  .me-zip:disabled { opacity: 0.6; }
-  #me-h-zip-mot { margin: 6px 0 12px; } #me-h-bonus-bloc { margin-top: 18px; } #me-h-bonus-bloc h3 { margin-bottom: 10px; }
-  .me-seance { background: #fff; border: 2px solid var(--ligne); border-radius: 18px; padding: 16px; margin-bottom: 16px; }
-  .me-seance ol { list-style: none; margin: 10px 0 0; padding: 0; display: grid; gap: 10px; }
-  .me-seance li { display: grid; grid-template-columns: auto 1fr auto; gap: 12px; align-items: center; }
-  .me-seance li b { background: var(--soleil-doux); border-radius: 999px; padding: 5px 11px; font: 800 0.82rem var(--f-label); white-space: nowrap; }
-  .me-seance li button { border: 0; border-radius: 999px; padding: 8px 13px; font: 800 0.82rem var(--f-label); background: var(--sapin); color: #fff; cursor: pointer; }
-  .me-activites { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 8px; }
-  .me-activites :global(li button) { width: 100%; height: 100%; border: 2px solid var(--ligne); background: #fff; border-radius: 14px; padding: 10px 12px; display: flex; justify-content: space-between; align-items: center; gap: 10px; text-align: left; font: 700 1rem var(--f-texte); color: var(--encre); cursor: pointer; }
-  .me-activites :global(li button:hover) { border-color: var(--sapin); }
-  .me-activites :global(li span) { font: 800 0.68rem var(--f-label); color: #a8471f; text-transform: uppercase; letter-spacing: 0.05em; text-align: right; }
-  .me-video { position: relative; aspect-ratio: 16 / 9; }
-  .me-video :global(iframe) { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; border-radius: 16px; }
+  .me-h-portes svg { grid-row: span 2; color: var(--sapin); }
+  .me-h-portes button:first-child { background: var(--sapin); color: #fff; } .me-h-portes button:first-child svg { color: var(--soleil); }
+  .me-h-portes b { font: 600 1.3rem/1.2 var(--f-titre); }
+  .me-h-portes span { font: 400 0.98rem/1.3 var(--f-texte); }
+  #me-h-activites-bloc { outline: none; scroll-margin-top: 20px; }
+  .me-h-ligne { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; }
+  .me-h-ligne h3, .me-seance h3, #me-h-bonus-bloc h3 { font-size: 1.5rem; }
+  .me-zip { padding: 9px 20px; font-size: 0.92rem; } .me-zip:disabled { opacity: 0.6; }
+  #me-h-zip-mot { margin: 6px 0 14px; } #me-h-bonus-bloc { margin-top: 26px; } #me-h-bonus-bloc h3 { margin-bottom: 8px; }
+  /* La liste des activités, comme sur une page de cahier */
+  .me-activites { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: 1fr 1fr; column-gap: 34px; }
+  .me-activites li { border-bottom: 1.5px solid rgba(45, 106, 79, 0.28); }
+  .me-activites li button { width: 100%; min-height: 54px; border: 0; background: none; padding: 9px 2px; display: flex; justify-content: space-between; align-items: center; gap: 12px; text-align: left; font: 600 1.05rem/1.3 var(--f-texte); color: var(--encre); cursor: pointer; }
+  .me-activites li button:hover { background: rgba(247, 216, 115, 0.4); }
+  .me-activites li b { font-weight: 600; }
+  .me-activites li span { flex: 0 0 auto; max-width: 45%; font: 700 1.2rem/1 var(--f-main); color: var(--sapin); text-align: right; }
+  .me-seance { background: var(--soleil-doux); padding: 20px 24px 24px; margin-right: 46px; transform: rotate(-0.6deg); }
+  .me-seance[hidden] { display: none; }
+  .me-seance ol { list-style: none; margin: 12px 0 0; padding: 0; display: grid; gap: 10px; }
+  .me-seance li { display: grid; grid-template-columns: 4em 1fr auto; gap: 12px; align-items: center; }
+  .me-seance li b { font: 700 1.5rem/1 var(--f-main); }
+  .me-seance li button { border: 0; border-radius: var(--trait); padding: 8px 16px; font: 800 0.86rem var(--f-label); background: var(--sapin); color: #fff; cursor: pointer; }
+  .me-video { position: relative; aspect-ratio: 16 / 9; background: #fff; border: 10px solid #fff; box-shadow: 0 8px 0 var(--sapin); margin-bottom: 20px; }
+  .me-video iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+
+  /* ----- Les petits mots (âge, abonnement) ----- */
+  .me-age { border: 0; border-radius: 3px 16px 16px 3px; padding: 30px 30px 32px 40px; width: min(460px, calc(100% - 32px)); background: var(--creme-carte) linear-gradient(90deg, rgba(36, 59, 50, 0.16) 0 9px, rgba(36, 59, 50, 0.05) 9px 14px, transparent 14px); color: var(--encre); box-shadow: 0 10px 0 var(--soleil); overflow: visible; }
+  .me-age[open] { transform: rotate(-1deg); }
+  .me-age::backdrop { background: rgba(23, 48, 37, 0.7); }
+  .me-age h2 { margin: 6px 0 8px; font-size: 1.8rem; }
+  .me-age div { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 20px; }
 
   @media (max-width: 760px) {
-    /* Le menu tient sur une ligne et défile avec la page : il ne mange plus le haut de l'écran */
-    .me-barre { position: static; flex-wrap: nowrap; gap: 8px; padding: 10px 12px; }
-    .me-logo { padding: 4px; flex: 0 0 auto; } .me-logo :global(.logo-mots) { display: none; }
-    .me-long, .me-pastille-texte { display: none; } .me-court { display: inline; }
-    .me-onglets:not([hidden]) { flex-wrap: nowrap; } .me-onglets button { padding: 9px 12px; font-size: 0.84rem; }
-    .me-barre-droite { gap: 6px; }
-    .me-pastille { padding: 4px; }
-    .me-seance li { grid-template-columns: auto 1fr; } .me-seance li button { grid-column: 2; justify-self: start; }
-    .me-histoire { top: 0; right: 0; bottom: 0; width: 100%; border-radius: 0; }
+    .me-long, .me-site { display: none; } .me-court { display: inline; }
+    .me-logo .logo-mots { display: none; }
+    .me-barre-in { gap: 8px; padding-block: 8px; } .me-onglets button, .me-lien { padding: 8px; font-size: 0.95rem; } .me-onglets button::after, .me-lien::after { left: 8px; right: 8px; }
+    .me-accueil-in, .me-coin-in, .me-garder-in { grid-template-columns: 1fr; }
+    .me-accueil { padding-top: 34px; }
+    .me-table { min-height: 0; }
+    .me-grand { width: 54vw; margin: 0 0 56px 26vw; }
+    .me-photo { width: 40vw; }
+    /* Le meuble du téléphone : deux livres par étage, d'un bord à l'autre */
+    .me-meuble { margin-inline: -16px; }
+    .me-corniche { display: block; aspect-ratio: 810 / 250; background: url(/img/meuble-haut-tel.webp) center / 100% 100%; margin-bottom: -1px; }
+    .me-etage, #me-etagere .me-etage:first-child { aspect-ratio: 810 / 394; background-image: url(/img/meuble-etage-tel.webp); --bas: 6.5%; margin-bottom: -1px; }
+    .me-etage-bas { aspect-ratio: 810 / 387; background-image: url(/img/meuble-bas-tel.webp); --bas: 15%; }
+    .me-pose { left: 16%; right: 16%; justify-content: space-evenly; gap: 5cqw; }
+    .me-livre { height: 40cqw; }
+    .me-fermee::after, .me-a-venir::after { font-size: 1.1rem; padding-inline: 7px; }
+    .me-etage-bas .me-pose { left: 16%; right: 16%; justify-content: center; }
+    .me-clemi { height: 30cqw; }
+    .me-clemi span { left: 50%; top: auto; bottom: calc(-15cqw - 20px); translate: -50% 0; width: max-content; }
+    .me-meuble { margin-bottom: 64px; }
+    #me-nb { font-size: 1.4rem; }
+    .me-vues { gap: 14px 10px; } .me-vues b { font-size: 1.05rem; }
+    .me-histoire { width: 100%; height: 100%; border-radius: 0; box-shadow: none; }
+    .me-h-corps { grid-template-columns: 1fr; gap: 26px; padding: 26px 18px 40px 32px; }
+    .me-h-cote { position: relative; grid-template-columns: 104px 1fr; column-gap: 18px; align-items: start; padding-right: 0; }
+    .me-h-couv { width: 96px; margin: 0; grid-row: span 3; }
+    .me-h-cote p { padding-right: 44px; min-height: 1em; } .me-h-cote h2 { font-size: 1.3rem; }
+    .me-h-suite { padding-top: 0; }
+    .me-h-portes { padding: 0; gap: 12px; } .me-h-portes button { grid-template-columns: 1fr; padding: 12px 14px; gap: 2px; } .me-h-portes svg { grid-row: auto; }
+    .me-activites { grid-template-columns: 1fr; }
+    .me-seance { margin: 0; padding: 18px; } .me-seance li { grid-template-columns: 3.4em 1fr; } .me-seance li button { grid-column: 2; justify-self: start; }
   }
-  @media (prefers-reduced-motion: reduce) { .me-scene *, :global(.me-livre), .me-tiroir, .me-histoire, .me-portes li { animation: none !important; transition: none !important; } }
+  @media (min-width: 761px) and (max-width: 980px) { .me-h-corps { grid-template-columns: 200px minmax(0, 1fr); gap: 28px; padding: 36px 28px 36px 42px; } .me-h-couv { width: 150px; } .me-activites { grid-template-columns: 1fr; } }
 </style>

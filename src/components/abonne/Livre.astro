@@ -25,8 +25,8 @@
   #livre.ouvert { visibility: visible; opacity: 1; transition: opacity 0.35s; }
   .lv-barre { position: absolute; inset: 0 0 auto; height: 56px; display: flex; align-items: center; gap: 8px; padding: 0 12px; color: var(--creme); }
   .lv-t { flex: 1; min-width: 0; font: 600 1.05rem var(--f-titre); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .lv-barre button, .lv-barre a { border: 0; border-radius: 999px; padding: 9px 13px; font: 800 0.82rem var(--f-label); cursor: pointer; background: rgba(251, 243, 227, 0.16); color: var(--creme); text-decoration: none; white-space: nowrap; }
-  .lv-barre .lv-x { background: var(--creme); color: var(--encre); }
+  .lv-barre button, .lv-barre a { border: 0; border-radius: var(--trait); padding: 9px 15px; font: 800 0.82rem var(--f-label); cursor: pointer; background: rgba(251, 243, 227, 0.16); color: var(--creme); text-decoration: none; white-space: nowrap; }
+  .lv-barre .lv-x { background: var(--soleil); color: var(--encre); }
   .lv-barre [hidden] { display: none; }
   .lv-bas { position: absolute; inset: auto 0 0; height: 50px; display: flex; align-items: center; justify-content: center; gap: 18px; color: var(--creme); font: 700 0.9rem var(--f-label); }
   .lv-bas button { width: 42px; height: 42px; border-radius: 50%; border: 0; background: rgba(251, 243, 227, 0.16); color: var(--creme); font-size: 1.4rem; line-height: 1; cursor: pointer; }
@@ -51,10 +51,10 @@
   .lv-page.lv-couv, .lv-page.lv-fin, .lv-page.lv-mot { display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 8%; border: 0; }
   .lv-couv img { max-width: 100%; max-height: 56%; object-fit: contain; border-radius: 8px; margin-bottom: 6%; }
   .lv-couv h2 { font: 600 clamp(20px, calc(var(--pw) * 0.075), 34px) / 1.15 var(--f-titre); margin: 0 0 6px; color: var(--encre); }
-  .lv-couv .lv-version { font: 700 0.8rem var(--f-label); color: var(--sapin); margin: 0; }
+  .lv-couv .lv-version { font: 700 1.5rem/1 var(--f-main); color: var(--sapin); margin: 0; }
   .lv-couv .lv-marque { margin: 7% 0 0; font: 600 1rem var(--f-titre); color: var(--sapin); }
   .lv-fin p { font: 600 1.15em / 1.4 var(--f-titre); margin: 0 0 1em; }
-  .lv-fin b { font: 600 2rem var(--f-titre); color: var(--sapin); }
+  .lv-fin b { font: 700 2.4rem/1 var(--f-main); color: var(--sapin); }
   .lv-mot { font: 600 1.2rem var(--f-titre); }
   .lv-cote .lv-page.lv-garde, .lv-feuille .lv-page.lv-garde { background: var(--sapin) radial-gradient(rgba(244, 196, 48, 0.22) 1.5px, transparent 1.6px) 0 0 / 22px 22px !important; border: 0; }
   .lv-cote .lv-page.lv-image, .lv-feuille .lv-page.lv-image { padding: 2%; border: 0; display: flex; align-items: center; justify-content: center; background: #fff !important; }

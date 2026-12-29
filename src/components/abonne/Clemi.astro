@@ -24,14 +24,18 @@ import { u } from '../../lib/url';
 
 <style is:global>
   html.clemi-ouverte { overflow: hidden; }
-  #clemi { position: fixed; inset: 0; z-index: 55; overflow-y: auto; display: grid; visibility: hidden; opacity: 0; transition: opacity 0.45s, visibility 0s 0.45s, background 1.4s; background: rgba(11, 31, 28, 0.86); color: var(--creme); text-align: center; }
+  #clemi { position: fixed; inset: 0; z-index: 55; overflow-y: auto; display: grid; visibility: hidden; opacity: 0; transition: opacity 0.45s, visibility 0s 0.45s, background 1.4s; background: #0b1f1c; color: var(--creme); text-align: center; }
+  /* La vue choisie dans « Ton coin d'écoute » s'installe derrière la boîte, puis s'éteint presque avec la veille */
+  #clemi::before { content: ''; position: fixed; inset: 0; z-index: -1; background: linear-gradient(rgba(8, 24, 20, 0.62), rgba(8, 24, 20, 0.3) 45%, rgba(8, 24, 20, 0.72)), var(--vue, none) center / cover; transition: opacity 2s; }
+  #clemi.ecoute::before { opacity: 0.22; }
   #clemi.ouvert { visibility: visible; opacity: 1; transition: opacity 0.45s, background 1.4s; }
   .cl-centre { margin: auto; padding: 60px 16px 28px; width: min(100%, 720px); box-sizing: border-box; }
   #cl-titre { color: inherit; font-size: clamp(1.7rem, 5vw, 2.3rem); margin: 0; }
-  #cl-mot { margin: 4px auto 0; font-weight: 600; min-height: 1.6em; }
+  #cl-mot { margin: 6px auto 0; font: 700 1.6rem/1.15 var(--f-main); color: var(--soleil-doux); min-height: 1.2em; }
   .cl-efface { transition: opacity 1.2s; }
-  #cl-boite { position: relative; width: min(460px, 92%, 62vh); aspect-ratio: 577 / 436; margin: 14px auto 0; }
+  #cl-boite { position: relative; width: min(460px, 92%, 54vh); aspect-ratio: 577 / 436; margin: 14px auto 0; }
   #cl-boite > img { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+  #cl-boite::before { content: ''; position: absolute; left: -9%; right: -9%; top: 95%; aspect-ratio: 1300 / 69; background: url(/clemi/planche.webp) center / 100% 100%; border-radius: 3px; box-shadow: 0 14px 18px -6px rgba(0, 0, 0, 0.55); }
   #cl-cap { position: absolute; left: 0; top: 0; opacity: 0; }
   #cl-cap.devant { z-index: 3; }
   .cl-rond { position: relative; display: block; width: 100%; aspect-ratio: 1; }
@@ -42,18 +46,18 @@ import { u } from '../../lib/url';
   @keyframes cl-lueur { 50% { box-shadow: inset 0 0 18px rgba(0, 0, 0, 0.2), 0 0 40px 10px rgba(244, 196, 48, 0.55); } }
   #clemi.joue #cl-cap .cl-rond { animation: cl-tourne 18s linear infinite; }
   @keyframes cl-tourne { to { transform: rotate(360deg); } }
-  #cl-lecteur:not([hidden]) { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; align-items: center; margin-top: 14px; }
+  #cl-lecteur:not([hidden]) { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; align-items: center; margin-top: 34px; }
   #cl-audio { flex: 1 1 260px; max-width: 420px; height: 44px; }
-  #cl-stop, #cl-fermer { border: 0; border-radius: 999px; padding: 10px 18px; font: 800 0.88rem var(--f-label); background: var(--soleil); color: var(--encre); cursor: pointer; }
+  #cl-stop, #cl-fermer { border: 0; border-radius: var(--trait); padding: 11px 22px; font: 800 0.88rem var(--f-label); background: var(--soleil); color: var(--encre); cursor: pointer; }
   #cl-fermer { position: fixed; top: 12px; right: 12px; z-index: 4; background: var(--creme); }
-  #cl-capsules { display: flex; gap: 16px; overflow-x: auto; justify-content: safe center; padding: 18px 6px 8px; }
-  .cl-capsule { flex: 0 0 96px; border: 0; background: none; color: inherit; padding: 0; cursor: pointer; font: 700 0.8rem/1.25 var(--f-label); transition: transform 0.25s; }
+  #cl-capsules { display: flex; gap: 16px; overflow-x: auto; justify-content: safe center; padding: 34px 6px 8px; } #cl-lecteur:not([hidden]) + #cl-capsules { padding-top: 16px; }
+  .cl-capsule { flex: 0 0 96px; border: 0; background: none; color: inherit; padding: 0; cursor: pointer; font: 700 1.15rem/1 var(--f-main); transition: transform 0.25s; }
   .cl-capsule:hover { transform: translateY(-4px); }
   .cl-capsule .cl-rond { width: 84px; margin: 0 auto 6px; }
   #clemi button:focus-visible { outline: 3px solid var(--soleil); outline-offset: 3px; border-radius: 14px; }
   .cl-conseil { margin: 8px 0 0; font-size: 0.95rem; opacity: 0; transition: opacity 1.2s; }
   #clemi.joue .cl-conseil { opacity: 0.8; }
-  #clemi.ecoute { background: rgba(2, 6, 5, 0.96); }
+  #clemi.ecoute { background: #020605; }
   #clemi.ecoute .cl-efface { opacity: 0; pointer-events: none; }
   #clemi.ecoute #cl-boite { filter: brightness(0.6); }
   #cl-boite { transition: filter 1.4s; }
