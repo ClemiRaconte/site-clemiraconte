@@ -42,9 +42,12 @@ const identite = JSON.stringify({
       <p class="objectif-sous">
         Des histoires qui parlent de ce que vivent vraiment les enfants : la différence, les émotions, la famille, la vie en groupe
       </p>
-      <ul class="offre" aria-label="Ce que vous recevez">
-        <li class="offre-quand">Chaque samedi</li><li>1 histoire</li><li>2 versions d’âge</li><li>1 fiche papote</li><li>12 activités</li>
-      </ul>
+      <div class="offre">
+        <p class="offre-quand" id="offre-quand">Chaque samedi</p>
+        <ul aria-labelledby="offre-quand">
+          <li><b>1</b> histoire</li><li><b>2</b> versions d’âge</li><li><b>1</b> fiche papote</li><li><b>12</b> activités</li>
+        </ul>
+      </div>
       <EtiquetteLancement avecDate />
       <p class="prix-repere"><strong>5 €</strong> par mois avec la formule à l’année (<strong>{aLAnnee.prix}</strong>), ou <strong>{auMois.prix}</strong> au mois sans engagement</p>
       <div class="objectif-actions">
@@ -103,7 +106,7 @@ const identite = JSON.stringify({
           a besoin, précisément, de sa voix
         </p>
         <p class="ange-themes">
-          <span class="etiquette">Appartenance</span><span class="etiquette">Différence</span><span class="etiquette">Courage d’être soi</span>
+          <span>Appartenance</span><span>Différence</span><span>Courage d’être soi</span>
         </p>
         <p class="ange-inclus">L’histoire, sa fiche papote et ses 12 activités : la séance complète, sans abonnement</p>
         <a class="btn btn-soleil" href={u('/histoire-ange-le-loup')}>Lire Ange, l’histoire offerte <Icone nom="fleche" taille={20} /></a>
@@ -227,9 +230,23 @@ const identite = JSON.stringify({
   .objectif-sous { font-size: 1.15rem; color: var(--gris); max-width: 34em; }
   .objectif-sous strong { color: var(--encre); }
   /* Offre et prix, juste sous le titre */
-  .offre { list-style: none; margin: 2px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; cursor: auto; }
-  .offre li { background: var(--creme-carte); border: 2px solid var(--sapin); color: var(--sapin); border-radius: 999px; padding: 5px 14px; font: 800 0.92rem var(--f-label); }
-  .offre .offre-quand { background: var(--sapin); color: #fff; }
+  /* De simples chiffres, sans cadre ni fond : rien ici n'est cliquable, rien ne doit ressembler à un bouton */
+  .offre { cursor: default; color: var(--encre); }
+  .offre-quand { margin: 0 0 6px; font: 700 1.75rem/1.1 var(--f-main); color: var(--sapin); }
+  .offre ul { list-style: none; margin: 0; padding: 0; display: flex; }
+  .offre li { padding: 0 24px; border-left: 2px solid rgba(45, 106, 79, 0.3); font: 700 1rem/1.25 var(--f-label); }
+  .offre li:first-child { padding-left: 0; border-left: 0; }
+  .offre b { display: block; font: 700 2.7rem/1.05 var(--f-titre); color: var(--sapin); }
+  :global(html[data-moment='nuit']) .offre { color: #fff; }
+  :global(html[data-moment='nuit']) .offre-quand { color: var(--soleil); }
+  :global(html[data-moment='nuit']) .offre b { color: var(--soleil-doux); }
+  :global(html[data-moment='nuit']) .offre li { border-left-color: rgba(255, 255, 255, 0.3); }
+  @media (max-width: 600px) {
+    .offre li { padding-inline: clamp(6px, 2.8vw, 12px); font-size: clamp(0.78rem, 3.6vw, 0.95rem); }
+    .offre b { font-size: 2.1rem; }
+  }
+  /* De jour, un fond clair : sans lui, le sapin du décor passe derrière le texte du bouton */
+  :global(html:not([data-moment='nuit'])) .scene-accueil .btn-contour:not(:hover) { background: rgba(255, 253, 247, 0.92); }
   .prix-repere { font-size: 1.12rem; color: var(--encre); margin: 0; cursor: auto; }
   .prix-repere strong { white-space: nowrap; font: 700 1.4rem var(--f-titre); color: var(--sapin); }
   :global(html[data-moment='nuit']) .prix-repere { color: var(--menthe); }
@@ -316,9 +333,9 @@ const identite = JSON.stringify({
   .ange h2 { color: #fff; }
   .ange .surtitre-main { color: var(--soleil); }
   .ange-texte > p:not(.surtitre-main) { color: var(--menthe); max-width: 36em; }
-  .ange-themes { display: flex; flex-wrap: wrap; gap: 10px; }
-  .etiquette { font: 700 0.85rem var(--f-label); padding: 4px 12px; border: 2px solid var(--soleil-doux); color: var(--soleil-doux); transform: rotate(-1deg); }
-  .etiquette:nth-child(2) { transform: rotate(1.5deg); }
+  .ange-themes { display: flex; flex-wrap: wrap; }
+  .ange-themes span { font: 700 1rem/1.5 var(--f-label); color: var(--soleil-doux); }
+  .ange-themes span:not(:last-child)::after { content: '·'; margin: 0 0.55em; }
   .ange-inclus { font-weight: 600; color: #fff !important; }
   .ange-couverture { max-width: 340px; justify-self: center; }
 

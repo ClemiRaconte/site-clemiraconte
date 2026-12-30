@@ -30,8 +30,9 @@ const { surtitre = 'Un exemple, offert', texte, bouton = 'Découvrir la séance 
   .ange-texte h2 { color: #fff; }
   .ange-texte .surtitre-main { color: var(--soleil); }
   .ange-texte > p:not(.surtitre-main) { color: var(--menthe); max-width: 36em; }
-  .ange-themes { display: flex; flex-wrap: wrap; gap: 10px; }
-  .ange-themes span { font: 700 0.85rem var(--f-label); padding: 4px 12px; border: 2px solid var(--soleil-doux); color: var(--soleil-doux); transform: rotate(-1deg); }
+  .ange-themes { display: flex; flex-wrap: wrap; }
+  .ange-themes span { font: 700 1rem/1.5 var(--f-label); color: var(--soleil-doux); }
+  .ange-themes span:not(:last-child)::after { content: '·'; margin: 0 0.55em; }
   .ange-couv { max-width: 300px; justify-self: center; transform: rotate(4deg); filter: drop-shadow(10px 10px 0 rgba(0, 0, 0, 0.35)); }
   @media (max-width: 860px) { .ange-grille { grid-template-columns: 1fr; } .ange-couv { max-width: 220px; } .ange-bloc::before { background: rgba(28, 58, 45, 0.9); } }
 </style>
