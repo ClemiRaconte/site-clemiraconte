@@ -50,7 +50,8 @@ export const dansChaqueAbonnement = [
   'La version audio de chaque histoire',
 ];
 
-export const commentCaSePasse = [
-  'L’histoire et sa fiche papote se lisent en ligne, dans une visionneuse, depuis votre espace abonné. Elles ne se téléchargent pas',
-  'Les 12 activités se téléchargent et s’impriment'
+export interface EtapeAbonne { icone: 'livre' | 'imprimante' | 'crayon' | 'etagere' | 'classe'; titre: string; texte: string }
+export const commentCaSePasse: EtapeAbonne[] = [
+  { icone: 'livre', titre: 'Vous lisez en ligne', texte: 'L’histoire et sa fiche papote s’ouvrent dans une visionneuse, depuis votre espace abonné. Elles ne se téléchargent pas' },
+  { icone: 'imprimante', titre: 'Vous imprimez', texte: 'Les 12 activités se téléchargent et s’impriment' },
 ];
