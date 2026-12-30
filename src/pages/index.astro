@@ -106,7 +106,7 @@ const identite = JSON.stringify({
           a besoin, précisément, de sa voix
         </p>
         <p class="ange-themes">
-          <span class="etiquette">Appartenance</span><span class="etiquette">Différence</span><span class="etiquette">Courage d’être soi</span>
+          <span>Appartenance</span><span>Différence</span><span>Courage d’être soi</span>
         </p>
         <p class="ange-inclus">L’histoire, sa fiche papote et ses 12 activités : la séance complète, sans abonnement</p>
         <a class="btn btn-soleil" href={u('/histoire-ange-le-loup')}>Lire Ange, l’histoire offerte <Icone nom="fleche" taille={20} /></a>
@@ -333,9 +333,9 @@ const identite = JSON.stringify({
   .ange h2 { color: #fff; }
   .ange .surtitre-main { color: var(--soleil); }
   .ange-texte > p:not(.surtitre-main) { color: var(--menthe); max-width: 36em; }
-  .ange-themes { display: flex; flex-wrap: wrap; gap: 10px; }
-  .etiquette { font: 700 0.85rem var(--f-label); padding: 4px 12px; border: 2px solid var(--soleil-doux); color: var(--soleil-doux); transform: rotate(-1deg); }
-  .etiquette:nth-child(2) { transform: rotate(1.5deg); }
+  .ange-themes { display: flex; flex-wrap: wrap; }
+  .ange-themes span { font: 700 1rem/1.5 var(--f-label); color: var(--soleil-doux); }
+  .ange-themes span:not(:last-child)::after { content: '·'; margin: 0 0.55em; }
   .ange-inclus { font-weight: 600; color: #fff !important; }
   .ange-couverture { max-width: 340px; justify-self: center; }
 

@@ -3,7 +3,7 @@
  * Étagère de livres illustrés (couvertures Gemini, choix de Clément du 25/11).
  * Chaque thème a sa couverture (public/livres/livre-N.webp, N = numéro du thème dans l'année).
  * Le titre est écrit sur l'étiquette vierge du dessin (l = gauche, haut, largeur, hauteur en %).
- * Au survol (ou au toucher sur téléphone), la couverture s'ouvre comme une porte sur une page crème.
+ * Au survol, le livre grossit et s'ouvre sur une page crème. Au clic ou au toucher, il vient en grand au milieu de l'écran.
  * Les livres sont posés dans une bibliothèque : l'image illustrée (data/bibliotheque.ts) quand elle est activée,
  * sinon une bibliothèque en bois dessinée en CSS.
  */
@@ -48,18 +48,44 @@ const decoupe = (f: Fond) => { let k = 0; return f.rangs.map((n) => livres.slice
   </div>
 )}
 
+<dialog class="loupe" data-loupe aria-label="Le livre en grand">
+  <div class="loupe-livre"></div>
+  <button type="button" class="btn btn-soleil loupe-fermer">Refermer</button>
+</dialog>
+
 <script>
-  // Sur écran tactile (pas de survol), un toucher ouvre le livre et referme les autres.
-  document.querySelectorAll<HTMLButtonElement>('.meuble .livre, .bibli .livre').forEach((b) =>
-    b.addEventListener('click', () => {
-      if (!matchMedia('(hover: none)').matches) return;
-      document.querySelectorAll('.meuble .livre.ouvert, .bibli .livre.ouvert').forEach((o) => o !== b && o.classList.remove('ouvert'));
-      b.classList.toggle('ouvert');
-    })
-  );
+  // Un clic ou un toucher : le livre quitte l'étagère, vient en grand au milieu de l'écran puis s'ouvre.
+  const loupe = document.querySelector<HTMLDialogElement>('[data-loupe]');
+  if (loupe) {
+    const place = loupe.querySelector<HTMLElement>('.loupe-livre')!;
+    const calme = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let attente = 0;
+    document.querySelectorAll<HTMLButtonElement>('.meuble .livre, .bibli .livre').forEach((b) =>
+      b.addEventListener('click', () => {
+        const d = b.getBoundingClientRect();
+        const grand = b.cloneNode(true) as HTMLButtonElement;
+        grand.classList.remove('ouvert');
+        place.replaceChildren(grand);
+        loupe.showModal();
+        const f = grand.getBoundingClientRect();
+        if (!calme) grand.animate(
+          [{ transform: `translate(${d.x + d.width / 2 - f.x - f.width / 2}px, ${d.y + d.height / 2 - f.y - f.height / 2}px) scale(${d.width / f.width})` }, { transform: 'none' }],
+          { duration: 450, easing: 'cubic-bezier(0.3, 1.1, 0.5, 1)' });
+        // La couverture reste fermée le temps de lire son titre
+        attente = window.setTimeout(() => grand.classList.add('ouvert'), calme ? 0 : 1300);
+        grand.addEventListener('click', () => { clearTimeout(attente); grand.classList.toggle('ouvert'); });
+      })
+    );
+    loupe.addEventListener('close', () => clearTimeout(attente));
+    loupe.addEventListener('click', (e) => { if (!(e.target as HTMLElement).closest('.livre')) loupe.close(); });
+  }
 </script>
 
 <style>
+  .loupe { border: 0; padding: 0; background: none; max-width: none; max-height: none; width: 100%; height: 100%; overflow: hidden; }
+  .loupe[open] { display: grid; place-content: center; justify-items: center; gap: 28px; }
+  .loupe::backdrop { background: rgba(20, 40, 32, 0.88); }
+  .loupe-livre :global(.livre) { width: min(80vw, 340px, 52vh); --zoom: 1; }
   /* ----- La bibliothèque en bois (en attendant l'image illustrée) ----- */
   .meuble {
     position: relative; max-width: 960px; margin: 18px auto 0; padding: 34px clamp(10px, 3vw, 34px) 8px;
@@ -85,7 +111,7 @@ const decoupe = (f: Fond) => { let k = 0; return f.rangs.map((n) => livres.slice
     -webkit-mask-composite: source-in; mask-image: linear-gradient(90deg, transparent, #000 4%, #000 96%, transparent), linear-gradient(transparent, #000 5%, #000 95%, transparent); mask-composite: intersect; }
   .rang-fond { position: absolute; list-style: none; margin: 0; padding: 0; transform: translateY(-100%); display: flex; justify-content: center; align-items: flex-end; gap: 3.6cqw; }
   .rang-fond li { display: flex; }
-  .rang-fond :global(.livre) { width: auto; height: calc(var(--h) * 1cqw); }
+  .rang-fond :global(.livre) { --zoom: 2.6; width: auto; height: calc(var(--h) * 1cqw); }
   .bibli.mobile { display: none; }
   .meuble.repli-mobile { display: none; }
   @media (max-width: 620px) {
