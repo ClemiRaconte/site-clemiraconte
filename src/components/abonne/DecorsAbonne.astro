@@ -2,14 +2,13 @@
 /**
  * Décors de l'espace abonné : 9 mondes dessinés (Gemini, 25/11), un par saison, de jour et de nuit.
  * Le décor actif est la classe « decor-… » posée sur <html> par mon-espace. La saison suit la date, la nuit suit l'heure, comme sur le reste du site (réglages dans src/data/site.ts).
- * La vue s'affiche encadrée dans « Ton coin d'écoute » et sert de fond à la Clémi (variable --vue).
+ * La vue s'affiche en grand dans « Où veux-tu écouter tes histoires » et sert de fond à la Clémi (variable --vue).
  * Images : public/decors/<monde>-<saison>.webp, <monde>-nuit[-saison].webp (la nuit d'hiver s'appelle <monde>-nuit).
  */
 ---
 <figure class="me-decor">
-  <div class="me-decor-cadre"><img class="me-decor-img" alt="" width="1600" height="900" /></div>
-  <figcaption class="main" id="me-vue-nom"></figcaption>
-  <span class="me-scotch" aria-hidden="true"></span>
+  <img class="me-decor-img" alt="" width="1600" height="900" />
+  <figcaption id="me-vue-nom"></figcaption>
 </figure>
 <script>
   import { saisons } from '../../data/site';
@@ -19,10 +18,10 @@
     return saisons.forcer || (jour >= s.hiver || jour < s.printemps ? 'hiver' : jour < s.ete ? 'printemps' : jour < s.automne ? 'ete' : 'automne');
   };
   const nuit = () => { const h = new Date().getHours(); return h >= saisons.soir.debut || h < saisons.soir.fin; };
-  const imageDecor = (d: string, mini = false) => {
+  const imageDecor = (d: string) => {
     const s = saison();
     const nom = nuit() ? (s === 'hiver' ? `${d}-nuit` : `${d}-nuit-${s}`) : `${d}-${s}`;
-    return `/decors/${mini ? 'mini-' : ''}${nom}.webp`;
+    return `/decors/${nom}.webp`;
   };
   const img = document.querySelector<HTMLImageElement>('.me-decor-img')!;
   const maj = () => {
@@ -39,14 +38,10 @@
   maj();
   new MutationObserver(maj).observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
   setInterval(maj, 10 * 60 * 1000);
-  document.querySelectorAll<HTMLElement>('[data-decor] .me-porte-vue').forEach((v) => {
-    const d = (v.closest('[data-decor]') as HTMLElement).dataset.decor!;
-    v.style.backgroundImage = `url(${imageDecor(d, true)})`;
-  });
 </script>
 <style is:global>
-  .me-decor { margin: 0; position: relative; background: #fff; padding: 14px 14px 0; border-radius: 3px 16px 16px 3px; background-image: linear-gradient(90deg, rgba(36, 59, 50, 0.16) 0 9px, rgba(36, 59, 50, 0.05) 9px 14px, transparent 14px); box-shadow: 0 10px 0 var(--sapin); transform: rotate(-1.6deg); }
-  .me-decor-cadre { aspect-ratio: 4 / 3; overflow: hidden; background: var(--sapin-fonce); }
-  .me-decor-img { width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity 0.6s ease; }
-  .me-decor figcaption { text-align: center; padding: 10px 4px 14px; font-size: 1.7rem; color: var(--encre); min-height: 1.7em; }
+  .me-decor { margin: 0; position: relative; min-height: 560px; background: var(--sapin); overflow: hidden; }
+  .me-decor-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity 0.6s ease; }
+  .me-decor figcaption { position: absolute; left: 0; top: 22px; background: var(--creme-carte); color: var(--encre); padding: 8px 26px 8px var(--g); font: 700 1.35rem/1.3 var(--f-titre); }
+  @media (max-width: 760px) { .me-decor { min-height: 0; aspect-ratio: 4 / 3; } }
 </style>
