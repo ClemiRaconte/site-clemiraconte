@@ -54,8 +54,9 @@ export default async (req) => {
         texte: c.texte ?? null,
         histoire: await signer(c.histoire),
         papote: await signer(c.papote),
-        activites: await Promise.all((c.activites ?? []).map(async (a) => ({ ...a, pdf: await signer(a.pdf) }))),
-        bonus: await Promise.all((c.bonus ?? []).map(async (a) => ({ ...a, pdf: await signer(a.pdf) }))),
+        papote_texte: c.papote_texte ?? null,
+        activites: await Promise.all((c.activites ?? []).map(async (a) => ({ ...a, pdf: await signer(a.pdf), apercu: await signer(a.apercu) }))),
+        bonus: await Promise.all((c.bonus ?? []).map(async (a) => ({ ...a, pdf: await signer(a.pdf), apercu: await signer(a.apercu) }))),
       };
     }
     bibliotheque.push({ slug: h.slug, titre: h.titre, theme: h.theme, date_sortie: h.date_sortie, offerte: h.offerte, video: h.contenu?.video ?? null, audio: h.contenu?.audio ?? null, adaptations });

@@ -26,7 +26,7 @@ import { u } from '../../lib/url';
   html.clemi-ouverte { overflow: hidden; }
   #clemi { position: fixed; inset: 0; z-index: 55; overflow-y: auto; display: grid; visibility: hidden; opacity: 0; transition: opacity 0.45s, visibility 0s 0.45s, background 1.4s; background: #0b1f1c; color: var(--creme); text-align: center; }
   /* La vue choisie dans « Ton coin d'écoute » s'installe derrière la boîte, puis s'éteint presque avec la veille */
-  #clemi::before { content: ''; position: fixed; inset: 0; z-index: -1; background: linear-gradient(rgba(8, 24, 20, 0.62), rgba(8, 24, 20, 0.3) 45%, rgba(8, 24, 20, 0.72)), var(--vue, none) center / cover; transition: opacity 2s; }
+  #clemi::before { content: ''; position: fixed; inset: 0; z-index: -1; background: linear-gradient(rgba(8, 24, 20, 0.62), rgba(8, 24, 20, 0.3) 45%, rgba(8, 24, 20, 0.72)), var(--teinte, linear-gradient(transparent, transparent)), var(--vue, none) center / cover; background-blend-mode: normal, var(--fusion, normal), normal; transition: opacity 2s; }
   #clemi.ecoute::before { opacity: 0.22; }
   #clemi.ouvert { visibility: visible; opacity: 1; transition: opacity 0.45s, background 1.4s; }
   .cl-centre { margin: auto; padding: 60px 16px 28px; width: min(100%, 720px); box-sizing: border-box; }

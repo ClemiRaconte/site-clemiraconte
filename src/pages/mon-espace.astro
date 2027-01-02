@@ -17,6 +17,7 @@ import Icone from '../components/Icone.astro';
 import PiedDePage from '../components/PiedDePage.astro';
 import { site } from '../data/site';
 import { u } from '../lib/url';
+import { scriptSoleil } from '../lib/soleil';
 import { LIVRES } from '../data/livres';
 const portail = import.meta.env.PUBLIC_STRIPE_PORTAIL ?? '';
 const decors = [{id: 'feu', nom: 'Le feu de camp'}, {id: 'refuge', nom: 'Le refuge'}, {id: 'clairiere', nom: 'La clairière'}, {id: 'bateau', nom: 'Le bateau-bibliothèque'}, {id: 'lac', nom: 'Le lac de montagne'}, {id: 'jardin', nom: 'Le jardin'}, {id: 'cabane', nom: 'La cabane'}, {id: 'chambre', nom: 'La chambre'}, {id: 'ciel', nom: 'Le ciel'}];
@@ -24,6 +25,7 @@ const reglages = JSON.stringify({ livres: LIVRES, base: u('/'), decors });
 ---
 <Base nu titre="Mon espace · Clémi Raconte" description="Ta bibliothèque Clémi Raconte : tes histoires, leurs fiches papote et leurs activités.">
   <script is:inline>var d;try{d=localStorage.getItem('clemi-decor');if(['foret','mer'].indexOf(d)>=0)d=null}catch(e){}document.documentElement.classList.add('decor-'+(d||'feu'))</script>
+  <script is:inline set:html={scriptSoleil} />
   <script is:inline type="application/json" id="me-reglages" set:html={reglages} />
   <header class="me-barre">
     <div class="me-barre-in">
@@ -44,7 +46,8 @@ const reglages = JSON.stringify({ livres: LIVRES, base: u('/'), decors });
   <!-- L'affiche : un grand bonjour, le livre du moment, puis ses boutons -->
   <section class="me-accueil">
     <div class="me-haut">
-      <svg class="me-monts" viewBox="0 0 1440 420" preserveAspectRatio="none" aria-hidden="true"><path fill="#3f7d61" d="M0 230L210 90L330 170L560 20L760 190L930 80L1180 220L1440 60V420H0Z" /><path fill="#1f4d39" d="M0 330L240 190L420 300L640 170L900 330L1140 200L1440 320V421H0Z" /></svg>
+      <i class="me-astre" aria-hidden="true"></i>
+      <svg class="me-monts" viewBox="0 0 1440 420" preserveAspectRatio="none" aria-hidden="true"><path class="me-m1" d="M0 230L210 90L330 170L560 20L760 190L930 80L1180 220L1440 60V420H0Z" /><path class="me-m2" d="M0 330L240 190L420 300L640 170L900 330L1140 200L1440 320V421H0Z" /></svg>
       <h1 id="me-bonjour">Bonjour</h1>
       <button type="button" class="me-grand" id="me-grand" aria-label="Ouvrir l’histoire" hidden><img id="me-une-couv" alt="" width="340" height="425" /></button>
     </div>
@@ -86,7 +89,7 @@ const reglages = JSON.stringify({ livres: LIVRES, base: u('/'), decors });
     <DecorsAbonne />
     <div class="me-coin-texte">
       <h2 id="me-coin-titre">Où <span class="me-nc">veux-tu</span> écouter tes histoires aujourd’hui ?</h2>
-      <p>Choisis une vue : elle s’installe derrière la Clémi pendant l’histoire. Elle suit la saison et passe en nuit à 19h</p>
+      <p>Choisis une vue : elle s’installe derrière la Clémi pendant l’histoire. Elle suit la saison et la course du soleil, de l’aube à la nuit</p>
       <ul class="me-vues">
         {decors.map((d) => (
           <li><button type="button" data-decor={d.id} aria-pressed="false">{d.nom}</button></li>
@@ -178,14 +181,20 @@ const reglages = JSON.stringify({ livres: LIVRES, base: u('/'), decors });
         <p class="me-intro">Cette vidéo est une exception. Plus tard dans l’année, d’autres histoires seront racontées en vidéo</p>
       </div>
       <section id="me-h-activites-bloc" tabindex="-1">
-        <div class="me-h-ligne"><h3 id="me-h-activites-titre">Les activités à explorer</h3><button type="button" class="btn btn-soleil me-zip" id="me-h-zip">Tout télécharger</button></div>
-        <p class="me-intro" id="me-h-zip-mot" role="status"></p>
+        <div class="me-h-ligne"><h3 id="me-h-activites-titre">Les activités à explorer</h3></div>
+        <p class="me-intro">Touche une activité pour la voir en grand. Coche celles qui te plaisent pour les réunir dans un seul livret à imprimer</p>
         <ul id="me-h-activites" class="me-activites"></ul>
         <div id="me-h-bonus-bloc" hidden>
           <h3>Les activités bonus</h3>
           <ul id="me-h-bonus" class="me-activites"></ul>
         </div>
+        <p class="me-h-zip-ligne"><button type="button" class="lien-bouton" id="me-h-zip">Télécharger un fichier par activité (ZIP)</button></p>
       </section>
+      </div>
+      <div class="me-panier" id="me-panier">
+        <p id="me-panier-mot" role="status"></p>
+        <a class="btn btn-contour" id="me-panier-ouvrir" target="_blank" rel="noopener" hidden>Ouvrir le livret</a>
+        <button type="button" class="btn btn-soleil" id="me-panier-prendre"></button>
       </div>
     </div>
   </article>
@@ -212,7 +221,8 @@ const reglages = JSON.stringify({ livres: LIVRES, base: u('/'), decors });
   import { branche, sb, maBibliotheque, envoyerLien } from '../lib/abonne';
   import { formules, famillesElargies } from '../data/formules';
   import { site } from '../data/site';
-  import { ouvrirLivre, brancherLivre } from '../lib/livre';
+  import { ouvrirLivre, brancherLivre, type Bloc } from '../lib/livre';
+  import { PAPOTES, ACTIVITES, type Papote } from '../data/pratique';
   import { ouvrirClemi, chargerClemi, brancherClemi } from '../lib/clemi';
 
   const $ = (id: string) => document.getElementById(id)!;
@@ -230,9 +240,9 @@ const reglages = JSON.stringify({ livres: LIVRES, base: u('/'), decors });
   const dateCourte = (d: string) => new Date(d).toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' });
   const texte = (t: string) => { const s = document.createElement('span'); s.textContent = t; return s.innerHTML; };
 
-  type Act = { titre: string; type: string; pdf: string | null };
+  type Act = { titre: string; type: string; pdf: string | null; apercu?: string | null; duree?: string; materiel?: string };
   type Texte = { titre?: string; paragraphes: string[]; morale?: string[] };
-  type Adapt = { texte: Texte | null; histoire: string | null; papote: string | null; activites: Act[]; bonus: Act[] };
+  type Adapt = { texte: Texte | null; histoire: string | null; papote: string | null; papote_texte?: Papote | null; activites: Act[]; bonus: Act[] };
   type Histoire = { slug: string; titre: string; theme: string | null; date_sortie: string; a_venir?: boolean; fermee?: boolean; video: string | null; audio?: string | null; adaptations: Record<string, Adapt> };
 
   // ---------- Couvertures ----------
@@ -312,7 +322,7 @@ const reglages = JSON.stringify({ livres: LIVRES, base: u('/'), decors });
     const { h, age } = ouverte, ad = h.adaptations[age];
     if (o !== 'regarder') fermerVideo();
     if (o === 'lire') lire(h, age);
-    if (o === 'papoter' && ad.papote) ouvrirLivre({ titre: 'La fiche papote', pdf: ad.papote, imprimer: imprimer ? ad.papote : null });
+    if (o === 'papoter') papoter(h, age);
     if (o === 'ecouter') ouvrirClemi(h.slug);
     if (o === 'regarder' && h.video) {
       $('me-h-video').hidden = false;
@@ -323,32 +333,91 @@ const reglages = JSON.stringify({ livres: LIVRES, base: u('/'), decors });
   }
   function lire(h: Histoire, age: string) {
     const ad = h.adaptations[age], c = imageCouv(h);
-    ouvrirLivre({ titre: h.titre, version: age, couverture: c ? chemin(c) : undefined, paragraphes: ad.texte?.paragraphes, chute: ad.texte?.morale, pdf: ad.histoire, imprimer: imprimer ? ad.histoire : null });
+    const suites = [
+      papoteDe(h, age) || ad.papote ? { texte: 'En parler avec la fiche papote', aller: () => papoter(h, age) } : null,
+      ad.activites.length ? { texte: 'Choisir une activité', aller: () => { ouvrirHistoire(h, age); entrer('activites'); } } : null,
+    ].filter((x) => x !== null);
+    ouvrirLivre({ cle: `${h.slug} ${age}`, suites, titre: h.titre, version: age, couverture: c ? chemin(c) : undefined, paragraphes: ad.texte?.paragraphes, chute: ad.texte?.morale, pdf: ad.histoire, imprimer: imprimer ? ad.histoire : null });
+  }
+  const papoteDe = (h: Histoire, age: string): Papote | undefined => h.adaptations[age]?.papote_texte ?? PAPOTES[h.slug]?.[age];
+  /** La fiche papote, en grandes lettres dans le livre. Sans texte en base, on montre la feuille */
+  function papoter(h: Histoire, age: string) {
+    const ad = h.adaptations[age], t = papoteDe(h, age), c = imageCouv(h);
+    const commun = { titre: 'La fiche papote', imprimer: imprimer ? ad.papote : null };
+    if (!t) return ouvrirLivre({ ...commun, pdf: ad.papote });
+    const blocs = t.flatMap((r, k): Bloc[] => [
+      { c: 'lv-h', t: r.titre, saut: k > 0 },
+      ...(r.phrase ? [{ c: 'lv-phrase', t: r.phrase }] : []),
+      ...(r.lignes ?? []).map((x) => ({ c: r.phrase ? 'lv-suite' : 'lv-li', t: x })),
+      ...(r.groupes ?? []).flatMap((g) => [{ c: 'lv-sh', t: g.titre }, ...g.lignes.map((x) => ({ c: r.questions ? 'lv-q' : 'lv-li', t: x }))]),
+    ]);
+    ouvrirLivre({ ...commun, version: age, couverture: c ? chemin(c) : undefined, blocs,
+      suites: ad.activites.length ? [{ texte: 'Choisir une activité', aller: () => { ouvrirHistoire(h, age); entrer('activites'); } }] : undefined });
   }
   function fermerVideo() { $('me-h-video').hidden = true; $('me-h-video').querySelector('.me-video')!.innerHTML = ''; }
 
-  /** Toutes les activités dans un seul fichier, à imprimer au choix */
+  // ---------- Les activités : voir, choisir, emporter ----------
+  const nomFichier = (t: string) => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[’']/g, ' ').replace(/[^\w -]/g, '').replace(/\s+/g, ' ').trim();
+  const coches = new Set<string>();
+  let lienLivret = '', fabrication = 0;
+  const prendre = async (x: Act) => { const r = await fetch(x.pdf!); if (!r.ok) throw new Error(String(r.status)); return new Uint8Array(await r.arrayBuffer()); };
+  const aEmporter = (ad: Adapt) => { const t = [...ad.activites, ...ad.bonus].filter((x) => x.pdf); return coches.size ? t.filter((x) => coches.has(x.titre)) : t; };
+  function telecharger(contenu: Uint8Array, type: string, nom: string) {
+    const lien = document.createElement('a');
+    lien.href = URL.createObjectURL(new Blob([contenu as BlobPart], { type }));
+    lien.download = nom;
+    document.body.append(lien); lien.click(); lien.remove();
+    return lien.href;
+  }
+  function oublierLivret() {
+    fabrication++;
+    $('me-panier-ouvrir').hidden = true;
+    if (lienLivret) URL.revokeObjectURL(lienLivret);
+    lienLivret = '';
+  }
+  function majPanier(mot?: string) {
+    if (!ouverte) return;
+    const n = aEmporter(ouverte.h.adaptations[ouverte.age]).length;
+    $('me-panier-mot').textContent = mot ?? (coches.size ? `${n} activité${n > 1 ? 's' : ''} choisie${n > 1 ? 's' : ''}` : 'Rien de coché ? Tu prends tout');
+    $('me-panier-prendre').textContent = coches.size ? 'Télécharger mon livret' : 'Télécharger tout le livret';
+  }
+  /** Le livret : les feuilles choisies réunies dans un seul PDF, prêt à imprimer */
+  async function faireLivret(h: Histoire, age: string) {
+    const b = $('me-panier-prendre') as HTMLButtonElement, liste = aEmporter(h.adaptations[age]);
+    oublierLivret();
+    const moi = fabrication;
+    b.disabled = true; majPanier('Je réunis les feuilles…');
+    try {
+      const [{ PDFDocument }, feuilles] = await Promise.all([import('pdf-lib'), Promise.all(liste.map(prendre))]);
+      const livret = await PDFDocument.create();
+      livret.setTitle(`${h.titre}, activités ${age} ans`); livret.setAuthor('Clémi Raconte');
+      for (const f of feuilles) { const d = await PDFDocument.load(f); (await livret.copyPages(d, d.getPageIndices())).forEach((p) => livret.addPage(p)); }
+      const contenu = await livret.save();
+      if (moi === fabrication) {
+        lienLivret = telecharger(contenu, 'application/pdf', `${nomFichier(h.titre)} - livret ${age} ans.pdf`);
+        ($('me-panier-ouvrir') as HTMLAnchorElement).href = lienLivret;
+        $('me-panier-ouvrir').hidden = false;
+        majPanier(`Ton livret est prêt, ${livret.getPageCount()} page${livret.getPageCount() > 1 ? 's' : ''}`);
+      }
+    } catch { if (moi === fabrication) majPanier('Le livret n’a pas pu se préparer. Réessaie dans un instant'); }
+    b.disabled = false;
+  }
+  /** Ou un fichier par activité, dans un ZIP */
   async function toutTelecharger(h: Histoire, age: string) {
-    const b = $('me-h-zip') as HTMLButtonElement, mot = $('me-h-zip-mot'), ad = h.adaptations[age];
-    b.disabled = true; mot.textContent = 'Je prépare le paquet…';
+    const b = $('me-h-zip') as HTMLButtonElement, ad = h.adaptations[age];
+    b.disabled = true; majPanier('Je prépare le paquet…');
     try {
       const { zip } = await import('fflate');
-      const nom = (t: string) => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[’']/g, ' ').replace(/[^\w -]/g, '').replace(/\s+/g, ' ').trim();
-      const liste = [...ad.activites.map((x, i) => ({ x, n: `${String(i + 1).padStart(2, '0')} - ${nom(x.titre)}.pdf` })), ...ad.bonus.map((x, i) => ({ x, n: `Bonus ${i + 1} - ${nom(x.titre)}.pdf` }))].filter((e) => e.x.pdf);
       const fichiers: Record<string, Uint8Array> = {};
-      await Promise.all(liste.map(async ({ x, n }) => {
-        const r = await fetch(x.pdf!);
-        if (!r.ok) throw new Error(String(r.status));
-        fichiers[n] = new Uint8Array(await r.arrayBuffer());
+      await Promise.all(aEmporter(ad).map(async (x) => {
+        const k = ad.activites.indexOf(x), nom = k < 0 ? `Bonus ${ad.bonus.indexOf(x) + 1}` : String(k + 1).padStart(2, '0');
+        fichiers[`${nom} - ${nomFichier(x.titre)}.pdf`] = await prendre(x);
       }));
       const paquet = await new Promise<Uint8Array>((ok, non) => zip(fichiers, { level: 0 }, (e, d) => (e ? non(e) : ok(d))));
-      const lien = document.createElement('a');
-      lien.href = URL.createObjectURL(new Blob([paquet as BlobPart], { type: 'application/zip' }));
-      lien.download = `${nom(h.titre)} - activites ${age} ans.zip`;
-      document.body.append(lien); lien.click(); lien.remove();
-      setTimeout(() => URL.revokeObjectURL(lien.href), 60000);
-      mot.textContent = 'Le paquet est dans tes téléchargements. Tu imprimes ce que tu veux, quand tu veux';
-    } catch { mot.textContent = 'Le paquet n’a pas pu se préparer. Réessaie dans un instant, ou ouvre les activités une par une'; }
+      const url = telecharger(paquet, 'application/zip', `${nomFichier(h.titre)} - activites ${age} ans.zip`);
+      setTimeout(() => URL.revokeObjectURL(url), 60000);
+      majPanier('Le paquet est dans tes téléchargements');
+    } catch { majPanier('Le paquet n’a pas pu se préparer. Réessaie dans un instant'); }
     b.disabled = false;
   }
 
@@ -358,6 +427,7 @@ const reglages = JSON.stringify({ livres: LIVRES, base: u('/'), decors });
     const voulu = age ?? agePrefere() ?? '';
     const a = h.adaptations[voulu] ? voulu : ages[0];
     const ad = h.adaptations[a];
+    if (ouverte?.h.slug !== h.slug || ouverte.age !== a) { coches.clear(); oublierLivret(); }
     ouverte = { h, age: a };
     fermerVideo();
     $('me-h-titre').textContent = h.titre;
@@ -374,19 +444,27 @@ const reglages = JSON.stringify({ livres: LIVRES, base: u('/'), decors });
     }));
 
     const remplir = (id: string, acts: Act[]) => {
-      $(id).innerHTML = acts.map((x, i) => `<li><button type="button" data-i="${i}"${x.pdf ? '' : ' disabled'}><b>${texte(x.titre)}</b><span>${texte(x.type)}</span></button></li>`).join('');
+      $(id).innerHTML = acts.map((x, i) => {
+        const nom = x.pdf?.startsWith('/') ? x.pdf.split('/').pop()!.replace('.pdf', '') : '', info = ACTIVITES[nom];
+        const image = x.apercu ?? (info ? chemin(x.pdf!.replace(/([^/]+)\.pdf$/, 'apercus/$1.webp')) : '');
+        const besoin = [x.duree ?? info?.duree, x.materiel ?? info?.materiel].filter(Boolean).join(', ');
+        return `<li><button type="button" data-i="${i}"${x.pdf ? '' : ' disabled'}><span class="me-feuille">${image ? `<img src="${texte(image)}" alt="" loading="lazy" width="413" height="585" />` : ''}</span><b>${texte(x.titre)}</b><i>${texte(x.type)}</i>${besoin ? `<i class="me-besoin">${texte(besoin)}</i>` : ''}</button>${x.pdf ? `<label class="me-coche"><input type="checkbox" value="${texte(x.titre)}" /><span class="visuellement-cache">Mettre ${texte(x.titre)} dans mon livret</span></label>` : ''}</li>`;
+      }).join('');
       $(id).querySelectorAll<HTMLButtonElement>('button').forEach((b) => (b.onclick = () => { const x = acts[Number(b.dataset.i)]; ouvrirLivre({ titre: x.titre, pdf: x.pdf, imprimer: x.pdf }); }));
+      $(id).querySelectorAll<HTMLInputElement>('input').forEach((c, k) => { c.checked = coches.has(c.value); c.onchange = () => { if (c.checked) coches.add(c.value); else coches.delete(c.value); oublierLivret(); majPanier(); }; });
     };
     remplir('me-h-activites', ad.activites);
     remplir('me-h-bonus', ad.bonus);
     $('me-h-bonus-bloc').hidden = !ad.bonus.length;
     $('me-h-activites-bloc').hidden = !ad.activites.length && !ad.bonus.length;
     $('me-h-activites-titre').textContent = `${ad.activites.length} activités à explorer`;
-    $('me-h-zip-mot').textContent = 'Touche une activité pour la voir et l’imprimer, ou prends tout le paquet d’un coup';
+    $('me-panier').hidden = !ad.activites.length && !ad.bonus.length;
+    if (!lienLivret) majPanier();
+    $('me-panier-prendre').onclick = () => faireLivret(h, a);
     $('me-h-zip').onclick = () => toutTelecharger(h, a);
     $('me-h-seance').hidden = !classe;
     // On cache les portes sans contenu
-    const dispo: Record<string, boolean> = { lire: Boolean(ad.texte || ad.histoire), ecouter: Boolean(audioDe(h)), regarder: Boolean(h.video), papoter: Boolean(ad.papote), activites: Boolean(ad.activites.length) };
+    const dispo: Record<string, boolean> = { lire: Boolean(ad.texte || ad.histoire), ecouter: Boolean(audioDe(h)), regarder: Boolean(h.video), papoter: Boolean(ad.papote || papoteDe(h, a)), activites: Boolean(ad.activites.length) };
     panneau.querySelectorAll<HTMLButtonElement>('button[data-o]').forEach((b) => { b.hidden = !dispo[b.dataset.o!]; b.onclick = () => entrer(b.dataset.o!); });
 
     if (!panneau.classList.contains('ouvert')) {
@@ -410,7 +488,7 @@ const reglages = JSON.stringify({ livres: LIVRES, base: u('/'), decors });
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape') fermerHistoire(); });
 
   // ---------- Démarrage ----------
-  function salut() { const h = new Date().getHours(); $('me-bonjour').textContent = h >= 18 || h < 5 ? 'Bonsoir' : 'Bonjour'; }
+  function salut() { const h = (window as any).clemiHeure ?? new Date().getHours(); $('me-bonjour').textContent = h >= 18 || h < 5 ? 'Bonsoir' : 'Bonjour'; }
 
   let abonne = false;
   ($('me-offre-non') as HTMLButtonElement).onclick = () => ($('me-offre') as HTMLDialogElement).close();
@@ -572,10 +650,10 @@ const reglages = JSON.stringify({ livres: LIVRES, base: u('/'), decors });
   .me-court { display: none; }
   .me-nc { white-space: nowrap; }
   .me-intro { color: var(--gris); }
-  [class*='me-'][hidden], .vue[hidden] { display: none !important; }
+  [class*='me-'][hidden], .me-panier [hidden], .vue[hidden] { display: none !important; }
 
   /* ----- Barre du haut ----- */
-  .me-barre { position: relative; z-index: 20; background: var(--sapin); color: var(--creme); }
+  .me-barre { position: relative; z-index: 20; background: var(--ciel); color: var(--creme); }
   .me-barre-in { display: flex; align-items: center; gap: 12px 26px; padding: 12px var(--g); }
   .me-logo { text-decoration: none; }
   .me-onglets:not([hidden]) { display: flex; gap: 4px; }
@@ -588,16 +666,27 @@ const reglages = JSON.stringify({ livres: LIVRES, base: u('/'), decors });
   .me-guirlande::before { content: ''; position: absolute; left: 0; right: 0; top: 4px; height: 8px; border-bottom: 1.5px solid rgba(251, 243, 227, 0.5); }
   html[data-evt='noel'] .me-guirlande { display: block; }
 
+  /* ----- La lumière du jour : le ciel de l'affiche et la teinte des vues (data-soleil, src/lib/soleil.ts) ----- */
+  html { --ciel: #2d6a4f; --bas-ciel: #2d6a4f; --bas-ciel-2: #2d6a4f; --m1: #3f7d61; --m2: #1f4d39; }
+  html[data-soleil='aube'] { --ciel: #2f6a58; --bas-ciel: #7fa78f; --bas-ciel-2: #f4cfa9; --m1: #5b9078; --m2: #24533f; --astre: #fbe3a4; --astre-x: 17%; --teinte: linear-gradient(rgba(255, 190, 160, 0.55), rgba(255, 226, 190, 0.25)); --fusion: multiply; }
+  html[data-soleil='coucher'] { --ciel: #2a4f45; --bas-ciel: #a06a4b; --bas-ciel-2: #f0a851; --m1: #6a6244; --m2: #26432f; --astre: #ffd06b; --astre-x: 46%; --teinte: linear-gradient(rgba(238, 108, 74, 0.72), rgba(255, 176, 96, 0.5)); --fusion: multiply; }
+  html[data-soleil='crepuscule'] { --ciel: #1b3b3f; --bas-ciel: #41606a; --bas-ciel-2: #c08a7c; --m1: #2f5852; --m2: #18392f; --teinte: linear-gradient(rgba(190, 130, 150, 0.35), rgba(240, 170, 130, 0.25)); --fusion: screen; }
+  html[data-soleil='nuit'] { --ciel: #10291f; --bas-ciel: #17382b; --bas-ciel-2: #1f4838; --m1: #1d4636; --m2: #0f2a20; }
+
   /* ----- L'affiche ----- */
   body[data-vue='compte'] .me-accueil { display: none; }
-  .me-haut { position: relative; height: clamp(440px, 48vw, 700px); background: var(--sapin); overflow: hidden; }
+  .me-haut { position: relative; height: clamp(440px, 48vw, 700px); background: linear-gradient(var(--ciel) 22%, var(--bas-ciel) 52%, var(--bas-ciel-2) 76%); overflow: hidden; }
+  .me-m1 { fill: var(--m1); } .me-m2 { fill: var(--m2); }
+  .me-astre { display: none; position: absolute; left: var(--astre-x); top: 54%; width: clamp(90px, 13vw, 190px); aspect-ratio: 1; border-radius: 50%; background: var(--astre); box-shadow: 0 0 0 clamp(14px, 2vw, 30px) rgba(255, 226, 160, 0.22); }
+  html[data-soleil='aube'] .me-astre, html[data-soleil='coucher'] .me-astre { display: block; }
+  html[data-soleil='nuit'] .me-haut::before { content: ''; position: absolute; inset: 0; background: radial-gradient(circle, #fbf3e3 1.3px, transparent 1.8px) 20px 30px / 210px 170px, radial-gradient(circle, #f7d873 1.5px, transparent 2px) 130px 90px / 330px 260px, radial-gradient(circle, rgba(251, 243, 227, 0.7) 1px, transparent 1.5px) 70px 120px / 150px 130px; }
   .me-monts { position: absolute; left: 0; bottom: 0; width: 100%; height: 56%; }
   .me-haut h1 { position: absolute; left: calc(var(--g) - 0.04em); top: 7%; font-weight: 900; font-size: clamp(76px, 15.6vw, 270px); letter-spacing: -0.055em; line-height: 0.95; color: var(--creme); }
   .me-grand { position: absolute; z-index: 2; right: calc(var(--g) + 1vw); bottom: -24px; width: clamp(180px, 27vw, 400px); padding: 0; border: 0; background: none; cursor: pointer; rotate: 5deg; transition: translate 0.25s; }
   .me-grand[hidden] { display: none; }
   .me-grand:hover { translate: 0 -12px; }
   .me-grand img { width: 100%; height: auto; border-radius: 3px 12px 12px 3px; }
-  .me-vert { position: relative; z-index: 1; margin-top: -1px; background: var(--sapin-fonce); color: #fff; display: grid; grid-template-columns: 1.3fr 1fr; gap: 26px 60px; padding: 44px var(--g) 56px; }
+  .me-vert { position: relative; z-index: 1; margin-top: -1px; background: var(--m2); color: #fff; display: grid; grid-template-columns: 1.3fr 1fr; gap: 26px 60px; padding: 44px var(--g) 56px; }
   .me-vert h2 { color: #fff; font-weight: 800; font-size: clamp(2.5rem, 6vw, 5.75rem); letter-spacing: -0.03em; line-height: 0.96; text-wrap: balance; }
   .me-vert .main { font-size: 1.9rem; line-height: 1.2; color: var(--menthe); margin-bottom: 6px; }
   .me-vert-suite { grid-column: 2; display: grid; gap: 20px; align-content: end; }
@@ -642,7 +731,7 @@ const reglages = JSON.stringify({ livres: LIVRES, base: u('/'), decors });
   .me-jouer svg { width: 20px; fill: currentColor; }
 
   /* ----- Le coin d'écoute ----- */
-  .me-coin { display: grid; grid-template-columns: 1.35fr 1fr; background: var(--sapin-fonce); color: #fff; }
+  .me-coin { display: grid; grid-template-columns: 1.35fr 1fr; background: var(--m2); color: #fff; }
   .me-coin-texte { padding: 48px var(--g) 48px 48px; display: grid; gap: 18px; align-content: center; justify-items: start; }
   .me-coin h2 { color: #fff; font-weight: 800; font-size: clamp(2rem, 3.8vw, 3.5rem); letter-spacing: -0.025em; text-wrap: balance; }
   .me-vues { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 2px 24px; }
@@ -701,14 +790,24 @@ const reglages = JSON.stringify({ livres: LIVRES, base: u('/'), decors });
   #me-h-activites-bloc { outline: none; scroll-margin-top: 20px; }
   .me-h-ligne { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; }
   .me-h-ligne h3, .me-seance h3, #me-h-bonus-bloc h3 { font-size: 1.7rem; font-weight: 800; }
-  .me-zip { box-shadow: none; } .me-zip:disabled { opacity: 0.6; }
-  #me-h-zip-mot { margin: 6px 0 14px; } #me-h-bonus-bloc { margin-top: 26px; } #me-h-bonus-bloc h3 { margin-bottom: 8px; }
-  .me-activites { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: 1fr 1fr; column-gap: 36px; }
-  .me-activites li { border-bottom: 1px solid #9db3a6; }
-  .me-activites li button { width: 100%; min-height: 52px; border: 0; background: none; padding: 8px 2px; display: flex; justify-content: space-between; align-items: center; gap: 12px; text-align: left; font: 600 1.05rem/1.3 var(--f-texte); color: var(--encre); cursor: pointer; }
-  .me-activites li button:hover { background: var(--menthe); }
-  .me-activites li b { font-weight: 600; }
-  .me-activites li span { flex: 0 0 auto; max-width: 45%; font-weight: 400; color: var(--gris); text-align: right; }
+  #me-h-bonus-bloc { margin-top: 34px; }
+  .me-activites { list-style: none; padding: 0; margin: 18px 0 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 28px 20px; }
+  .me-activites li { position: relative; }
+  .me-activites li > button { all: unset; box-sizing: border-box; display: block; width: 100%; cursor: pointer; }
+  .me-activites li > button:focus-visible { outline: 3px solid var(--sapin); outline-offset: 5px; }
+  .me-feuille { display: block; aspect-ratio: 1 / 1.15; overflow: hidden; margin-bottom: 10px; border: 2px solid #9db3a6; background: #fff; }
+  .me-feuille img { width: 100%; height: auto; transition: translate 0.5s; }
+  .me-activites li > button:hover .me-feuille { border-color: var(--sapin); } .me-activites li > button:hover .me-feuille img { translate: 0 -18%; }
+  .me-activites li:has(input:checked) .me-feuille { border-color: var(--sapin); box-shadow: 0 0 0 3px var(--sapin); }
+  .me-activites b { display: block; font: 700 1.15rem/1.15 var(--f-titre); }
+  .me-activites i { display: block; margin-top: 3px; font-style: normal; line-height: 1.3; } .me-activites .me-besoin { color: var(--gris); font-size: 0.98rem; }
+  .me-coche { position: absolute; top: 0; right: 0; width: 52px; height: 52px; display: grid; place-items: center; cursor: pointer; }
+  .me-coche input { appearance: none; width: 32px; height: 32px; margin: 0; border: 2px solid var(--sapin); background: #fff center / 20px no-repeat; cursor: pointer; }
+  .me-coche input:checked { background-color: var(--soleil); background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M4 13l5 5L20 6' fill='none' stroke='%23243b32' stroke-width='4'/%3E%3C/svg%3E"); }
+  .me-coche input:focus-visible { outline: 3px solid var(--soleil); outline-offset: 2px; }
+  .me-h-zip-ligne { margin-top: 24px; } .me-h-zip-ligne button { min-height: 44px; } .me-h-zip-ligne button:disabled, .me-panier .btn:disabled { opacity: 0.6; }
+  .me-panier { position: sticky; bottom: 0; z-index: 2; display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; padding: 12px 46px; background: var(--creme-carte); border-top: 3px solid var(--sapin); }
+  .me-panier p { flex: 1 1 200px; font-weight: 600; } .me-panier .btn { box-shadow: none; }
   .me-seance { background: var(--menthe); padding: 22px 26px 26px; }
   .me-seance[hidden] { display: none; }
   .me-seance ol { list-style: none; margin: 12px 0 0; padding: 0; display: grid; gap: 10px; }
@@ -748,7 +847,8 @@ const reglages = JSON.stringify({ livres: LIVRES, base: u('/'), decors });
     .me-h-couv { grid-row: 1 / span 2; }
     .me-h-suite { padding: 24px var(--g) 40px; }
     .me-h-portes { grid-template-columns: 1fr 1fr; } .me-h-portes button { padding: 12px 14px; }
-    .me-activites { grid-template-columns: 1fr; }
+    .me-activites { grid-template-columns: 1fr 1fr; gap: 24px 14px; }
+    .me-panier { padding: 10px var(--g) 12px; } .me-panier p { flex-basis: 100%; } .me-panier .btn { flex: 1; padding-inline: 12px; justify-content: center; }
     .me-seance { padding: 18px; } .me-seance li { grid-template-columns: 3.6em 1fr; } .me-seance li button { grid-column: 2; justify-self: start; }
   }
 </style>

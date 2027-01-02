@@ -1,7 +1,7 @@
 ---
 /**
  * Décors de l'espace abonné : 9 mondes dessinés (Gemini, 25/11), un par saison, de jour et de nuit.
- * Le décor actif est la classe « decor-… » posée sur <html> par mon-espace. La saison suit la date, la nuit suit l'heure, comme sur le reste du site (réglages dans src/data/site.ts).
+ * Le décor actif est la classe « decor-… » posée sur <html> par mon-espace. La saison suit la date, la lumière suit le vrai soleil (src/lib/soleil.ts).
  * La vue s'affiche en grand dans « Où veux-tu écouter tes histoires » et sert de fond à la Clémi (variable --vue).
  * Images : public/decors/<monde>-<saison>.webp, <monde>-nuit[-saison].webp (la nuit d'hiver s'appelle <monde>-nuit).
  */
@@ -17,7 +17,8 @@
     const s = saisons.debuts;
     return saisons.forcer || (jour >= s.hiver || jour < s.printemps ? 'hiver' : jour < s.ete ? 'printemps' : jour < s.automne ? 'ete' : 'automne');
   };
-  const nuit = () => { const h = new Date().getHours(); return h >= saisons.soir.debut || h < saisons.soir.fin; };
+  // Crépuscule et nuit : l'image de nuit. Aube, jour et coucher : l'image de jour, teintée par --teinte (mon-espace.astro)
+  const nuit = () => ['crepuscule', 'nuit'].includes(document.documentElement.dataset.soleil ?? '');
   const imageDecor = (d: string) => {
     const s = saison();
     const nom = nuit() ? (s === 'hiver' ? `${d}-nuit` : `${d}-nuit-${s}`) : `${d}-${s}`;
@@ -36,12 +37,12 @@
     if (cl.contains('decor-nuit') !== nuit()) cl.toggle('decor-nuit', nuit());
   };
   maj();
-  new MutationObserver(maj).observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
-  setInterval(maj, 10 * 60 * 1000);
+  new MutationObserver(maj).observe(document.documentElement, { attributes: true, attributeFilter: ['class', 'data-soleil'] });
 </script>
 <style is:global>
   .me-decor { margin: 0; position: relative; min-height: 560px; background: var(--sapin); overflow: hidden; }
   .me-decor-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity 0.6s ease; }
-  .me-decor figcaption { position: absolute; left: 0; top: 22px; background: var(--creme-carte); color: var(--encre); padding: 8px 26px 8px var(--g); font: 700 1.35rem/1.3 var(--f-titre); }
+  .me-decor::after { content: ''; position: absolute; inset: 0; background: var(--teinte, none); mix-blend-mode: var(--fusion, normal); pointer-events: none; }
+  .me-decor figcaption { z-index: 1; position: absolute; left: 0; top: 22px; background: var(--creme-carte); color: var(--encre); padding: 8px 26px 8px var(--g); font: 700 1.35rem/1.3 var(--f-titre); }
   @media (max-width: 760px) { .me-decor { min-height: 0; aspect-ratio: 4 / 3; } }
 </style>
