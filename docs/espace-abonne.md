@@ -6,11 +6,15 @@
 2. Stripe prévient le site (fonction `stripe-webhook`). Le site enregistre une « période » dans Supabase : son email, sa formule, ses adaptations, la date de début et la date de fin (ouverte tant que l'abonnement, au mois ou à l'année, est renouvelé ; fermée quand il s'arrête).
 3. Stripe lui envoie son reçu. Le site ne fait aucune facture.
 4. Il va sur `/connexion`, tape son email et reçoit un lien. Pas de mot de passe.
-5. Le lien l'amène sur `/mon-espace` : sa bibliothèque, calculée par la fonction `mes-histoires` selon la règle validée le 06/11 (histoires sorties pendant son abonnement actif, pas de rétroactivité, il les garde après l'arrêt). Ange est offert à tous.
+5. Le lien l'amène sur `/mon-espace` : sa bibliothèque, calculée par la fonction `mes-histoires` selon la règle d'accès : histoires sorties pendant son abonnement actif, plus l'histoire de la semaine en cours à son arrivée et les histoires de départ du 30 janvier 2027 (ajout du 27/12). Pas d'autre rétroactivité, il garde tout après l'arrêt. Ange est offert à tous.
 6. Les PDF privés sont donnés avec des liens qui expirent au bout d'une heure : on ne peut pas les partager durablement.
 7. « Gérer mon abonnement » ouvre le portail client Stripe (factures, carte, arrêt du mois).
 
-`/espace-abonne` reste la visite de démonstration.
+L'ancienne visite `/espace-abonne` est retirée : elle renvoie vers la page d'Ange.
+
+L'espace est ouvert à tout le monde, sans compte (27/12) : les histoires `offerte` sont lisibles, les autres apparaissent fermées avec un lien vers les formules. Pour offrir une histoire de plus : `offerte` = true dans la table `histoires`. Le mail est facultatif ; la case « nouvelles » arrive dans Netlify > Forms > `nouvelles`. La variable `PUBLIC_ESPACE_OUVERT` ne sert plus.
+
+Pour montrer l'espace des enseignants sans compte : `/mon-espace?pour=classe`. Une période `ecole` active ajoute le bouton Imprimer sur l'histoire et la fiche papote.
 
 ## Ce que Clément fait lui-même (une seule fois)
 

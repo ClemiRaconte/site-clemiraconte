@@ -32,7 +32,7 @@
     function texteDe(i){var d=docs[i],s=d&&d.texte&&document.getElementById(d.texte);if(!s)return null;try{return JSON.parse(s.textContent);}catch(e){return null;}}
     function remplir(i){
       var t=texteDe(i);if(!t)return false;
-      var h='<div class="vz-lis-titre"><p class="vz-lis-marque">Clémi Raconte</p><h3>'+(t.titre||'')+'</h3>'+(t.age?'<p class="vz-lis-age">'+t.age+'</p>':'')+'</div>';
+      var h='<div class="vz-lis-titre"><p class="vz-lis-marque">Clémi Raconte</p><h3>'+(t.titre||'')+'</h3>'+(t.age?'<p class="vz-lis-age">'+t.age.replace('Adaptation','Version')+'</p>':'')+'</div>';
       t.paragraphes.forEach(function(p){h+=p==='•••'?'<p class="vz-lis-orn" aria-hidden="true">• • •</p>':'<p>'+p.replace(/&/g,'&amp;').replace(/</g,'&lt;')+'</p>';});
       h+='<div class="vz-lis-bout">';(t.morale||[]).forEach(function(p,k){h+='<p class="vz-lis-morale'+(k===0?' prem':'')+'">'+p+'</p>';});
       h+='<p class="vz-lis-fin">Fin</p></div>';
@@ -107,10 +107,6 @@
     box.tabIndex=0;
     box.addEventListener('keydown',function(e){if(e.key==='ArrowRight')suiv.onclick();if(e.key==='ArrowLeft')prec.onclick();if(e.key==='Escape'&&box.classList.contains('vz-plein'))plein.onclick();});
     scene.addEventListener('contextmenu',function(e){e.preventDefault();});
-    /* la page se floute dès que la fenêtre n'est plus au premier plan (capture, autre application) */
-    function flou(on){scene.classList.toggle('vz-flou',on);}
-    window.addEventListener('blur',function(){flou(true);});window.addEventListener('focus',function(){flou(false);});
-    document.addEventListener('visibilitychange',function(){flou(document.hidden);});
     scene.addEventListener('dragstart',function(e){e.preventDefault();});
     /* glisser pour tourner la page ; en liseuse, toucher le bord gauche ou droit marche aussi */
     var x0=null,y0=0;scene.addEventListener('touchstart',function(e){x0=e.touches.length===1?e.touches[0].clientX:null;y0=x0===null?0:e.touches[0].clientY;},{passive:true});
