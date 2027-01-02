@@ -8,7 +8,6 @@ export type Capsule = { slug: string; titre: string; audio: string; image?: stri
 const B = { l: 577, h: 436, cx: 435.96, cy: 229.32, rx: 82.08, ry: 87.48, fenteX: 370, fenteY: 66 };
 const VEILLE = 6000;
 const $ = (id: string) => document.getElementById(id)!;
-const attendre = (ms: number) => new Promise((ok) => setTimeout(ok, ms));
 
 let capsules: Capsule[] = [];
 let jeton = 0, veille = 0;
@@ -57,10 +56,13 @@ const dire = (t = capsules.length ? 'Choisis une capsule et glisse-la dans la bo
 async function inserer(c: Capsule) {
   arreter();
   const moi = ++jeton, a = lecteur(), boite = $('cl-boite');
-  dire(c.titre);
-  // Le son démarre muet dès le toucher : les téléphones refusent un son lancé plus tard.
-  a.src = c.audio; a.muted = true;
-  a.play().catch(() => {});
+  // Le son part tout de suite, pendant le toucher : les téléphones refusent un son lancé ou rétabli après coup.
+  // La capsule qui glisse n'est qu'une image, l'écoute n'en dépend pas.
+  a.src = c.audio; a.muted = false;
+  $('cl-lecteur').hidden = false;
+  dire('L’histoire arrive…');
+  lancer(c.titre);
+  if ('mediaSession' in navigator) navigator.mediaSession.metadata = new MediaMetadata({ title: c.titre, artist: 'Clémi Raconte', artwork: c.couverture ? [{ src: new URL(c.couverture, location.href).href }] : [] });
   const cap = $('cl-cap'); cap.replaceChildren(rond(c));
   const source = racine().querySelector<HTMLElement>(`.cl-capsule[data-slug="${CSS.escape(c.slug)}"] .cl-rond`);
   const f = boite.clientWidth / B.l, dia = Math.min(B.rx, B.ry) * 2 * f * 0.96;
@@ -81,17 +83,19 @@ async function inserer(c: Capsule) {
     if (moi !== jeton) return;
   }
   cap.style.opacity = '1'; cap.style.transform = `translate(${fin.x}px,${fin.y}px)`;
-  await attendre(150);
-  if (moi !== jeton) return;
-  try { a.currentTime = 0; } catch { /* pas encore chargé : il est déjà au début */ }
-  a.muted = false;
-  a.play().catch(() => dire(`${c.titre} est prête. Touche le bouton lecture`));
-  $('cl-lecteur').hidden = false;
-  if ('mediaSession' in navigator) navigator.mediaSession.metadata = new MediaMetadata({ title: c.titre, artist: 'Clémi Raconte', artwork: c.couverture ? [{ src: new URL(c.couverture, location.href).href }] : [] });
 }
 const joue = (e: HTMLElement, t: string[], duree: number) =>
   e.animate(t.map((transform) => ({ transform })), { duration: duree, easing: 'cubic-bezier(.5,0,.3,1)', fill: 'forwards' }).finished
     .then((an) => { e.style.transform = t[t.length - 1]; an.cancel(); }).catch(() => {});
+
+/** Lance la lecture ; si le téléphone refuse, le gros bouton reste là pour la lancer du doigt. */
+function lancer(titre: string) {
+  const moi = jeton;
+  lecteur().play().then(() => { if (moi === jeton) dire(titre); }, (e) => {
+    if (moi === jeton && e?.name !== 'AbortError') dire('Touche « Écouter » pour lancer l’histoire');
+  });
+}
+function majBouton() { const p = lecteur().paused; $('cl-jouer').textContent = p ? 'Écouter' : 'Mettre en pause'; }
 
 function arreter() {
   jeton++; clearTimeout(veille);
@@ -109,8 +113,10 @@ export function brancherClemi() {
   const a = lecteur(), r = racine();
   $('cl-fermer').onclick = fermerClemi;
   $('cl-stop').onclick = () => { arreter(); dire(); };
-  a.onvolumechange = a.onplaying = () => { if (a.muted || a.paused) return; r.classList.add('joue'); programmerVeille(); };
-  a.onpause = () => { r.classList.remove('joue'); programmerVeille(); };
+  $('cl-jouer').onclick = () => { if (a.paused) lancer(capsules.find((c) => a.src.endsWith(c.audio))?.titre ?? 'L’histoire est lancée'); else a.pause(); };
+  a.onplay = majBouton;
+  a.onplaying = () => { majBouton(); r.classList.add('joue'); programmerVeille(); };
+  a.onpause = () => { majBouton(); r.classList.remove('joue'); programmerVeille(); };
   a.onended = () => { arreter(); dire('L’histoire est finie. Une autre capsule ?'); };
   a.onerror = () => { if (!clemiOuverte() || !a.getAttribute('src')) return; arreter(); dire('Cette capsule n’a pas pu se lancer. Réessaie dans un instant'); };
   // En écoute, le premier toucher rallume simplement la lumière

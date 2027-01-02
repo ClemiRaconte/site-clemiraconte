@@ -14,6 +14,7 @@ import { u } from '../../lib/url';
       <span class="cl-verre"></span>
     </div>
     <div id="cl-lecteur" class="cl-efface" hidden>
+      <button type="button" id="cl-jouer">Écouter</button>
       <audio id="cl-audio" preload="none" controls controlslist="nodownload"></audio>
       <button type="button" id="cl-stop">Sortir la capsule</button>
     </div>
@@ -48,7 +49,8 @@ import { u } from '../../lib/url';
   @keyframes cl-tourne { to { transform: rotate(360deg); } }
   #cl-lecteur:not([hidden]) { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; align-items: center; margin-top: 34px; }
   #cl-audio { flex: 1 1 260px; max-width: 420px; height: 44px; }
-  #cl-stop, #cl-fermer { border: 0; border-radius: var(--trait); padding: 11px 22px; font: 800 0.88rem var(--f-label); background: var(--soleil); color: var(--encre); cursor: pointer; }
+  #cl-jouer { flex: 0 0 100%; max-width: 300px; min-height: 58px; border: 0; padding: 0 30px; background: var(--soleil); color: var(--encre); font: 800 1.2rem var(--f-label); cursor: pointer; border-radius: 12px 4px 14px 5px / 5px 14px 4px 12px; box-shadow: 0 5px 0 #c99a12; }
+  #cl-stop, #cl-fermer { border: 0; border-radius: var(--trait); padding: 11px 22px; font: 800 0.88rem var(--f-label); background: var(--creme); color: var(--encre); cursor: pointer; }
   #cl-fermer { position: fixed; top: 12px; right: 12px; z-index: 4; background: var(--creme); }
   #cl-capsules { display: flex; gap: 16px; overflow-x: auto; justify-content: safe center; padding: 34px 6px 8px; } #cl-lecteur:not([hidden]) + #cl-capsules { padding-top: 16px; }
   .cl-capsule { flex: 0 0 96px; border: 0; background: none; color: inherit; padding: 0; cursor: pointer; font: 700 1.15rem/1 var(--f-main); transition: transform 0.25s; }

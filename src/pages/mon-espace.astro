@@ -526,7 +526,7 @@ const reglages = JSON.stringify({ livres: LIVRES, base: u('/'), decors });
       $('me-ecoute-titre').textContent = aEcouter.titre;
       const a = new Audio();
       a.preload = 'metadata';
-      a.onloadedmetadata = () => { if (isFinite(a.duration)) $('me-ecoute-duree').textContent = `${Math.max(1, Math.round(a.duration / 60))} minutes, avec la Clémi`.replace(/^1 minutes/, '1 minute'); a.removeAttribute('src'); };
+      a.onloadedmetadata = () => { if (isFinite(a.duration)) $('me-ecoute-duree').textContent = `${Math.max(1, Math.round(a.duration / 60))} minutes, avec la Clémi`.replace(/^1 minutes/, '1 minute'); a.removeAttribute('src'); a.load(); };
       a.src = adresse(audioDe(aEcouter)!);
     }
     chargerClemi(parues.filter(audioDe).map((h) => ({ slug: h.slug, titre: h.titre, audio: adresse(audioDe(h)!), image: CAPSULES[h.slug] && chemin(CAPSULES[h.slug]), couverture: imageCouv(h) ? chemin(imageCouv(h)) : undefined })));
