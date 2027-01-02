@@ -1,134 +1,128 @@
 ---
 /**
- * La balade d'Ange (choix de Clément, 30/11) : les scènes des thèmes posées sur un sentier, comme un jeu de l'oie.
- * En faisant défiler la page, Ange avance sur le chemin et la scène devant laquelle il passe s'anime.
- * Les scènes et leurs animations sont celles d'Etiquettes (data/scenes-themes.json, styles/scenes-themes.css).
- * Guide : un enfant qui grandit de 4 à 15 ans, une image par thème (choix de Clémi, 18/12), à la place de la luciole.
+ * La montée (choix 5A de Clémi, 30/12) : on fait défiler la page, l'enfant traverse l'écran devant la vraie ligne
+ * de crête du Champsaur, étalée sur toute la largeur. Il part petit le matin et arrive adolescent sous les étoiles.
+ * Une scène dessinée par thème (data/scenes-themes.json, styles/scenes-themes.css), une image de l'enfant par âge.
  */
 import SCENES from '../../data/scenes-themes.json';
 import { cle } from '../../lib/themes';
+import { crete, ligne, neige } from '../../lib/crete';
 import { u } from '../../lib/url';
 import '../../styles/scenes-themes.css';
 interface Props { items: { nom: string; href?: string }[] }
 const { items } = Astro.props;
 const etapes = items.filter((t) => cle(t.nom));
 ---
-<div class="balade" data-balade>
-  <div class="chemin" data-chemin>
-    <svg class="trace" aria-hidden="true"><path class="fond" /><path class="pas" /></svg>
-    <ol class="etapes">
-      {etapes.map((t, i) => (
-        <li class="etape" style={`--i:${i}`}>
-          <div class="ta" tabindex="0">
-            <div class="ta-scene" set:html={(SCENES as Record<string, string>)[cle(t.nom)]} />
+<div class="montee" data-montee style={`--n:${etapes.length}`}>
+  <div class="vue" data-vue>
+    <div class="ciel matin"></div><div class="ciel jour"></div><div class="ciel soir"></div><div class="ciel nuit"></div>
+    <div class="astre" data-astre></div>
+    <svg class="champsaur" viewBox="0 0 1440 120" preserveAspectRatio="none" aria-hidden="true">
+      <path class="relief" d={crete} /><path class="neige" d={neige} /><path class="ligne" d={ligne} />
+    </svg>
+    <div class="fondu"></div>
+    <div class="sol" data-sol>
+      <svg class="terrain" aria-hidden="true"></svg>
+      <ol>
+        {etapes.map((t) => (
+          <li class="halte">
+            <div class="ta"><div class="ta-scene" set:html={(SCENES as Record<string, string>)[cle(t.nom)]} /></div>
             <b>{t.href ? <a href={u(t.href)}>{t.nom}</a> : t.nom}</b>
-          </div>
-        </li>
-      ))}
-    </ol>
-    <div class="ange" data-ange aria-hidden="true">
-      <span class="lueur"></span>
-      {Array.from({ length: 11 }, (_, i) => <img class="enfant" src={u(`/img/enfant/enfant-${i + 1}.webp`)} alt="" width="174" height="310" loading="lazy" decoding="async" data-age={i} />)}
+          </li>
+        ))}
+      </ol>
+    </div>
+    <div class="perso" data-perso aria-hidden="true">
+      {Array.from({ length: 11 }, (_, i) => <img src={u(`/img/enfant/enfant-${i + 1}.webp`)} alt="" width="174" height="310" loading="lazy" decoding="async" />)}
     </div>
   </div>
-  <p class="repere" aria-live="polite" data-repere>Fais défiler la page : l’enfant se met en route et grandit d’histoire en histoire</p>
 </div>
 
 <script>
-  document.querySelectorAll<HTMLElement>('[data-balade]').forEach((balade) => {
-    const chemin = balade.querySelector<HTMLElement>('[data-chemin]')!;
-    const trace = chemin.querySelector('svg')!;
-    const [fond, pas] = Array.from(trace.querySelectorAll('path'));
-    const ange = chemin.querySelector<HTMLElement>('[data-ange]')!;
-    const enfants = Array.from(ange.querySelectorAll<HTMLElement>('.enfant'));
-    const repere = balade.querySelector<HTMLElement>('[data-repere]')!;
-    const etapes = Array.from(chemin.querySelectorAll<HTMLElement>('.etape'));
-    const noms = etapes.map((e) => e.querySelector('b')!.textContent ?? '');
-    let longueurs: number[] = [];
-    let derniere = -1, arret = 0;
+  document.querySelectorAll<HTMLElement>('[data-montee]').forEach((montee) => {
+    const vue = montee.querySelector<HTMLElement>('[data-vue]')!;
+    const sol = vue.querySelector<HTMLElement>('[data-sol]')!;
+    const terrain = sol.querySelector<SVGSVGElement>('.terrain')!;
+    const perso = vue.querySelector<HTMLElement>('[data-perso]')!;
+    const astre = vue.querySelector<HTMLElement>('[data-astre]')!;
+    const ciels = Array.from(vue.querySelectorAll<HTMLElement>('.ciel'));
+    const enfants = Array.from(perso.children);
+    const haltes = Array.from(sol.querySelectorAll<HTMLElement>('.halte'));
+    const N = haltes.length, calme = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const borne = (v: number) => Math.min(1, Math.max(0, v));
+    let W = 0, H = 0, pas = 0, L = 0, devant = -1;
 
-    etapes.forEach((e) => e.querySelector('.ta')!.addEventListener('click', (ev) => {
-      if ((ev.target as HTMLElement).closest('a')) return;
-      e.querySelector('.ta')!.classList.toggle('on');
-    }));
+    // Hauteur du sol, x compté depuis le point de départ de l'enfant
+    const hauteur = (x: number) => H * (0.86 - 0.16 * borne(x / L)) + Math.sin((x / pas) * 2.1) * H * 0.02 + Math.sin((x / pas) * 5.3) * H * 0.007;
+    // L'enfant traverse l'écran de gauche à droite pendant que le sol défile
+    const colonne = (f: number) => W * (W < 700 ? 0.2 + 0.12 * f : 0.14 + 0.5 * f);
 
-    function placer() {
-      const W = chemin.clientWidth, col = W < 600 ? 2 : 3, ligne = W < 600 ? 230 : 290;
-      const rangs = Math.ceil(etapes.length / col);
-      chemin.style.height = `${rangs * ligne + 30}px`;
-      const points = etapes.map((el, i) => {
-        const r = Math.floor(i / col); let c = i % col; if (r % 2) c = col - 1 - c;
-        const x = (W * (c + 0.5)) / col, y = r * ligne + ligne / 2 + 10;
-        el.style.left = `${x}px`; el.style.top = `${y}px`;
-        return [x, y];
+    function batir() {
+      W = vue.clientWidth; H = vue.clientHeight; devant = -1;
+      pas = Math.max(330, Math.min(W * 0.62, 640)); L = pas * (N - 1);
+      const s = Math.min(W * 0.42, H * 0.34, 290), debut = -W, fin = L + W * 1.2;
+      let d = `M${debut} ${H + 5}`;
+      for (let x = debut; x <= fin; x += 16) d += `L${x} ${hauteur(x).toFixed(1)}`;
+      d += `L${fin} ${H + 5}Z`;
+      const sapin = (x: number, h: number, c: string) => `<path fill="${c}" d="M${x} ${hauteur(x) + 8 - h}l${h * 0.2} ${h * 0.4}h-${h * 0.09}l${h * 0.17} ${h * 0.32}h-${h * 0.1}l${h * 0.12} ${h * 0.28}h-${h * 0.6}l${h * 0.12} -${h * 0.28}h-${h * 0.1}l${h * 0.17} -${h * 0.32}h-${h * 0.09}z"/>`;
+      let bois = '';
+      for (let i = -3; i < N * 4 + 4; i++) if ((i + 4) % 4 !== 2) bois += sapin(pas * (i / 4 - 0.12), H * (0.07 + 0.05 * (((i + 4) * 7) % 5) / 5), i % 2 ? '#1f4d39' : '#3c7a5e');
+      terrain.setAttribute('width', '1'); terrain.setAttribute('height', String(H));
+      terrain.innerHTML = `${bois}<path d="${d}" fill="#2d6a4f"/><path d="${d}" fill="none" stroke="#fffdf7" stroke-width="6"/>`;
+      haltes.forEach((h, i) => {
+        const x = i * pas + s * 0.5 + H * (W < 700 ? 0.12 : 0.16);
+        h.style.width = `${s}px`; h.style.left = `${x}px`; h.style.top = `${hauteur(x) + 58}px`;
       });
-      let d = `M${points[0][0]} ${points[0][1]}`;
-      for (let i = 1; i < points.length; i++) {
-        const [ax, ay] = points[i - 1], [bx, by] = points[i];
-        if (ay === by) d += ` L${bx} ${by}`;
-        else { const dx = (bx > W / 2 ? 1 : -1) * W * 0.16; d += ` C${ax + dx} ${ay} ${bx + dx} ${by} ${bx} ${by}`; }
-      }
-      trace.setAttribute('viewBox', `0 0 ${W} ${chemin.clientHeight}`);
-      fond.setAttribute('d', d); pas.setAttribute('d', d);
-      // Longueur du chemin au droit de chaque scène
-      const total = pas.getTotalLength(); longueurs = []; let k = 0;
-      for (let L = 0; L <= total && k < points.length; L += 2) {
-        const p = pas.getPointAtLength(L);
-        if (Math.hypot(p.x - points[k][0], p.y - points[k][1]) < 3) { longueurs.push(L); k++; }
-      }
-      while (longueurs.length < points.length) longueurs.push(total);
+      perso.style.height = `${H * 0.38}px`;
       avancer();
     }
 
     function avancer() {
-      if (!longueurs.length) return;
-      const r = chemin.getBoundingClientRect(), total = pas.getTotalLength();
-      const f = Math.min(1, Math.max(0, (innerHeight * 0.55 - r.top) / r.height));
-      const L = f * total, p = pas.getPointAtLength(L), q = pas.getPointAtLength(Math.min(total, L + 4));
-      ange.style.left = `${p.x}px`; ange.style.top = `${p.y}px`;
-      if (Math.abs(q.x - p.x) > 0.5) ange.classList.toggle('retourne', q.x < p.x);
-      // L'enfant marche quand on défile, grandit d'un thème à l'autre et s'arrête devant une scène
-      ange.classList.add('marche'); clearTimeout(arret);
-      arret = window.setTimeout(() => ange.classList.remove('marche'), 220);
-      let proche = 0;
-      longueurs.forEach((l, i) => { if (Math.abs(l - L) < Math.abs(longueurs[proche] - L)) proche = i; });
-      const devant = Math.abs(longueurs[proche] - L) < 110;
-      const age = Math.round((L / total) * (enfants.length - 1));
-      enfants.forEach((im, i) => im.classList.toggle('vu', i === age));
-      etapes.forEach((el, i) => el.querySelector('.ta')!.classList.toggle('on', devant && i === proche));
-      ange.classList.toggle('chante', devant && f > 0 && f < 1);
-      if (devant && proche !== derniere) { derniere = proche; repere.textContent = `L’enfant grandit, thème ${proche + 1} sur ${etapes.length} : ${noms[proche]}`; }
+      if (!L) return;
+      const r = montee.getBoundingClientRect(), f = borne(-r.top / (r.height - H)), x = f * L, c = colonne(f);
+      sol.style.transform = `translateX(${c - x}px)`;
+      perso.style.transform = `translate(${c}px, ${hauteur(x) + 6 - (calme ? 0 : Math.abs(Math.sin(x / 38)) * H * 0.018)}px) translate(-50%, -97%) rotate(${calme ? 0 : Math.sin(x / 38) * 2.5}deg)`;
+      const i = Math.round(x / pas), age = Math.round(f * (enfants.length - 1));
+      enfants.forEach((e, k) => e.classList.toggle('vu', k === age));
+      [1, f * 5 - 0.4, f * 5 - 2.7, f * 5 - 3.8].forEach((o, k) => { ciels[k].style.opacity = String(borne(o)); });
+      vue.style.setProperty('--nuit', String(borne(f * 5 - 3.8)));
+      astre.style.left = `${10 + f * 76}%`; astre.style.top = `${40 - Math.sin(f * Math.PI) * 31}%`;
+      if (i !== devant) { devant = i; haltes.forEach((h, k) => { h.classList.toggle('la', k === i); h.querySelector('.ta')!.classList.toggle('on', k === i); }); }
     }
 
     addEventListener('scroll', avancer, { passive: true });
-    addEventListener('resize', placer);
-    placer();
+    // La barre d'adresse du téléphone change un peu la hauteur : on ne redessine que pour un vrai changement
+    new ResizeObserver(() => { if (vue.clientWidth !== W || Math.abs(vue.clientHeight - H) > 90) batir(); }).observe(vue);
   });
 </script>
 
 <style>
-  .balade { position: relative; }
-  .chemin { position: relative; max-width: 940px; margin: 0 auto; }
-  .trace { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
-  .trace .fond { fill: none; stroke: rgba(36, 59, 50, 0.08); stroke-width: 28; stroke-linecap: round; }
-  .trace .pas { fill: none; stroke: var(--sapin); stroke-width: 3.5; stroke-dasharray: 2 14; stroke-linecap: round; }
-  .etapes { list-style: none; margin: 0; padding: 0; }
-  .etape { position: absolute; transform: translate(-50%, -50%); }
-  .ta { width: clamp(140px, 22vw, 210px); text-align: center; cursor: pointer; outline: none; animation: ta-apparait 0.6s cubic-bezier(0.3, 1.6, 0.5, 1) both calc(var(--i) * 0.08s); }
-  .ta:focus-visible { outline: 3px solid var(--soleil); outline-offset: 4px; border-radius: 12px; }
-  .ta b { display: block; margin-top: 4px; font: 800 1rem/1.2 var(--f-label); color: var(--encre); }
-  .ta b a { color: inherit; }
+  .montee { position: relative; height: calc(var(--n) * 46vh + 60vh); margin-inline: calc(50% - 50vw); }
+  .vue { --nuit: 0; position: sticky; top: 0; height: 100vh; height: 100svh; min-height: 440px; overflow: hidden; }
+  .ciel, .fondu { position: absolute; inset: 0; }
+  .matin { background: linear-gradient(#f9d9a8, #fdeed3 60%); }
+  .jour { background: linear-gradient(#9fd0de, #e9f4ee 65%); opacity: 0; }
+  .soir { background: linear-gradient(#e79a5b, #f9d58d 65%); opacity: 0; }
+  .nuit { background: linear-gradient(#17233d, #3b4f78 70%); opacity: 0; }
+  .nuit::before { content: ''; position: absolute; inset: 0 0 50%; background: radial-gradient(circle, #fff 0 1.2px, transparent 2px) 0 0/97px 73px, radial-gradient(circle, #f7d873 0 1.6px, transparent 2.4px) 40px 30px/171px 131px; }
+  .astre { position: absolute; width: 84px; height: 84px; margin: 0 0 0 -42px; border-radius: 50%; background: color-mix(in srgb, #fffdf7 calc(var(--nuit) * 100%), var(--soleil)); box-shadow: 0 0 60px rgba(244, 196, 48, 0.6); }
+  .champsaur { position: absolute; left: 0; bottom: 38%; width: 100%; height: clamp(120px, 17vw, 34%); overflow: visible; }
+  .relief { fill: color-mix(in srgb, #22304f calc(var(--nuit) * 100%), #7fa396); }
+  .neige { fill: #fffdf7; opacity: 0.9; }
+  .ligne { fill: none; stroke: var(--soleil); stroke-width: 5; vector-effect: non-scaling-stroke; stroke-linejoin: round; }
+  .fondu { top: 61.9%; background: color-mix(in srgb, #22304f calc(var(--nuit) * 100%), #7fa396); }
+  .sol { position: absolute; left: 0; top: 0; height: 100%; width: 0; will-change: transform; }
+  .terrain { position: absolute; left: 0; top: 0; overflow: visible; max-width: none; }
+  ol { list-style: none; margin: 0; padding: 0; }
+  .halte { position: absolute; translate: -50% -100%; text-align: center; }
+  .halte .ta { transform-origin: 50% 100%; scale: 0.55; opacity: 0.45; transition: scale 0.5s cubic-bezier(0.3, 1.6, 0.5, 1), opacity 0.4s; }
+  .halte.la .ta { scale: 1; opacity: 1; }
   .ta-scene { position: relative; aspect-ratio: 1; overflow: hidden; }
-  @keyframes ta-apparait { from { opacity: 0; transform: translateY(30px) scale(0.8); } }
-  .ange { position: absolute; z-index: 3; width: clamp(54px, 6.5vw, 78px); aspect-ratio: 174 / 310; transform: translate(-50%, -94%); pointer-events: none; transition: left 0.12s linear, top 0.12s linear; }
-  .enfant { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; object-position: bottom; opacity: 0; transition: opacity 0.35s ease; filter: drop-shadow(0 4px 5px rgba(36, 59, 50, 0.2)); }
-  .enfant.vu { opacity: 1; }
-  .ange.retourne .enfant { scale: -1 1; }
-  .ange.marche .enfant.vu { animation: enf-pas 0.45s ease-in-out infinite; }
-  .lueur { position: absolute; left: 50%; bottom: 0; width: 160%; height: 30%; translate: -50% 40%; border-radius: 50%; background: radial-gradient(closest-side, rgba(244, 196, 48, 0.45), rgba(244, 196, 48, 0)); opacity: 0; transition: opacity 0.3s; }
-  .ange.chante .lueur { opacity: 1; }
-  @keyframes enf-pas { 50% { translate: 0 -3%; } }
-  .repere { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-  @media (max-width: 600px) { .ta { width: 40vw; } }
-  @media (prefers-reduced-motion: reduce) { .ange, .enfant, .lueur { transition: none; animation: none !important; } }
+  .halte b { display: inline-block; margin-top: 26px; font: 800 1.15rem/1.2 var(--f-label); color: #fff; }
+  .halte a { color: inherit; text-underline-offset: 4px; }
+  .perso { position: absolute; left: 0; top: 0; aspect-ratio: 174 / 310; pointer-events: none; will-change: transform; }
+  .perso img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; object-position: 50% 100%; opacity: 0; transition: opacity 0.3s; }
+  .perso img:global(.vu) { opacity: 1; }
+  @media (max-width: 700px) { .champsaur { bottom: 42%; } .fondu { top: 57.9%; } .halte b { font-size: 1rem; } .astre { width: 62px; height: 62px; } }
+  @media (prefers-reduced-motion: reduce) { .halte .ta, .perso img { transition: none; } }
 </style>

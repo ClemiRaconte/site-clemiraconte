@@ -27,8 +27,10 @@ const { items, centre = false, simple = false } = Astro.props;
 <style>
   .etiquettes { list-style: none; margin: 0; padding: 10px 0 20px; display: flex; flex-wrap: wrap; align-items: flex-end; gap: 22px 26px; }
   .etiquettes.centre { justify-content: center; }
-  .etiquette { background: var(--creme-carte); color: var(--encre); font: 800 0.95rem var(--f-label); padding: 8px 16px; border-radius: 18px 14px 20px 12px; box-shadow: 0 6px 14px rgba(36, 59, 50, 0.1); transform: rotate(-1.5deg); }
-  .etiquette:nth-child(2n) { transform: rotate(1.5deg); background: var(--soleil-doux); }
+  /* De simples mots séparés par un point : rien à toucher ici, rien ne doit ressembler à un bouton */
+  .etiquettes:has(> .etiquette) { gap: 2px 0; padding: 2px 0 6px; }
+  .etiquette { font: 700 1.05rem/1.5 var(--f-label); color: inherit; }
+  .etiquette:not(:last-child)::after { content: '·'; margin: 0 0.55em; color: var(--soleil); font-weight: 900; }
   .ta { width: min(230px, 42vw); text-align: center; cursor: pointer; outline: none; animation: ta-apparait 0.6s cubic-bezier(0.3, 1.6, 0.5, 1) both calc(var(--i) * 0.08s); }
   .ta b { display: block; margin-top: 4px; font: 800 1rem/1.2 var(--f-label); color: var(--encre); }
   :global(.fond-sapin) .ta b { color: inherit; }

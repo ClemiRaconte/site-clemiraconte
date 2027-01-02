@@ -46,8 +46,10 @@ const { image, alt, variante, mots = [], pages = [] } = Astro.props;
   .liste { display: none; }
   @media (max-width: 720px) {
     .mot, .page { display: none; }
-    .liste { display: flex; flex-wrap: wrap; gap: 8px 10px; list-style: none; margin: 12px 0 0; padding: 0; justify-content: center; }
-    .liste li { background: var(--creme-carte); border-left: 4px solid var(--soleil); border-radius: 4px 10px 10px 4px; padding: 6px 12px; font: 800 0.9rem var(--f-label); color: var(--encre); }
+    /* Une vraie liste à puces : des cases blanches passaient pour des boutons */
+    .liste { display: block; columns: 2; column-gap: 18px; list-style: none; margin: 14px 0 0; padding: 0; }
+    .liste li { position: relative; padding: 4px 0 4px 18px; break-inside: avoid; font: 600 1rem/1.35 var(--f-texte); color: var(--encre); }
+    .liste li::before { content: ''; position: absolute; left: 0; top: 0.72em; width: 8px; height: 8px; border-radius: 50%; background: var(--soleil); }
   }
   @media (prefers-reduced-motion: reduce) { .mot { animation: none; } }
 </style>

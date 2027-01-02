@@ -41,7 +41,9 @@ const { age, texte, paragraphes, lien, href } = Astro.props;
   .l3.ouvert { animation: none; rotate: 0deg; }
   .l3-recit { flex: 1; overflow: auto; display: grid; gap: 10px; align-content: start; font: 500 1rem / 1.55 var(--f-titre); padding-right: 6px; }
   .l3-par:first-child::first-letter { font-size: 2.6em; float: left; line-height: 0.9; margin: 4px 6px 0 0; color: var(--sapin); }
-  .l3-lien { position: relative; z-index: 4; text-decoration: none; }
+  /* Livre fermé : rien de la page intérieure ne doit se voir ni se cliquer à travers la couverture */
+  .l3-lien { text-decoration: none; }
+  .l3:not(.ouvert) .l3-lien, .l3:not(.ouvert) .l3-recit { visibility: hidden; }
   .l3-aide { position: absolute; left: 0; right: 0; bottom: -40px; text-align: center; color: var(--soleil-doux); font-size: 1.2rem; transition: opacity 0.3s; }
   .l3.ouvert .l3-aide { opacity: 0; }
   .l3-signet { position: absolute; top: -8px; right: 30px; width: 18px; height: 70px; background: var(--soleil); clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 80%, 0 100%); }
